@@ -20,6 +20,7 @@
   "rules": {
     "conway": "Conway",
     "bosco": "Bosco",
+    "discreteLenia": "Discrete Lenia",
     "lenia": "Lenia"
   },
   "enginePreview": {
@@ -43,5 +44,165 @@
     "benchPopulation": "Population",
     "cell": "cell {{x}}, {{y}}",
     "error": "The engine stopped: {{message}}"
+  },
+  "worlds": {
+    "firstLight": {
+      "name": "First light",
+      "intro": "Welcome aboard! This grid is a cellular automaton: a tiny world made of cells. I'll show you how it works."
+    },
+    "gliderYard": {
+      "name": "Glider yard",
+      "intro": "Same rule, a much bigger yard, and time runs faster. Some shapes here travel."
+    },
+    "wideEyes": {
+      "name": "Wide eyes",
+      "intro": "This world changes the kernel: cells see much further than their 8 neighbors."
+    },
+    "softLands": {
+      "name": "Soft lands",
+      "intro": "Here cells are not just alive or dead: they have shades. And neighbors halfway out count the most."
+    },
+    "thePond": {
+      "name": "The pond",
+      "intro": "Last world. Endless shades and tiny steps: life here looks grown, not built."
+    }
+  },
+  "tasks": {
+    "firstLightPaint": {
+      "label": "Light up 6 cells",
+      "hint": "Click or drag on the grid.",
+      "instruction": "Each square is a cell. It is either alive, in yellow, or dead. Click on the grid to bring 6 cells to life."
+    },
+    "firstLightInspect": {
+      "label": "Look at a neighborhood",
+      "hint": "Hover a cell next to a live one.",
+      "instruction": "A cell only knows its 8 neighbors. Hover a cell near your live ones: the Kernel panel shows what it sees and what the rule decides."
+    },
+    "firstLightStep": {
+      "label": "Step one tick",
+      "hint": "Press Space to freeze, then click Step.",
+      "instruction": "On every tick, all cells look at their neighbors and change at the same time. Freeze time and step once to see it."
+    },
+    "firstLightBlinker": {
+      "label": "Build a blinker",
+      "hint": "Three cells in a row, alone.",
+      "instruction": "The rule is written under the kernel: 3 live neighbors and a cell is born, 2 or 3 and it survives, anything else and it dies. Three in a row will flip forever: build one!"
+    },
+    "firstLightKeep": {
+      "label": "Keep life going",
+      "hint": "Keep 4 cells alive for 15 seconds.",
+      "instruction": "Last one: keep at least 4 cells alive for 15 seconds. The numbers on the grid count neighbors, use them!"
+    },
+    "gliderYardGun": {
+      "label": "Find the machine",
+      "hint": "Point at whatever keeps firing gliders.",
+      "instruction": "See the little shapes sliding diagonally? Those are gliders. One machine keeps building them. Point at it."
+    },
+    "gliderYardFrozen": {
+      "label": "Draw in frozen time",
+      "hint": "Space to freeze, draw, Space again.",
+      "instruction": "Nothing here is scripted: the rule does it all. Freeze time, draw a shape, and let it go to see what the rule makes of it."
+    },
+    "gliderYardPaint": {
+      "label": "Crowd the yard",
+      "hint": "Draw 40 cells of your own.",
+      "instruction": "Now crowd the yard: draw 40 cells of your own and watch them collide."
+    },
+    "wideEyesInspect": {
+      "label": "Check the new kernel",
+      "hint": "Hover a cell near a blob.",
+      "instruction": "Hover a cell near a blob and look at the Kernel panel: it now counts 121 squares instead of 8."
+    },
+    "wideEyesPaint": {
+      "label": "Seed a blob",
+      "hint": "Paint a thick patch of 120 cells.",
+      "instruction": "With such a big kernel, thin lines die. Paint a thick patch of 120 cells."
+    },
+    "wideEyesBlobs": {
+      "label": "Two of a kind",
+      "hint": "Grow two separate blobs from your own cells.",
+      "instruction": "Blobs are the creatures of this world. Grow two separate ones from your own cells."
+    },
+    "wideEyesKeepBlobs": {
+      "label": "Make it last",
+      "hint": "Keep one of your blobs alive for 10 seconds.",
+      "instruction": "Keep one of your blobs alive for 10 seconds."
+    },
+    "softLandsInspectGrow": {
+      "label": "Find a growing cell",
+      "hint": "Hover cells until the growth meter is green.",
+      "instruction": "The kernel is now a soft ring. It adds up the shades around a cell. Near the sweet spot the cell grows, otherwise it fades. Find a growing cell."
+    },
+    "softLandsPaint": {
+      "label": "Seed the land",
+      "hint": "Paint 300 cells of new life.",
+      "instruction": "Painting adds brightness. Seed 300 cells of new life."
+    },
+    "softLandsErase": {
+      "label": "Carve a path",
+      "hint": "Start on a bright area and drag to erase 300 cells.",
+      "instruction": "Start a stroke on a bright area to erase instead. Carve a path of 300 cells and watch the land heal."
+    },
+    "thePondPaint": {
+      "label": "Feed the pond",
+      "hint": "Paint 400 cells of new life into the water.",
+      "instruction": "Same kernel, same sweet spot, but no more steps between shades. Feed the pond with 400 cells of new life."
+    },
+    "thePondStay": {
+      "label": "Let it breathe",
+      "hint": "Hands off for 8 seconds. Just watch.",
+      "instruction": "Now hands off for 8 seconds. Just watch it breathe."
+    }
+  },
+  "coach": {
+    "praises": {
+      "niceOne": "Nice one!",
+      "great": "Great!",
+      "gotIt": "You got it!",
+      "perfect": "Perfect!"
+    },
+    "worldCleared": "That's the whole world!"
+  },
+  "achievements": {
+    "firstCellPainted": {
+      "name": "First spark",
+      "description": "Light up your first cell."
+    },
+    "blinkerBuilt": {
+      "name": "Blinker",
+      "description": "Build a blinker."
+    },
+    "gunFound": {
+      "name": "Gun spotter",
+      "description": "Find the glider gun."
+    },
+    "frozenTimePainted": {
+      "name": "Time freezer",
+      "description": "Draw while time is frozen."
+    },
+    "crowdReached": {
+      "name": "Crowd",
+      "description": "Keep {{count}} of your own cells alive at once."
+    },
+    "twoBlobsGrown": {
+      "name": "Twins",
+      "description": "Grow two separate blobs."
+    },
+    "pondWatched": {
+      "name": "Zen",
+      "description": "Let the pond breathe."
+    },
+    "referenceTimeBeaten": {
+      "name": "Speedrun",
+      "description": "Clear a world under its reference time."
+    },
+    "allWorldsCleared": {
+      "name": "Explorer",
+      "description": "Clear all five worlds."
+    },
+    "allStarsEarned": {
+      "name": "Master",
+      "description": "Earn every star of every world."
+    }
   }
 }

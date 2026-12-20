@@ -18,4 +18,15 @@ describe('startCells', () => {
     expect(touched).toBeLessThanOrEqual(0.2)
     expect(state.every((value) => value >= 0 && value < 1)).toBe(true)
   })
+
+  it('keeps binary patches out of the avoided area', () => {
+    const avoid = { x: 0, y: 0, width: 50, height: 100 }
+    const start = { kind: 'patches', size: 10, coverage: 0.5, density: 0.5 } as const
+
+    const state = startCells(start, 100, 100, unitRandom(5), avoid)
+
+    expect(state.every((value) => value === 0 || value === 1)).toBe(true)
+    expect(state.some((value, i) => value > 0 && i % 100 < 50)).toBe(false)
+    expect(state.some((value) => value > 0)).toBe(true)
+  })
 })
