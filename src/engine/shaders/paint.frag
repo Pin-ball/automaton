@@ -9,7 +9,7 @@ void main() {
   float state = texelFetch(uState, cell, 0).r;
   vec4 layers = texelFetch(uLayers, cell, 0);
 
-  if (!locked(cell)) {
+  if (!inZone(cell)) {
     vec2 center = vec2(cell) + 0.5;
     for (int i = 0; i < MAX_PAINT_OPS; i++) {
       if (i >= uOpCount) break;

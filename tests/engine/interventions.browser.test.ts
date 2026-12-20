@@ -1,7 +1,7 @@
 import type { Engine, PaintOp, Rect, World } from '@src/engine/index.ts'
 import { createEngine, presets } from '@src/engine/index.ts'
 import { gosperGun } from '@src/patterns/conway.ts'
-import { reseed } from '@src/rules/seeds.ts'
+import { restart } from '@src/rules/start.ts'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { liveCells, parseCell, place, scatter, solid } from './helpers.ts'
 
@@ -58,16 +58,16 @@ describe('paint', () => {
     expect(await stateIn(zoned, area)).toEqual(await stateIn(bare, area))
   })
 
-  it('reaches across a portal edge, not across a wall', async () => {
-    const portal = engine.createWorld({ width: 16, height: 16, rule: presets.conway })
-    const wall = engine.createWorld({
+  it('reaches across a wrapping edge, not across a bounded edge', async () => {
+    const wrapping = engine.createWorld({ width: 16, height: 16, rule: presets.conway })
+    const bounded = engine.createWorld({
       width: 16,
       height: 16,
-      rule: { ...presets.conway, edge: 'wall' },
+      rule: { ...presets.conway, edge: 'bounded' },
     })
-    for (const world of [portal, wall]) world.paint([{ x: 0, y: 8, radius: 1.2, kind: 'set' }])
-    expect(await liveCells(portal)).toEqual(['0,7', '0,8', '15,7', '15,8'])
-    expect(await liveCells(wall)).toEqual(['0,7', '0,8'])
+    for (const world of [wrapping, bounded]) world.paint([{ x: 0, y: 8, radius: 1.2, kind: 'set' }])
+    expect(await liveCells(wrapping)).toEqual(['0,7', '0,8', '15,7', '15,8'])
+    expect(await liveCells(bounded)).toEqual(['0,7', '0,8'])
   })
 
   it('adds matter progressively for continuous rules', async () => {
@@ -243,7 +243,7 @@ describe('protected zones', () => {
     expect(await stateIn(world, GUN_RECT)).toEqual(GUN)
   })
 
-  it('keeps a wide neighborhood away from its sink', () => {
+  it('keeps a wide neighborhood away from its clearBorder', () => {
     const world = engine.createWorld({ width: 96, height: 72, rule: presets.bosco })
     const rect = { x: 30, y: 30, width: 10, height: 10 }
     const state = new Float32Array(100).fill(1)
@@ -262,9 +262,9 @@ describe('protected zones', () => {
     expect(await liveCells(world)).toEqual([])
   })
 
-  it('stays visible right after a reseed', async () => {
+  it('stays visible right after a restart', async () => {
     const world = gunWorld()
-    reseed(world, 'conway')
+    restart(world, 'conway')
     expect(await stateIn(world, GUN_RECT)).toEqual(GUN)
   })
 

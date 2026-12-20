@@ -1,11 +1,11 @@
 import { ruleNames, rules } from '@src/rules/catalog.ts'
-import { startCells } from '@src/rules/seeds.ts'
+import { startCells } from '@src/rules/start.ts'
 import { describe, expect, it } from 'vitest'
 import { unitRandom } from '../engine/helpers.ts'
 
 describe('startCells', () => {
-  it('fills a soup at the asked density', () => {
-    const state = startCells({ kind: 'soup', density: 0.3 }, 100, 100, unitRandom(7))
+  it('fills random cells at the asked density', () => {
+    const state = startCells({ kind: 'random', density: 0.3 }, 100, 100, unitRandom(7))
     const alive = state.filter((value) => value === 1).length / state.length
     expect(alive).toBeGreaterThan(0.27)
     expect(alive).toBeLessThan(0.33)

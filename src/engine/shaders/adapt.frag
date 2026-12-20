@@ -20,7 +20,7 @@ void main() {
   float state = texelFetch(uState, cell, 0).r;
   vec4 layers = texelFetch(uLayers, cell, 0);
 
-  if (locked(cell)) {
+  if (inZone(cell)) {
     outState = state;
     outLayers = layers;
     return;

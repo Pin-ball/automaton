@@ -17,7 +17,7 @@ export const presets = {
   },
   lenia: {
     kernel: { shape: 'ring', radius: 10 },
-    growth: { kind: 'bell', mu: 0.15, sigma: 0.015 },
+    growth: { kind: 'gaussian', mu: 0.15, sigma: 0.015 },
     dt: 0.1,
     states: Number.POSITIVE_INFINITY,
     edge: 'wrap',

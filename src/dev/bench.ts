@@ -1,7 +1,7 @@
 import type { Rule } from '@src/engine/index.ts'
 import { createEngine, presets } from '@src/engine/index.ts'
 import type { RuleName } from '@src/rules/catalog.ts'
-import { reseed } from '@src/rules/seeds.ts'
+import { restart } from '@src/rules/start.ts'
 
 type Scenario = { name: string; rule: Rule; start: RuleName }
 
@@ -38,7 +38,7 @@ async function runScenario({ name, rule, start }: Scenario): Promise<BenchResult
   const engine = createEngine(document.createElement('canvas'))
   try {
     const world = engine.createWorld({ width: BENCH_WIDTH, height: BENCH_HEIGHT, rule })
-    reseed(world, start)
+    restart(world, start)
     world.step(WARMUP_STEPS)
     await world.stats()
     const begin = performance.now()

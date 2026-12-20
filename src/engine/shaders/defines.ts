@@ -12,9 +12,9 @@ export const MAX_ZONES = 8
 
 export const REDUCE_BLOCK = 4
 
-export const GROWTH: Record<Growth['kind'], number> = { counts: 0, bell: 1 }
+export const GROWTH: Record<Growth['kind'], number> = { counts: 0, gaussian: 1 }
 
-export const EDGE: Record<Edge, number> = { wrap: 0, wall: 1 }
+export const EDGE: Record<Edge, number> = { wrap: 0, bounded: 1 }
 
 export const PAINT: Record<PaintKind, number> = { set: 0, erase: 1, add: 2 }
 
@@ -26,6 +26,12 @@ export const ADAPTATION: Record<AdaptationPass, number> = {
   soften: 2,
   threshold: 3,
 }
+
+export type StateKind = 'binary' | 'discrete' | 'continuous'
+
+export const STATE_KIND: Record<StateKind, number> = { binary: 0, discrete: 1, continuous: 2 }
+
+export const GRADIENT_STOPS = 5
 
 export const DEFINES = [
   `#define PACK_WIDTH ${PACK_WIDTH}`,
@@ -43,5 +49,8 @@ export const DEFINES = [
   `#define ADAPT_THIN ${ADAPTATION.thin}`,
   `#define ADAPT_SOFTEN ${ADAPTATION.soften}`,
   `#define ADAPT_THRESHOLD ${ADAPTATION.threshold}`,
+  `#define STATE_BINARY ${STATE_KIND.binary}`,
+  `#define STATE_DISCRETE ${STATE_KIND.discrete}`,
+  `#define GRADIENT_STOPS ${GRADIENT_STOPS}`,
   '',
 ].join('\n')

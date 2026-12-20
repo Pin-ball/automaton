@@ -1,3 +1,4 @@
+import { Panel } from '@src/ui/Panel.tsx'
 import type { ReactNode } from 'react'
 
 type NoticeProps = {
@@ -9,13 +10,13 @@ type NoticeProps = {
 export function Notice({ title, description, children }: NoticeProps) {
   return (
     <main className="flex h-full items-center justify-center p-8">
-      <div className="flex max-w-md flex-col items-center gap-4 text-center">
+      <Panel className="flex max-w-md flex-col items-center gap-5 px-8 py-7 text-center">
         <div>
-          <h1 className="mb-2 text-lg font-medium">{title}</h1>
-          {description && <p className="text-muted-foreground text-sm">{description}</p>}
+          <h1 className="text-yellow text-shadow-title mb-3 text-xl font-bold">{title}</h1>
+          {description && <p className="text-foreground-muted">{description}</p>}
         </div>
         {children}
-      </div>
+      </Panel>
     </main>
   )
 }

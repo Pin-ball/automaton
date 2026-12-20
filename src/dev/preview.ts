@@ -1,16 +1,17 @@
 import type { BenchResult } from '@src/dev/bench.ts'
 import { runBench as runBenchScenarios } from '@src/dev/bench.ts'
-import type { Engine, World } from '@src/engine/index.ts'
-import { createEngine, isEngineError } from '@src/engine/index.ts'
+import type { Camera, Engine, World } from '@src/engine/index.ts'
+import { cellAt, coverCamera, createEngine, isEngineError } from '@src/engine/index.ts'
 import { gosperGun } from '@src/patterns/conway.ts'
 import type { RuleName } from '@src/rules/catalog.ts'
 import { rules } from '@src/rules/catalog.ts'
-import { reseed as reseedWorld } from '@src/rules/seeds.ts'
+import { restart as restartWorld } from '@src/rules/start.ts'
+import { WORLD_PALETTE } from '@src/ui/worldPalette.ts'
 
 export type Snapshot = {
   ruleName: RuleName
   playing: boolean
-  speed: number
+  stepsPerSecond: number
   generation: number
   population: number | null
   mass: number | null
@@ -25,27 +26,23 @@ export const HEIGHT = 160
 
 const MAX_STEPS_PER_FRAME = 4
 const SNAPSHOT_INTERVAL_MS = 100
-const BACKGROUND_COLOR = [6, 8, 12]
-const ALIVE_COLOR = [255, 196, 107]
-const TRAIL_COLOR = [224, 120, 46]
+const MAX_PIXEL_RATIO = 2
+const NEIGHBOR_COUNTS_FROM_PX = 30
 
 function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-function mix(from: number[], to: number[], amount: number): number[] {
-  return from.map((value, i) => value + ((to[i] ?? value) - value) * amount)
-}
-
 export class Preview {
   private engine: Engine | null = null
   private world: World | null = null
-  private display: CanvasRenderingContext2D | null = null
-  private image = new ImageData(WIDTH, HEIGHT)
+  private canvas: HTMLCanvasElement | null = null
+  private highlightedCell: { x: number; y: number } | null = null
+  private camera: Camera | null = null
   private snapshot: Snapshot = {
     ruleName: 'conway',
     playing: true,
-    speed: rules.conway.pace,
+    stepsPerSecond: rules.conway.stepsPerSecond,
     generation: 0,
     population: null,
     mass: null,
@@ -59,7 +56,6 @@ export class Preview {
   private lastTime = 0
   private lastEmit = 0
   private budget = 0
-  private reading = false
 
   subscribe = (listener: () => void) => {
     this.listeners.add(listener)
@@ -68,10 +64,12 @@ export class Preview {
 
   getSnapshot = () => this.snapshot
 
-  attach(canvas: HTMLCanvasElement) {
-    this.display = canvas.getContext('2d')
+  attach(host: HTMLElement) {
+    const canvas = document.createElement('canvas')
+    host.append(canvas)
+    this.canvas = canvas
     try {
-      this.engine = createEngine(document.createElement('canvas'))
+      this.engine = createEngine(canvas)
       this.world = this.engine.createWorld({
         width: WIDTH,
         height: HEIGHT,
@@ -87,7 +85,7 @@ export class Preview {
         state: gosperGun.state,
         rule: gosperGun.rule,
       })
-      this.reseed()
+      this.restart()
       this.frame = requestAnimationFrame(this.tick)
     } catch (error) {
       this.update({ error: describe(error) })
@@ -99,19 +97,21 @@ export class Preview {
     this.engine?.dispose()
     this.engine = null
     this.world = null
-    this.display = null
-    this.reading = false
+    this.canvas?.remove()
+    this.canvas = null
+    this.highlightedCell = null
+    this.camera = null
     this.lastTime = 0
     this.budget = 0
   }
 
   selectRule(ruleName: RuleName) {
     this.withWorld((world) => world.adapt(rules[ruleName].rule))
-    this.update({ ruleName, speed: rules[ruleName].pace })
+    this.update({ ruleName, stepsPerSecond: rules[ruleName].stepsPerSecond })
   }
 
-  setSpeed(speed: number) {
-    this.update({ speed })
+  setStepsPerSecond(stepsPerSecond: number) {
+    this.update({ stepsPerSecond })
   }
 
   togglePlay() {
@@ -128,14 +128,24 @@ export class Preview {
     this.emit()
   }
 
-  reseed() {
-    this.withWorld((world) => reseedWorld(world, this.snapshot.ruleName))
+  restart() {
+    this.withWorld((world) => restartWorld(world, this.snapshot.ruleName))
     this.emit()
   }
 
-  paint(x: number, y: number) {
+  paintAt(clientX: number, clientY: number) {
+    const cell = this.cellAt(clientX, clientY)
+    if (!cell) return
     const { brush } = rules[this.snapshot.ruleName]
-    this.withWorld((world) => world.paint([{ x: x + 0.5, y: y + 0.5, ...brush }]))
+    this.withWorld((world) => world.paint([{ x: cell.x + 0.5, y: cell.y + 0.5, ...brush }]))
+  }
+
+  pointAt(clientX: number, clientY: number) {
+    this.highlightedCell = this.cellAt(clientX, clientY)
+  }
+
+  leave() {
+    this.highlightedCell = null
   }
 
   runBench() {
@@ -158,11 +168,15 @@ export class Preview {
     this.lastTime = time
     try {
       if (this.snapshot.playing) {
-        this.budget = Math.min(this.budget + elapsed * this.snapshot.speed, MAX_STEPS_PER_FRAME)
+        this.budget = Math.min(
+          this.budget + elapsed * this.snapshot.stepsPerSecond,
+          MAX_STEPS_PER_FRAME,
+        )
         const steps = Math.floor(this.budget)
         this.budget -= steps
         world.step(steps)
       }
+      this.draw(world)
     } catch (error) {
       cancelAnimationFrame(this.frame)
       this.update({ error: describe(error) })
@@ -174,30 +188,37 @@ export class Preview {
       this.emit()
       this.refreshStats(world)
     }
-    if (!this.reading) void this.draw(world)
   }
 
-  private async draw(world: World) {
-    this.reading = true
-    try {
-      const { state, trail } = await world.readRegion()
-      if (world !== this.world) return
-      const pixels = this.image.data
-      for (let i = 0; i < state.length; i++) {
-        const value = state[i] ?? 0
-        const glow = (trail[i] ?? 0) * 0.35
-        const color =
-          value >= glow
-            ? mix(BACKGROUND_COLOR, ALIVE_COLOR, value)
-            : mix(BACKGROUND_COLOR, TRAIL_COLOR, glow)
-        pixels.set([color[0] ?? 0, color[1] ?? 0, color[2] ?? 0, 255], i * 4)
-      }
-      this.display?.putImageData(this.image, 0, 0)
-    } catch (error) {
-      this.report(error)
-    } finally {
-      this.reading = false
+  private cellAt(clientX: number, clientY: number) {
+    const { canvas, camera } = this
+    if (!canvas || !camera) return null
+    const rect = canvas.getBoundingClientRect()
+    return cellAt(camera, { x: clientX - rect.left, y: clientY - rect.top })
+  }
+
+  private draw(world: World) {
+    const canvas = this.canvas
+    if (!canvas) return
+    const pixelRatio = Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio || 1)
+    const rect = { x: 0, y: 0, width: canvas.clientWidth, height: canvas.clientHeight }
+    if (rect.width === 0 || rect.height === 0) return
+    const width = Math.round(rect.width * pixelRatio)
+    const height = Math.round(rect.height * pixelRatio)
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width
+      canvas.height = height
     }
+    const camera = coverCamera(world, rect, pixelRatio)
+    this.camera = camera
+    world.render({
+      rect,
+      camera,
+      pixelRatio,
+      palette: WORLD_PALETTE,
+      highlightedCell: this.highlightedCell,
+      neighborCounts: camera.cellSize >= NEIGHBOR_COUNTS_FROM_PX,
+    })
   }
 
   private refreshStats(world: World) {

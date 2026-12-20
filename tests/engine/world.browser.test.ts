@@ -69,11 +69,11 @@ describe('edges', () => {
     expect(await liveCells(world)).toEqual(start)
   })
 
-  it('stops a glider at a wall', async () => {
+  it('stops a glider at a bounded edge', async () => {
     const world = engine.createWorld({
       width: 12,
       height: 12,
-      rule: { ...presets.conway, edge: 'wall' },
+      rule: { ...presets.conway, edge: 'bounded' },
     })
     place(world, 6, 6, glider)
     for (let i = 0; i < 40; i++) {
@@ -111,7 +111,7 @@ describe('large neighborhoods', () => {
     expect(await liveCells(world)).toHaveLength(64)
   })
 
-  it('lets a Bosco soup live without filling the world', async () => {
+  it('lets random Bosco cells live without filling the world', async () => {
     const world = engine.createWorld({ width: 64, height: 64, rule: presets.bosco })
     scatter(world, { size: 24, density: 0.5, seed: 7, binary: true })
     world.step(200)
@@ -161,7 +161,7 @@ describe('continuous rules', () => {
     world.step(10)
     const before = await world.readRegion()
     world.setRule({ ...presets.lenia, dt: 0.05, states: 17 })
-    world.setRule({ ...presets.lenia, growth: { kind: 'bell', mu: 0.16, sigma: 0.017 } })
+    world.setRule({ ...presets.lenia, growth: { kind: 'gaussian', mu: 0.16, sigma: 0.017 } })
     expect((await world.readRegion()).state).toEqual(before.state)
   })
 

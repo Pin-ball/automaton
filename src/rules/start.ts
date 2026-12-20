@@ -9,7 +9,7 @@ export function startCells(
   random: () => number = Math.random,
 ): Float32Array {
   const state = new Float32Array(width * height)
-  if (start.kind === 'soup') {
+  if (start.kind === 'random') {
     for (let i = 0; i < state.length; i++) state[i] = random() < start.density ? 1 : 0
     return state
   }
@@ -25,6 +25,6 @@ export function startCells(
   return state
 }
 
-export function reseed(world: World, name: RuleName) {
+export function restart(world: World, name: RuleName) {
   world.clear({ state: startCells(rules[name].start, world.width, world.height) })
 }

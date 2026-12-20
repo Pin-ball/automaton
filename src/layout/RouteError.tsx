@@ -1,4 +1,6 @@
 import { Notice } from '@src/layout/Notice.tsx'
+import { Button } from '@src/ui/Button.tsx'
+import { Panel } from '@src/ui/Panel.tsx'
 import { useTranslation } from 'react-i18next'
 import { isRouteErrorResponse, useRouteError } from 'react-router'
 
@@ -14,16 +16,13 @@ export function RouteError() {
 
   return (
     <Notice title={t('routeError.title')} description={t('routeError.description')}>
-      <p className="bg-muted text-muted-foreground w-full overflow-x-auto rounded-md border p-3 text-left font-mono text-xs">
-        {describe(error)}
-      </p>
-      <button
-        type="button"
-        onClick={() => window.location.reload()}
-        className="hover:bg-accent rounded-md border px-4 py-2 text-sm"
+      <Panel
+        variant="inset"
+        className="text-foreground-dim w-full overflow-x-auto px-3.5 py-3 text-left font-mono text-lg"
       >
-        {t('routeError.reload')}
-      </button>
+        {describe(error)}
+      </Panel>
+      <Button onClick={() => window.location.reload()}>{t('routeError.reload')}</Button>
     </Notice>
   )
 }

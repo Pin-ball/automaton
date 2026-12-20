@@ -1,84 +1,131 @@
 @import "tailwindcss";
-@import "tw-animate-css";
+@import "@fontsource/pixelify-sans/500.css";
+@import "@fontsource/pixelify-sans/600.css";
+@import "@fontsource/pixelify-sans/700.css";
+@import "@fontsource/vt323/400.css";
 
-@custom-variant dark (&:is(.dark *));
+@theme {
+  --color-*: initial;
+  --color-page: #0e0b13;
+  --color-shade: #08060b;
+  --color-panel: #282031;
+  --color-panel-inset: #15111b;
+  --color-control: #332a3e;
+  --color-control-hover: #3a3147;
+  --color-border: #4a3f5c;
+  --color-foreground: #f4efe8;
+  --color-foreground-muted: #d6cddb;
+  --color-foreground-dim: #a99db4;
+  --color-yellow: #ffd166;
+  --color-yellow-hover: #ffdc85;
+  --color-yellow-shade: #c99a2e;
+  --color-yellow-foreground: #2a1d00;
+  --color-coral: #ff6b81;
+  --color-cyan: #5fd8ff;
+  --color-overlay: rgb(5 4 15 / 0.7);
+
+  --font-*: initial;
+  --font-pixel: "Pixelify Sans", system-ui, sans-serif;
+  --font-mono: "VT323", ui-monospace, monospace;
+
+  --text-*: initial;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 17px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --text-xl--line-height: 1;
+
+  --tracking-caps: 0.16em;
+
+  --pixel-corners-sm: 2px;
+  --pixel-corners-md: 3px;
+
+  --shadow-panel-framed: var(--ring-border), var(--bevel-panel);
+  --shadow-panel-highlighted: var(--ring-focus), var(--bevel-panel);
+  --shadow-panel-flat: inset 0 2px 0 var(--edge-light);
+  --shadow-panel-inset: inset 0 2px 0 var(--edge-dark);
+  --shadow-button: var(--bevel-button);
+  --shadow-button-pressed: inset 0 5px 0 var(--color-yellow-shade);
+  --shadow-button-focus: inset 0 0 0 3px var(--color-yellow-foreground), var(--bevel-button);
+  --shadow-button-secondary: var(--ring-border), var(--bevel-button-secondary);
+  --shadow-button-secondary-pressed: var(--ring-border), inset 0 5px 0 var(--color-shade);
+  --shadow-button-secondary-focus: var(--ring-focus), var(--bevel-button-secondary);
+  --shadow-button-disabled: inset 0 0 0 2px var(--color-control);
+
+  --text-shadow-title: 2px 2px 0 var(--color-coral);
+
+  --animate-blink: blink 1s steps(2) 4;
+  --animate-glow: glow 1.6s steps(2) infinite;
+
+  @keyframes blink {
+    50% {
+      box-shadow: var(--shadow-panel-framed);
+    }
+  }
+
+  @keyframes glow {
+    50% {
+      filter: brightness(1.35)
+        drop-shadow(0 0 4px color-mix(in srgb, var(--color-yellow) 60%, transparent));
+    }
+  }
+}
 
 :root {
-  --radius: 0.625rem;
+  color-scheme: dark;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --edge-light: rgb(255 255 255 / 0.06);
+  --edge-dark: rgb(0 0 0 / 0.28);
+  --edge-bright: rgb(255 255 255 / 0.35);
+
+  --ring-border: inset 0 0 0 2px var(--color-border);
+  --ring-focus: inset 0 0 0 3px var(--color-yellow);
+  --bevel-panel: inset 0 4px 0 var(--edge-light), inset 0 -6px 0 var(--edge-dark);
+  --bevel-button: inset 0 -5px 0 var(--color-yellow-shade), inset 0 3px 0 var(--edge-bright);
+  --bevel-button-secondary: inset 0 -5px 0 var(--color-shade), inset 0 3px 0 var(--edge-light);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+@utility pixel-corners-* {
+  --corner: --value(--pixel-corners-*);
+  clip-path: polygon(
+    0 calc(var(--corner) * 2),
+    var(--corner) calc(var(--corner) * 2),
+    var(--corner) var(--corner),
+    calc(var(--corner) * 2) var(--corner),
+    calc(var(--corner) * 2) 0,
+    calc(100% - var(--corner) * 2) 0,
+    calc(100% - var(--corner) * 2) var(--corner),
+    calc(100% - var(--corner)) var(--corner),
+    calc(100% - var(--corner)) calc(var(--corner) * 2),
+    100% calc(var(--corner) * 2),
+    100% calc(100% - var(--corner) * 2),
+    calc(100% - var(--corner)) calc(100% - var(--corner) * 2),
+    calc(100% - var(--corner)) calc(100% - var(--corner)),
+    calc(100% - var(--corner) * 2) calc(100% - var(--corner)),
+    calc(100% - var(--corner) * 2) 100%,
+    calc(var(--corner) * 2) 100%,
+    calc(var(--corner) * 2) calc(100% - var(--corner)),
+    var(--corner) calc(100% - var(--corner)),
+    var(--corner) calc(100% - var(--corner) * 2),
+    0 calc(100% - var(--corner) * 2)
+  );
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
+  html,
+  body {
+    @apply bg-page font-pixel text-base text-foreground font-medium;
+    -webkit-font-smoothing: none;
+    font-variant-ligatures: none;
+    overscroll-behavior: none;
   }
 
-  body {
-    @apply bg-background text-foreground;
+  :focus-visible {
+    @apply outline-3 outline-offset-3 outline-yellow;
+  }
+
+  ::selection {
+    @apply bg-yellow text-yellow-foreground;
   }
 }

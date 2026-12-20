@@ -59,8 +59,8 @@ export class RuleResources {
       uTableStride: this.table.stride,
       uGrowth: GROWTH[growth.kind],
       uEdge: EDGE[edge],
-      uMu: growth.kind === 'bell' ? growth.mu : 0,
-      uSigma: growth.kind === 'bell' ? growth.sigma : 1,
+      uMu: growth.kind === 'gaussian' ? growth.mu : 0,
+      uSigma: growth.kind === 'gaussian' ? growth.sigma : 1,
       uDt: dt,
       uSteps: Number.isFinite(states) ? states - 1 : 0,
     }
@@ -73,7 +73,7 @@ export class RuleResources {
 
   private createTaps(rule: Rule): Taps {
     const { gl } = this
-    const taps = kernelTaps(rule.kernel, rule.growth.kind === 'bell')
+    const taps = kernelTaps(rule.kernel, rule.growth.kind === 'gaussian')
     const values = new Float32Array(taps.length * 4)
     for (const [i, tap] of taps.entries()) values.set([tap.dx, tap.dy, tap.weight, 0], i * 4)
     return {

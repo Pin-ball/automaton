@@ -30,10 +30,10 @@ const growthSchema = z.discriminatedUnion('kind', [
     birth: z.array(intervalSchema).readonly(),
     survive: z.array(intervalSchema).readonly(),
   }),
-  z.object({ kind: z.literal('bell'), mu: z.number(), sigma: z.number().positive() }),
+  z.object({ kind: z.literal('gaussian'), mu: z.number(), sigma: z.number().positive() }),
 ])
 
-const edgeSchema = z.enum(['wrap', 'wall'])
+const edgeSchema = z.enum(['wrap', 'bounded'])
 
 export const ruleSchema = z
   .object({

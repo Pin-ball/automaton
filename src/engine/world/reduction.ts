@@ -7,12 +7,12 @@ import { createSumTarget, disposeSumTarget } from '@src/engine/gl/targets.ts'
 import { REDUCE_BLOCK } from '@src/engine/shaders/defines.ts'
 
 export class Reduction {
-  private ctx: EngineContext
+  private context: EngineContext
   private levels: SumTarget[] = []
   private output: SumTarget
 
-  constructor(ctx: EngineContext, width: number, height: number) {
-    this.ctx = ctx
+  constructor(context: EngineContext, width: number, height: number) {
+    this.context = context
     try {
       let level = this.addLevel(width, height)
       while (level.width > 1 || level.height > 1) level = this.addLevel(level.width, level.height)
@@ -24,15 +24,18 @@ export class Reduction {
   }
 
   async sum(state: WebGLTexture, abortReason: () => Error | null): Promise<Float32Array> {
-    const { gl } = this.ctx
+    const { gl } = this.context
     let source = state
     for (const level of this.levels) {
-      this.ctx.beginPass(level.framebuffer, level.width, level.height)
-      bindProgram(gl, this.ctx.programs.reduce, { uSource: source, uFromState: source === state })
-      this.ctx.drawFullscreen()
+      this.context.beginPass(level.framebuffer, level.width, level.height)
+      bindProgram(gl, this.context.programs.reduce, {
+        uSource: source,
+        uFromState: source === state,
+      })
+      this.context.drawFullscreen()
       source = level.texture
     }
-    this.ctx.endPass()
+    this.context.endPass()
     const [sums] = await readAttachmentsAsync(
       gl,
       this.output.framebuffer,
@@ -45,13 +48,13 @@ export class Reduction {
   }
 
   dispose() {
-    for (const level of this.levels) disposeSumTarget(this.ctx.gl, level)
+    for (const level of this.levels) disposeSumTarget(this.context.gl, level)
     this.levels = []
   }
 
   private addLevel(width: number, height: number): SumTarget {
     const level = createSumTarget(
-      this.ctx.gl,
+      this.context.gl,
       Math.ceil(width / REDUCE_BLOCK),
       Math.ceil(height / REDUCE_BLOCK),
     )

@@ -16,5 +16,29 @@
     "title": "Quelque chose s'est arrêté",
     "description": "Recharger règle presque toujours le problème. Si cet écran revient, le problème vient de l'application.",
     "reload": "Recharger"
+  },
+  "rules": {
+    "conway": "Conway",
+    "bosco": "Bosco",
+    "lenia": "Lenia"
+  },
+  "dev": {
+    "title": "Aperçu du moteur",
+    "generation": "génération {{value}}",
+    "population": "population {{value}}",
+    "mass": "masse {{value}}",
+    "stepTime": "GPU {{value}}",
+    "play": "Lecture",
+    "pause": "Pause",
+    "step": "Un pas",
+    "restart": "Redémarrer",
+    "clear": "Vider",
+    "bench": "Benchmark",
+    "benching": "Benchmark…",
+    "stepsPerSecond": "{{value}} pas/s",
+    "benchTitle": "Benchmark {{width}}×{{height}}, budget {{budget}} ms",
+    "benchWallTime": "Temps réel / pas",
+    "benchStepTime": "GPU, un pas",
+    "benchPopulation": "Population"
   }
 }

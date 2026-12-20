@@ -5,6 +5,8 @@ import { bindProgram } from '@src/engine/gl/program.ts'
 import { readAttachmentsAsync } from '@src/engine/gl/readback.ts'
 import { TargetRing } from '@src/engine/gl/targets.ts'
 import { GpuTimer } from '@src/engine/gl/timer.ts'
+import type { View } from '@src/engine/render/view.ts'
+import { deviceRect, renderUniforms, viewSchema } from '@src/engine/render/view.ts'
 import type { Rule } from '@src/engine/rules/rule.ts'
 import { validateRule } from '@src/engine/rules/rule.ts'
 import { cellsSchema, stepCountSchema, worldOptionsSchema } from '@src/engine/schemas.ts'
@@ -39,7 +41,7 @@ export class World {
   readonly width: number
   readonly height: number
   readonly trailFade: TrailFade
-  private ctx: EngineContext
+  private context: EngineContext
   private currentRule: Rule
   private ring: TargetRing
   private resources: RuleResources
@@ -51,40 +53,40 @@ export class World {
   private generationCount = 0
   private disposed = false
 
-  constructor(ctx: EngineContext, options: WorldOptions, timed = true) {
-    ctx.assertUsable()
+  constructor(context: EngineContext, options: WorldOptions, timed = true) {
+    context.assertUsable()
     const { width, height, rule, trailFade, seed } = parseInput(
       worldOptionsSchema,
       options,
       'world options',
     )
-    const limit: number = ctx.gl.getParameter(ctx.gl.MAX_TEXTURE_SIZE)
+    const limit: number = context.gl.getParameter(context.gl.MAX_TEXTURE_SIZE)
     if (width > limit || height > limit) {
       throw new RangeError(`World width and height must not exceed ${limit}`)
     }
-    this.ctx = ctx
+    this.context = context
     this.width = width
     this.height = height
     this.currentRule = rule
     this.trailFade = Object.freeze(trailFade)
     this.nextRandom = randomSequence(seed)
-    this.ring = new TargetRing(ctx.gl, width, height)
+    this.ring = new TargetRing(context.gl, width, height)
     try {
-      this.resources = new RuleResources(ctx.gl, this.currentRule)
+      this.resources = new RuleResources(context.gl, this.currentRule)
     } catch (error) {
-      this.ring.dispose(ctx.gl)
+      this.ring.dispose(context.gl)
       throw error
     }
     this.zones = new ZoneSet({
       width,
       height,
       createWorld: (zoneOptions) =>
-        new World(ctx, { ...zoneOptions, trailFade: this.trailFade }, false),
+        new World(context, { ...zoneOptions, trailFade: this.trailFade }, false),
       copyIn: (source, origin, to, alsoPrevious) => this.copyIn(source, origin, to, alsoPrevious),
-      sink: (world, band) => world.clearBorder(band),
+      clearBorder: (world, band) => world.clearBorder(band),
     })
-    this.timer = timed ? new GpuTimer(ctx.gl) : null
-    ctx.register(this)
+    this.timer = timed ? new GpuTimer(context.gl) : null
+    context.register(this)
   }
 
   get rule(): Rule {
@@ -127,7 +129,7 @@ export class World {
   paint(ops: readonly PaintOp[]) {
     this.assertUsable()
     for (const batch of paintBatches(ops)) {
-      this.transform(this.ctx.programs.paint, { ...batch, uSeed: this.nextRandom() })
+      this.transform(this.context.programs.paint, { ...batch, uSeed: this.nextRandom() })
     }
   }
 
@@ -136,7 +138,7 @@ export class World {
     const before = this.currentRule
     this.setRule(rule)
     for (const pass of adaptationPasses(before, this.currentRule)) {
-      this.transform(this.ctx.programs.adapt, { ...pass, uSeed: this.nextRandom() })
+      this.transform(this.context.programs.adapt, { ...pass, uSeed: this.nextRandom() })
     }
   }
 
@@ -162,7 +164,7 @@ export class World {
     const layers = new Float32Array(size * 4)
     for (let i = 0; i < size; i++) layers[i * 4] = trail[i] ?? 0
 
-    const { gl } = this.ctx
+    const { gl } = this.context
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4)
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
@@ -173,10 +175,33 @@ export class World {
     gl.bindTexture(gl.TEXTURE_2D, null)
   }
 
+  render(input: View): boolean {
+    this.assertUsable()
+    const view = parseInput(viewSchema, input, 'view')
+    const { gl } = this.context
+    const area = deviceRect(
+      view.rect,
+      view.pixelRatio,
+      gl.drawingBufferWidth,
+      gl.drawingBufferHeight,
+    )
+    if (!area) return false
+
+    this.context.beginView(area)
+    bindProgram(gl, this.context.programs.render, {
+      uState: this.ring.current.state,
+      uLayers: this.ring.current.layers,
+      ...renderUniforms(view, this.currentRule, this.trailFade, gl.drawingBufferHeight),
+    })
+    this.context.drawFullscreen()
+    this.context.endView()
+    return true
+  }
+
   async readRegion(rect: Rect = this.bounds): Promise<Region> {
     this.assertUsable()
     checkRect(rect, this.width, this.height)
-    const { gl } = this.ctx
+    const { gl } = this.context
     const [state, trail] = await readAttachmentsAsync(
       gl,
       this.ring.current.framebuffer,
@@ -203,13 +228,13 @@ export class World {
 
   clear(start?: Cells) {
     this.assertUsable()
-    const { gl } = this.ctx
+    const { gl } = this.context
     for (const target of this.ring.all()) {
-      this.ctx.beginPass(target.framebuffer, this.width, this.height)
+      this.context.beginPass(target.framebuffer, this.width, this.height)
       gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0])
       gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0])
     }
-    this.ctx.endPass()
+    this.context.endPass()
     this.generationCount = 0
     if (start) this.upload(this.bounds, start)
     this.zones.restartActive()
@@ -218,10 +243,10 @@ export class World {
   dispose() {
     if (this.disposed) return
     this.disposed = true
-    this.ctx.unregister(this)
+    this.context.unregister(this)
     this.zones.dispose()
-    if (this.ctx.lost) return
-    this.ring.dispose(this.ctx.gl)
+    if (this.context.lost) return
+    this.ring.dispose(this.context.gl)
     this.resources.dispose()
     this.reduction?.dispose()
     this.timer?.dispose()
@@ -230,14 +255,14 @@ export class World {
   private async readStats(): Promise<Stats> {
     this.assertUsable()
     const generation = this.generationCount
-    this.reduction ??= new Reduction(this.ctx, this.width, this.height)
+    this.reduction ??= new Reduction(this.context, this.width, this.height)
     const sums = await this.reduction.sum(this.ring.current.state, () => this.abortReason())
     return { population: Math.round(sums[0] ?? 0), mass: sums[1] ?? 0, generation }
   }
 
   private abortReason(): Error | null {
     if (this.disposed) return new EngineError('disposed', 'world')
-    return this.ctx.abortReason()
+    return this.context.abortReason()
   }
 
   private assertUsable() {
@@ -246,7 +271,7 @@ export class World {
   }
 
   private writeRect(texture: WebGLTexture, rect: Rect, format: number, data: Float32Array) {
-    const { gl } = this.ctx
+    const { gl } = this.context
     gl.bindTexture(gl.TEXTURE_2D, texture)
     gl.texSubImage2D(
       gl.TEXTURE_2D,
@@ -263,57 +288,57 @@ export class World {
 
   private stepOnce() {
     const { current, work } = this.ring
-    this.ctx.beginPass(work.framebuffer, this.width, this.height)
-    bindProgram(this.ctx.gl, this.ctx.programs.step, {
+    this.context.beginPass(work.framebuffer, this.width, this.height)
+    bindProgram(this.context.gl, this.context.programs.step, {
       uState: current.state,
       uLayers: current.layers,
       uFadeFirst: this.trailFade.first,
       uFadeDecay: this.trailFade.decay,
       ...this.resources.uniforms(),
     })
-    this.ctx.drawFullscreen()
-    this.ctx.endPass()
+    this.context.drawFullscreen()
+    this.context.endPass()
     this.ring.advance()
     this.generationCount++
   }
 
   private transform(program: Program, uniforms: Record<string, unknown>) {
     const { current, work } = this.ring
-    this.ctx.beginPass(work.framebuffer, this.width, this.height)
-    bindProgram(this.ctx.gl, program, {
+    this.context.beginPass(work.framebuffer, this.width, this.height)
+    bindProgram(this.context.gl, program, {
       uState: current.state,
       uLayers: current.layers,
       uEdge: EDGE[this.currentRule.edge],
-      ...this.zones.lockedBoxes(),
+      ...this.zones.zoneRects(),
       ...uniforms,
     })
-    this.ctx.drawFullscreen()
-    this.ctx.endPass()
+    this.context.drawFullscreen()
+    this.context.endPass()
     this.ring.swap()
   }
 
   private copyIn(source: World, origin: Point, to: Rect, alsoPrevious: boolean) {
     const targets = alsoPrevious ? [this.ring.current, this.ring.previous] : [this.ring.current]
-    const { gl } = this.ctx
+    const { gl } = this.context
     for (const target of targets) {
-      this.ctx.beginPass(target.framebuffer, this.width, this.height)
+      this.context.beginPass(target.framebuffer, this.width, this.height)
       gl.enable(gl.SCISSOR_TEST)
       gl.scissor(to.x, to.y, to.width, to.height)
-      bindProgram(gl, this.ctx.programs.copy, {
+      bindProgram(gl, this.context.programs.copy, {
         uState: source.ring.current.state,
         uLayers: source.ring.current.layers,
         uOffset: [origin.x, origin.y],
       })
-      this.ctx.drawFullscreen()
+      this.context.drawFullscreen()
       gl.disable(gl.SCISSOR_TEST)
     }
-    this.ctx.endPass()
+    this.context.endPass()
   }
 
   private clearBorder(band: number) {
-    const { gl } = this.ctx
+    const { gl } = this.context
     const { width, height } = this
-    this.ctx.beginPass(this.ring.current.framebuffer, width, height)
+    this.context.beginPass(this.ring.current.framebuffer, width, height)
     gl.enable(gl.SCISSOR_TEST)
     for (const [x, y, w, h] of [
       [0, 0, width, band],
@@ -326,6 +351,6 @@ export class World {
       gl.clearBufferfv(gl.COLOR, 1, [0, 0, 0, 0])
     }
     gl.disable(gl.SCISSOR_TEST)
-    this.ctx.endPass()
+    this.context.endPass()
   }
 }

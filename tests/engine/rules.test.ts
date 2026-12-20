@@ -67,7 +67,7 @@ describe('validateRule', () => {
     ['dt of 0', { ...presets.lenia, dt: 0 }],
     ['fractional states', { ...presets.lenia, states: 2.5 }],
     ['a single state', { ...presets.lenia, states: 1 }],
-    ['non-positive sigma', { ...presets.lenia, growth: { kind: 'bell', mu: 0.15, sigma: 0 } }],
+    ['non-positive sigma', { ...presets.lenia, growth: { kind: 'gaussian', mu: 0.15, sigma: 0 } }],
     ['counts on a ring', { ...presets.conway, kernel: { shape: 'ring', radius: 5 } }],
     [
       'birth beyond the neighborhood',
@@ -86,6 +86,6 @@ describe('validateRule', () => {
 describe('sameRule', () => {
   it('compares rules by value, including infinite states', () => {
     expect(sameRule(presets.lenia, structuredClone(presets.lenia))).toBe(true)
-    expect(sameRule(presets.conway, { ...presets.conway, edge: 'wall' })).toBe(false)
+    expect(sameRule(presets.conway, { ...presets.conway, edge: 'bounded' })).toBe(false)
   })
 })

@@ -13,7 +13,7 @@ type ZoneHost = {
   height: number
   createWorld(options: WorldOptions): World
   copyIn(source: World, origin: Point, to: Rect, alsoPrevious: boolean): void
-  sink(world: World, band: number): void
+  clearBorder(world: World, band: number): void
 }
 
 type Zone = {
@@ -27,12 +27,12 @@ type Zone = {
 
 const DEFAULT_MARGIN = 13
 
-function sinkBand(rule: Rule): number {
+function clearedBorderWidth(rule: Rule): number {
   return rule.kernel.radius + 1
 }
 
 function minimumMargin(rule: Rule): number {
-  return sinkBand(rule) + rule.kernel.radius + 1
+  return clearedBorderWidth(rule) + rule.kernel.radius + 1
 }
 
 function footprint(rect: Rect): Rect {
@@ -95,21 +95,21 @@ export class ZoneSet {
     for (const zone of this.zones.values()) {
       if (!zone.active) continue
       zone.world.step()
-      this.host.sink(zone.world, sinkBand(zone.rule))
+      this.host.clearBorder(zone.world, clearedBorderWidth(zone.rule))
       this.copy(zone)
     }
   }
 
-  lockedBoxes(): { uLocked: Float32Array; uLockedCount: number } {
-    const uLocked = new Float32Array(MAX_ZONES * 4)
+  zoneRects(): { uZones: Float32Array; uZoneCount: number } {
+    const uZones = new Float32Array(MAX_ZONES * 4)
     let count = 0
     for (const zone of this.zones.values()) {
       if (!zone.active) continue
       const { x, y, width, height } = footprint(zone.rect)
-      uLocked.set([x, y, x + width, y + height], count * 4)
+      uZones.set([x, y, x + width, y + height], count * 4)
       count++
     }
-    return { uLocked, uLockedCount: count }
+    return { uZones, uZoneCount: count }
   }
 
   dispose() {
@@ -122,7 +122,7 @@ export class ZoneSet {
       return this.host.createWorld({
         width: rect.width + 2 * margin,
         height: rect.height + 2 * margin,
-        rule: { ...rule, edge: 'wall' },
+        rule: { ...rule, edge: 'bounded' },
       })
     } catch (error) {
       if (!(error instanceof RangeError)) throw error

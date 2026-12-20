@@ -16,5 +16,29 @@
     "title": "Something stopped",
     "description": "Reloading almost always fixes it. If this screen comes back, the problem is in the app.",
     "reload": "Reload"
+  },
+  "rules": {
+    "conway": "Conway",
+    "bosco": "Bosco",
+    "lenia": "Lenia"
+  },
+  "dev": {
+    "title": "Engine preview",
+    "generation": "generation {{value}}",
+    "population": "population {{value}}",
+    "mass": "mass {{value}}",
+    "stepTime": "GPU {{value}}",
+    "play": "Play",
+    "pause": "Pause",
+    "step": "Step",
+    "restart": "Restart",
+    "clear": "Clear",
+    "bench": "Bench",
+    "benching": "Benching…",
+    "stepsPerSecond": "{{value}} steps/s",
+    "benchTitle": "Bench {{width}}×{{height}}, budget {{budget}} ms",
+    "benchWallTime": "Wall clock / step",
+    "benchStepTime": "GPU, one step",
+    "benchPopulation": "Population"
   }
 }

@@ -2,21 +2,31 @@ import { EngineError } from '@src/engine/errors.ts'
 import { createContext } from '@src/engine/gl/context.ts'
 import type { Program } from '@src/engine/gl/program.ts'
 import { compileProgram, deleteProgram } from '@src/engine/gl/program.ts'
+import type { Rgb } from '@src/engine/render/palette.ts'
+import type { DeviceRect } from '@src/engine/render/view.ts'
 import adapt from '@src/engine/shaders/adapt.frag?raw'
 import cells from '@src/engine/shaders/cells.glsl?raw'
 import copy from '@src/engine/shaders/copy.frag?raw'
 import { DEFINES } from '@src/engine/shaders/defines.ts'
 import fragment from '@src/engine/shaders/fragment.glsl?raw'
 import fullscreen from '@src/engine/shaders/fullscreen.vert?raw'
-import locked from '@src/engine/shaders/locked.glsl?raw'
 import paint from '@src/engine/shaders/paint.frag?raw'
 import reduce from '@src/engine/shaders/reduce.frag?raw'
+import render from '@src/engine/shaders/render.frag?raw'
 import step from '@src/engine/shaders/step.frag?raw'
+import zones from '@src/engine/shaders/zones.glsl?raw'
 import type { Surface } from '@src/engine/types.ts'
 
 type Disposable = { dispose(): void }
 
-type Programs = { step: Program; paint: Program; adapt: Program; copy: Program; reduce: Program }
+type Programs = {
+  step: Program
+  paint: Program
+  adapt: Program
+  copy: Program
+  reduce: Program
+  render: Program
+}
 
 function compileAll(gl: WebGL2RenderingContext): Programs {
   const compile = (...parts: string[]) =>
@@ -24,10 +34,11 @@ function compileAll(gl: WebGL2RenderingContext): Programs {
   const compileCells = (...parts: string[]) => compile(cells, ...parts)
   return {
     step: compileCells(step),
-    paint: compileCells(locked, paint),
-    adapt: compileCells(locked, adapt),
+    paint: compileCells(zones, paint),
+    adapt: compileCells(zones, adapt),
     copy: compileCells(copy),
     reduce: compile(reduce),
+    render: compile(render),
   }
 }
 
@@ -83,6 +94,27 @@ export class EngineContext {
     gl.viewport(0, 0, width, height)
     gl.disable(gl.SCISSOR_TEST)
     gl.disable(gl.BLEND)
+  }
+
+  beginView(rect: DeviceRect) {
+    const { gl } = this
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    gl.viewport(rect.x, rect.y, rect.width, rect.height)
+    gl.enable(gl.SCISSOR_TEST)
+    gl.scissor(rect.x, rect.y, rect.width, rect.height)
+    gl.disable(gl.BLEND)
+  }
+
+  endView() {
+    this.gl.disable(this.gl.SCISSOR_TEST)
+  }
+
+  fillSurface([red, green, blue]: Rgb) {
+    const { gl } = this
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    gl.disable(gl.SCISSOR_TEST)
+    gl.clearColor(red, green, blue, 1)
+    gl.clear(gl.COLOR_BUFFER_BIT)
   }
 
   drawFullscreen() {
