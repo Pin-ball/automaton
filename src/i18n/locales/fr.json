@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Automaton",
-    "status": "Refonte en cours"
+    "status": "Reconstruction en cours"
   },
   "screenTooSmall": {
     "title": "Écran trop petit",
@@ -22,7 +22,8 @@
     "bosco": "Bosco",
     "lenia": "Lenia"
   },
-  "dev": {
+  "enginePreview": {
+    "size": "{{width}}×{{height}}",
     "title": "Aperçu du moteur",
     "generation": "génération {{value}}",
     "population": "population {{value}}",
@@ -39,6 +40,8 @@
     "benchTitle": "Benchmark {{width}}×{{height}}, budget {{budget}} ms",
     "benchWallTime": "Temps réel / pas",
     "benchStepTime": "GPU, un pas",
-    "benchPopulation": "Population"
+    "benchPopulation": "Population",
+    "cell": "case {{x}}, {{y}}",
+    "error": "Le moteur s'est arrêté : {{message}}"
   }
 }

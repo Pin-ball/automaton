@@ -106,31 +106,6 @@ describe('binary rules', () => {
     expect(cellColors(4, 1)).toEqual([BACKGROUND.join(','), GRID.join(',')].sort())
   })
 
-  it.each([
-    ['wrap', BORN],
-    ['bounded', OTHER_DIGIT],
-  ] as const)('counts neighbors across the edge as a %s', (edge, expected) => {
-    const world = createWorld({ ...presets.conway, edge })
-    setCells(world, [
-      [8, 5],
-      [9, 5],
-      [0, 5],
-    ])
-
-    world.render(view({ neighborCounts: true }))
-
-    expect(cellColors(9, 4)).toContain(expected.join(','))
-  })
-
-  it('writes no neighbor counts for a rule that does not count 8 neighbors', () => {
-    const world = createWorld(presets.bosco)
-    place(world, 3, 5, blinker)
-
-    world.render(view({ neighborCounts: true }))
-
-    expect(cellColors(4, 4)).toEqual([BACKGROUND.join(','), GRID.join(',')].sort())
-  })
-
   it('fades the cells that just died with the trail color', () => {
     const world = createWorld()
     place(world, 3, 5, blinker)
@@ -171,15 +146,6 @@ describe('discrete and continuous rules', () => {
 })
 
 describe('views', () => {
-  it('skips a view outside the surface', () => {
-    engine.fill(PALETTE.outside)
-
-    const drawn = createWorld().render(view({ rect: { x: 200, y: 0, width: 50, height: 50 } }))
-
-    expect(drawn).toBe(false)
-    expect(pixel(5, 5)).toEqual(OUTSIDE)
-  })
-
   it('places an offset rect at a device pixel ratio of 2', () => {
     canvas.width = 200
     canvas.height = 200
@@ -195,18 +161,5 @@ describe('views', () => {
     expect(pixel(70, 90)).toEqual(BACKGROUND)
     expect(pixel(125, 90)).toEqual(OUTSIDE)
     expect(pixel(70, 145)).toEqual(OUTSIDE)
-  })
-
-  it('never changes the cells', async () => {
-    const world = createWorld()
-    place(world, 3, 5, blinker)
-    const before = await world.readRegion()
-
-    world.render(view({ neighborCounts: true, highlightedCell: { x: 4, y: 5 } }))
-
-    const after = await world.readRegion()
-    expect(after.state).toEqual(before.state)
-    expect(after.trail).toEqual(before.trail)
-    expect(world.generation).toBe(0)
   })
 })

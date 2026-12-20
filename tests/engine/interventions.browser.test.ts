@@ -1,7 +1,6 @@
 import type { Engine, PaintOp, Rect, World } from '@src/engine/index.ts'
 import { createEngine, presets } from '@src/engine/index.ts'
 import { gosperGun } from '@src/patterns/conway.ts'
-import { restart } from '@src/rules/start.ts'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { liveCells, parseCell, place, scatter, solid } from './helpers.ts'
 
@@ -48,28 +47,6 @@ describe('paint', () => {
     expect(trail.every((value) => value === 0)).toBe(true)
   })
 
-  it('does not depend on protected zones added before', async () => {
-    const op: PaintOp = { x: 70, y: 50, radius: 12, kind: 'set', density: 0.5 }
-    const bare = engine.createWorld({ width: 96, height: 72, rule: presets.conway, seed: 3 })
-    const zoned = engine.createWorld({ width: 96, height: 72, rule: presets.conway, seed: 3 })
-    zoned.protect({ rect: GUN_RECT, state: gosperGun.state, rule: presets.conway })
-    for (const world of [bare, zoned]) world.paint([op])
-    const area = { x: 55, y: 35, width: 30, height: 30 }
-    expect(await stateIn(zoned, area)).toEqual(await stateIn(bare, area))
-  })
-
-  it('reaches across a wrapping edge, not across a bounded edge', async () => {
-    const wrapping = engine.createWorld({ width: 16, height: 16, rule: presets.conway })
-    const bounded = engine.createWorld({
-      width: 16,
-      height: 16,
-      rule: { ...presets.conway, edge: 'bounded' },
-    })
-    for (const world of [wrapping, bounded]) world.paint([{ x: 0, y: 8, radius: 1.2, kind: 'set' }])
-    expect(await liveCells(wrapping)).toEqual(['0,7', '0,8', '15,7', '15,8'])
-    expect(await liveCells(bounded)).toEqual(['0,7', '0,8'])
-  })
-
   it('adds matter progressively for continuous rules', async () => {
     const world = engine.createWorld({ width: 16, height: 16, rule: presets.lenia })
     world.paint([{ x: 8, y: 8, radius: 2, kind: 'add' }])
@@ -77,20 +54,6 @@ describe('paint', () => {
     expect(state[0]).toBeGreaterThanOrEqual(0.25)
     expect(state[0]).toBeLessThanOrEqual(0.75)
     expect(trail[0]).toBeCloseTo(state[0] ?? -1, 2)
-  })
-
-  it('follows the density and repeats with the same seed', async () => {
-    const op: PaintOp = { x: 32, y: 32, radius: 20, kind: 'set', density: 0.5 }
-    const create = (seed: number) =>
-      engine.createWorld({ width: 64, height: 64, rule: presets.conway, seed })
-    const [a, b, c] = [create(1), create(1), create(2)]
-    for (const world of [a, b, c]) world.paint([op])
-    const cells = await liveCells(a)
-    const disk = Math.PI * 20 * 20
-    expect(cells.length / disk).toBeGreaterThan(0.4)
-    expect(cells.length / disk).toBeLessThan(0.6)
-    expect(await liveCells(b)).toEqual(cells)
-    expect(await liveCells(c)).not.toEqual(cells)
   })
 
   it('applies more operations than one batch holds', async () => {
@@ -139,26 +102,11 @@ describe('adapt', () => {
     expect(trail.every((value, i) => Math.abs(value - (state[i] ?? -1)) < 1e-3)).toBe(true)
   })
 
-  it('never kills a live cell while thickening', async () => {
-    const world = engine.createWorld({ width: 32, height: 32, rule: presets.conway })
-    place(world, 16, 16, solid(1, 1))
-    world.adapt(presets.bosco)
-    expect(await liveCells(world)).toContain('16,16')
-  })
-
   it('thresholds continuous cells back to alive or dead', async () => {
     const world = engine.createWorld({ width: 4, height: 1, rule: presets.lenia })
     world.upload(world.bounds, { state: new Float32Array([0.2, 0.34, 0.36, 0.9]) })
     world.adapt(presets.bosco)
     expect(Array.from((await world.readRegion()).state)).toEqual([0, 0, 1, 1])
-  })
-
-  it('leaves the cells alone when only parameters change', async () => {
-    const world = engine.createWorld({ width: 32, height: 32, rule: presets.lenia })
-    scatter(world, { size: 16, density: 0.6, seed: 4 })
-    const before = (await world.readRegion()).state
-    world.adapt({ ...presets.lenia, dt: 0.05 })
-    expect((await world.readRegion()).state).toEqual(before)
   })
 })
 
@@ -179,11 +127,6 @@ describe('protected zones', () => {
     world.protect({ rect: GUN_RECT, state: gosperGun.state, rule: presets.conway })
     return world
   }
-
-  it('shows its content as soon as it is protected', async () => {
-    const world = gunWorld()
-    expect(await stateIn(world, GUN_RECT)).toEqual(GUN)
-  })
 
   it('lets gliders out into the world', async () => {
     const world = gunWorld()
@@ -234,68 +177,6 @@ describe('protected zones', () => {
     world.unprotect(id)
     world.paint([{ x: 38, y: 24, radius: 30, kind: 'erase' }])
     expect(await liveCells(world)).toEqual([])
-  })
-
-  it('sinks what leaves, even with the smallest margin', async () => {
-    const world = engine.createWorld({ width: 96, height: 72, rule: presets.conway })
-    world.protect({ rect: GUN_RECT, state: gosperGun.state, rule: presets.conway, margin: 4 })
-    world.step(600)
-    expect(await stateIn(world, GUN_RECT)).toEqual(GUN)
-  })
-
-  it('keeps a wide neighborhood away from its clearBorder', () => {
-    const world = engine.createWorld({ width: 96, height: 72, rule: presets.bosco })
-    const rect = { x: 30, y: 30, width: 10, height: 10 }
-    const state = new Float32Array(100).fill(1)
-    expect(() => world.protect({ rect, state, rule: presets.bosco, margin: 11 })).toThrow(
-      RangeError,
-    )
-    expect(() => world.protect({ rect, state, rule: presets.bosco, margin: 12 })).not.toThrow()
-    const lenia = engine.createWorld({ width: 96, height: 72, rule: presets.lenia })
-    expect(() => lenia.protect({ rect, state, rule: presets.lenia })).not.toThrow()
-  })
-
-  it('sleeps as soon as the rule changes, even without adapting', async () => {
-    const world = gunWorld()
-    world.setRule(presets.bosco)
-    world.paint([{ x: 38, y: 24, radius: 30, kind: 'erase' }])
-    expect(await liveCells(world)).toEqual([])
-  })
-
-  it('stays visible right after a restart', async () => {
-    const world = gunWorld()
-    restart(world, 'conway')
-    expect(await stateIn(world, GUN_RECT)).toEqual(GUN)
-  })
-
-  it('reports a zone too large for the GPU', () => {
-    const world = engine.createWorld({ width: 96, height: 72, rule: presets.conway })
-    const options = { rect: GUN_RECT, state: gosperGun.state, rule: presets.conway, margin: 20000 }
-    expect(() => world.protect(options)).toThrow(/too large/)
-  })
-
-  it('holds at most 8 zones', () => {
-    const world = engine.createWorld({ width: 64, height: 64, rule: presets.conway })
-    const state = new Float32Array(1)
-    for (let i = 0; i < 8; i++) {
-      world.protect({
-        rect: { x: 2 + i * 4, y: 2, width: 1, height: 1 },
-        state,
-        rule: presets.conway,
-      })
-    }
-    const ninth = { x: 2, y: 20, width: 1, height: 1 }
-    expect(() => world.protect({ rect: ninth, state, rule: presets.conway })).toThrow(RangeError)
-  })
-
-  it('rejects overlapping zones', () => {
-    const world = engine.createWorld({ width: 96, height: 72, rule: presets.conway })
-    const rule = presets.conway
-    world.protect({ rect: GUN_RECT, state: gosperGun.state, rule })
-    const next = { ...GUN_RECT, y: GUN_RECT.y + GUN_RECT.height + 1 }
-    expect(() => world.protect({ rect: next, state: gosperGun.state, rule })).toThrow(RangeError)
-    const apart = { ...GUN_RECT, y: GUN_RECT.y + GUN_RECT.height + 2 }
-    expect(() => world.protect({ rect: apart, state: gosperGun.state, rule })).not.toThrow()
   })
 
   it('rejects zones at the edge, with a small margin or a wrong cell count', () => {

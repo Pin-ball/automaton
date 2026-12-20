@@ -1,5 +1,7 @@
 import { useMediaQuery } from '@src/hooks/useMediaQuery.ts'
 import { ScreenTooSmall } from '@src/layout/ScreenTooSmall.tsx'
+import { RuntimeProvider } from '@src/runtime/react/RuntimeProvider.tsx'
+import { WORLD_PALETTE } from '@src/ui/worldPalette.ts'
 import { Outlet } from 'react-router'
 
 const MIN_WIDTH = 1024
@@ -10,5 +12,9 @@ export function Shell() {
     `(max-width: ${MIN_WIDTH - 1}px), (max-height: ${MIN_HEIGHT - 1}px)`,
   )
 
-  return isTooSmall ? <ScreenTooSmall /> : <Outlet />
+  return (
+    <RuntimeProvider palette={WORLD_PALETTE}>
+      {isTooSmall ? <ScreenTooSmall /> : <Outlet />}
+    </RuntimeProvider>
+  )
 }

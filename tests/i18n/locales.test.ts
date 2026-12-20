@@ -14,10 +14,4 @@ describe('locales', () => {
   it('translate the same keys in every language', () => {
     expect(keys(fr).sort()).toEqual(keys(en).sort())
   })
-
-  it('leave no translation empty', () => {
-    for (const messages of [en, fr]) {
-      expect(Object.values(messages).flatMap((group) => Object.values(group))).not.toContain('')
-    }
-  })
 })

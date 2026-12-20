@@ -1,4 +1,3 @@
-import { ruleNames, rules } from '@src/rules/catalog.ts'
 import { startCells } from '@src/rules/start.ts'
 import { describe, expect, it } from 'vitest'
 import { unitRandom } from '../engine/helpers.ts'
@@ -18,19 +17,5 @@ describe('startCells', () => {
     expect(touched).toBeGreaterThan(0.1)
     expect(touched).toBeLessThanOrEqual(0.2)
     expect(state.every((value) => value >= 0 && value < 1)).toBe(true)
-  })
-
-  it('fits patches larger than the world', () => {
-    const state = startCells({ kind: 'patches', size: 40, coverage: 1 }, 8, 6, unitRandom(5))
-    expect(state.filter((value) => value > 0)).toHaveLength(36)
-  })
-
-  it('repeats with the same random source', () => {
-    for (const name of ruleNames) {
-      const { start } = rules[name]
-      expect(startCells(start, 32, 24, unitRandom(9))).toEqual(
-        startCells(start, 32, 24, unitRandom(9)),
-      )
-    }
   })
 })

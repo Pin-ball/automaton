@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Automaton",
-    "status": "Redesign in progress"
+    "status": "Rebuild in progress"
   },
   "screenTooSmall": {
     "title": "Screen too small",
@@ -22,7 +22,8 @@
     "bosco": "Bosco",
     "lenia": "Lenia"
   },
-  "dev": {
+  "enginePreview": {
+    "size": "{{width}}×{{height}}",
     "title": "Engine preview",
     "generation": "generation {{value}}",
     "population": "population {{value}}",
@@ -39,6 +40,8 @@
     "benchTitle": "Bench {{width}}×{{height}}, budget {{budget}} ms",
     "benchWallTime": "Wall clock / step",
     "benchStepTime": "GPU, one step",
-    "benchPopulation": "Population"
+    "benchPopulation": "Population",
+    "cell": "cell {{x}}, {{y}}",
+    "error": "The engine stopped: {{message}}"
   }
 }

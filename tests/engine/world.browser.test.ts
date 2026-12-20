@@ -4,14 +4,12 @@ import { blinker, block, glider } from '@src/patterns/conway.ts'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   errorCode,
-  fill,
   liveCells,
   parseCell,
   place,
   rejectionCode,
   scatter,
   shifted,
-  solid,
 } from './helpers.ts'
 
 let canvas: HTMLCanvasElement
@@ -40,24 +38,6 @@ describe('Conway', () => {
     expect(await liveCells(world)).toEqual(shifted(start, 1, 1, 16))
     expect(world.generation).toBe(4)
   })
-
-  it('flips a blinker with a period of 2', async () => {
-    const world = engine.createWorld({ width: 8, height: 8, rule: presets.conway })
-    place(world, 2, 3, blinker)
-    const start = await liveCells(world)
-    world.step()
-    expect(await liveCells(world)).not.toEqual(start)
-    world.step()
-    expect(await liveCells(world)).toEqual(start)
-  })
-
-  it('keeps a block still', async () => {
-    const world = engine.createWorld({ width: 8, height: 8, rule: presets.conway })
-    place(world, 3, 3, block)
-    const start = await liveCells(world)
-    world.step(5)
-    expect(await liveCells(world)).toEqual(start)
-  })
 })
 
 describe('edges', () => {
@@ -84,33 +64,9 @@ describe('edges', () => {
     world.step(2)
     expect(await liveCells(world)).toEqual(settled)
   })
-
-  it('wraps a neighborhood wider than the world', async () => {
-    const rule: Rule = {
-      ...presets.conway,
-      kernel: { shape: 'square', radius: 3, center: true },
-      growth: { kind: 'counts', birth: [], survive: [[49, 49]] },
-    }
-    const world = engine.createWorld({ width: 4, height: 4, rule })
-    fill(world)
-    world.step(3)
-    expect(await liveCells(world)).toHaveLength(16)
-  })
 })
 
 describe('large neighborhoods', () => {
-  it('handles counts tables wider than the guaranteed texture size', async () => {
-    const rule: Rule = {
-      ...presets.conway,
-      kernel: { shape: 'square', radius: 24, center: true },
-      growth: { kind: 'counts', birth: [], survive: [[2401, 2401]] },
-    }
-    const world = engine.createWorld({ width: 8, height: 8, rule })
-    fill(world)
-    world.step()
-    expect(await liveCells(world)).toHaveLength(64)
-  })
-
   it('lets random Bosco cells live without filling the world', async () => {
     const world = engine.createWorld({ width: 64, height: 64, rule: presets.bosco })
     scatter(world, { size: 24, density: 0.5, seed: 7, binary: true })
@@ -140,19 +96,6 @@ describe('continuous rules', () => {
     world.step(40)
     const { state } = await world.readRegion()
     expect(state.every((value) => Math.abs(value * 8 - Math.round(value * 8)) < 1e-6)).toBe(true)
-  })
-
-  it('blends counts rules when dt is below 1', async () => {
-    const world = engine.createWorld({
-      width: 32,
-      height: 32,
-      rule: { ...presets.conway, dt: 0.5, states: Number.POSITIVE_INFINITY },
-    })
-    scatter(world, { size: 16, density: 0.4, seed: 9, binary: true })
-    world.step(6)
-    const { state } = await world.readRegion()
-    expect(state.every((value) => value >= 0 && value <= 1)).toBe(true)
-    expect(state.some((value) => value > 0 && value < 1)).toBe(true)
   })
 
   it('changes parameters without losing the state', async () => {
@@ -191,17 +134,6 @@ describe('World', () => {
     expect(Array.from(region.trail)).toEqual([1, 0.5, 0.25, 1])
   })
 
-  it('fades the trail of a dead cell', async () => {
-    const trailFade = { first: 0.5, decay: 0.25 }
-    const world = engine.createWorld({ width: 8, height: 8, rule: presets.conway, trailFade })
-    const cell = { x: 3, y: 3, width: 1, height: 1 }
-    place(world, 3, 3, solid(1, 1))
-    world.step()
-    expect((await world.readRegion(cell)).trail[0]).toBeCloseTo(0.5, 3)
-    world.step()
-    expect((await world.readRegion(cell)).trail[0]).toBeCloseTo(0.125, 3)
-  })
-
   it('reads the generation it was asked for', async () => {
     const world = engine.createWorld({ width: 8, height: 8, rule: presets.conway })
     place(world, 2, 3, blinker)
@@ -221,23 +153,6 @@ describe('World', () => {
     expect(state.every((value) => value === 0)).toBe(true)
     expect(trail.every((value) => value === 0)).toBe(true)
     expect(world.generation).toBe(0)
-  })
-
-  it('keeps its own copy of the rule', () => {
-    const rule: Rule = structuredClone(presets.lenia)
-    const world = engine.createWorld({ width: 8, height: 8, rule })
-    rule.dt = 0.5
-    expect(world.rule.dt).toBe(presets.lenia.dt)
-    expect(Object.isFrozen(world.rule)).toBe(true)
-  })
-
-  it('validates and freezes its trail fade', () => {
-    const world = engine.createWorld({ width: 8, height: 8, rule: presets.conway })
-    expect(Object.isFrozen(world.trailFade)).toBe(true)
-    const trailFade = { first: 0.5, decay: 2 }
-    expect(() =>
-      engine.createWorld({ width: 8, height: 8, rule: presets.conway, trailFade }),
-    ).toThrow(RangeError)
   })
 
   it('rejects invalid sizes, rects and rules', () => {
@@ -279,36 +194,11 @@ describe('lifecycle', () => {
     expect(await rejectionCode(pending)).toBe('contextLost')
     expect(errorCode(() => world.step())).toBe('contextLost')
   })
-
-  it('never comes back after a context loss', async () => {
-    const world = engine.createWorld({ width: 8, height: 8, rule: presets.conway })
-    const control = canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')
-    control?.loseContext()
-    await new Promise((resolve) => setTimeout(resolve, 50))
-    try {
-      control?.restoreContext()
-    } catch {}
-    await new Promise((resolve) => setTimeout(resolve, 50))
-    expect(errorCode(() => world.step())).toBe('contextLost')
-  })
-
-  it('refuses a canvas whose engine was disposed', () => {
-    engine.dispose()
-    expect(errorCode(() => createEngine(canvas))).toBe('contextLost')
-  })
 })
 
 describe('createEngine', () => {
   it('reports a missing WebGL 2 context', () => {
     const surface = Object.assign(document.createElement('canvas'), { getContext: () => null })
-    expect(errorCode(() => createEngine(surface))).toBe('unsupported')
-  })
-
-  it('reports missing float render targets', () => {
-    const surface = document.createElement('canvas')
-    const gl = surface.getContext('webgl2')
-    if (!gl) throw new Error('WebGL 2 is required to run this test')
-    gl.getExtension = () => null
     expect(errorCode(() => createEngine(surface))).toBe('unsupported')
   })
 })

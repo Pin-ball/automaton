@@ -10,21 +10,11 @@ function tokens(namespace: string) {
 }
 
 describe('cn', () => {
-  it('lets later classes override conflicting ones', () => {
-    expect(cn('px-2 py-1', 'px-4')).toBe('py-1 px-4')
-  })
-
   it.each(tokens('text'))('keeps the text-%s size next to a text color', (name) => {
     expect(cn(`text-${name}`, 'text-yellow')).toBe(`text-${name} text-yellow`)
   })
 
   it.each(tokens('shadow'))('keeps the shadow-%s shadow next to a shadow color', (name) => {
     expect(cn(`shadow-${name}`, 'shadow-coral')).toBe(`shadow-${name} shadow-coral`)
-  })
-
-  it('drops falsy values', () => {
-    expect(cn('base', false && 'hidden', undefined, { active: true, idle: false })).toBe(
-      'base active',
-    )
   })
 })

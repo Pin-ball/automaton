@@ -1,4 +1,4 @@
 export const PATHS = {
   home: '/',
-  dev: '/dev',
+  engine: '/engine',
 } as const

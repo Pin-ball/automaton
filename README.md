@@ -13,7 +13,7 @@ npm run certs   # optional, HTTPS dev server (needs mkcert)
 npm run dev
 ```
 
-`/dev` shows a temporary engine preview.
+`/engine` shows a temporary engine preview.
 
 ## 🧰 Scripts
 
@@ -27,18 +27,18 @@ npm run dev
 
 ## 🛠️ Stack
 
-Node 24, Vite, React 19 (React Compiler), TypeScript 7, Tailwind CSS 4, WebGL 2 (twgl.js), react-router, react-i18next, Biome, Vitest.
+Node 26, Vite, React 19 (React Compiler), TypeScript 7, Tailwind CSS 4, WebGL 2 (twgl.js), react-router, react-i18next, Biome, Vitest.
 
 ## 🗂️ Structure
 
 | Folder          | Content                                                                 |
 | --------------- | ----------------------------------------------------------------------- |
 | `src/engine/`   | GPU simulation, independent from React ([README](src/engine/README.md)) |
+| `src/runtime/`  | Frame loop, simulations and board input shared by every page            |
 | `src/rules/`    | The site's rules: pace, brush and starting seed for each                |
 | `src/patterns/` | Bestiary: known shapes per rule, written in RLE                         |
-| `src/features/` | Pages                                                                   |
+| `src/features/` | Pages, including the temporary engine preview                           |
 | `src/layout/`   | Shell, 404, error and notice screens                                    |
 | `src/app/`      | Router and paths                                                        |
 | `src/i18n/`     | English and French translations                                         |
-| `src/dev/`      | Temporary engine preview, removed before deployment                     |
 | `tests/`        | Mirrors `src/`; `*.browser.test.ts` run in Chrome                       |

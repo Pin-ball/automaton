@@ -23,11 +23,15 @@ function shownLiterals(node: Node | null | undefined): string[] {
   return []
 }
 
+function isNode(value: unknown): value is Node {
+  return typeof value === 'object' && value !== null && 'type' in value
+}
+
 function hardcodedTexts(node: unknown): string[] {
   if (Array.isArray(node)) return node.flatMap(hardcodedTexts)
-  if (typeof node !== 'object' || node === null || !('type' in node)) return []
+  if (!isNode(node)) return []
 
-  const jsx = node as Node
+  const jsx = node
   const own =
     jsx.type === 'JSXText'
       ? [jsx.value]

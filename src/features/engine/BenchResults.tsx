@@ -1,5 +1,11 @@
-import type { BenchResult } from '@src/dev/bench.ts'
-import { BENCH_HEIGHT, BENCH_WIDTH, BUDGET_MS, milliseconds, scenarios } from '@src/dev/bench.ts'
+import type { BenchResult } from '@src/features/engine/bench.ts'
+import {
+  BENCH_HEIGHT,
+  BENCH_WIDTH,
+  BUDGET_MS,
+  milliseconds,
+  scenarios,
+} from '@src/features/engine/bench.ts'
 import { cn } from '@src/ui/cn.ts'
 import { useTranslation } from 'react-i18next'
 
@@ -11,11 +17,15 @@ export function BenchResults({ results }: { results: BenchResult[] }) {
       <thead className="text-foreground-dim text-left">
         <tr>
           <th className="py-2 font-normal">
-            {t('dev.benchTitle', { width: BENCH_WIDTH, height: BENCH_HEIGHT, budget: BUDGET_MS })}
+            {t('enginePreview.benchTitle', {
+              width: BENCH_WIDTH,
+              height: BENCH_HEIGHT,
+              budget: BUDGET_MS,
+            })}
           </th>
-          <th className="py-2 text-right font-normal">{t('dev.benchWallTime')}</th>
-          <th className="py-2 text-right font-normal">{t('dev.benchStepTime')}</th>
-          <th className="py-2 text-right font-normal">{t('dev.benchPopulation')}</th>
+          <th className="py-2 text-right font-normal">{t('enginePreview.benchWallTime')}</th>
+          <th className="py-2 text-right font-normal">{t('enginePreview.benchStepTime')}</th>
+          <th className="py-2 text-right font-normal">{t('enginePreview.benchPopulation')}</th>
         </tr>
       </thead>
       <tbody>
