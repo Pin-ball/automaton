@@ -1,6 +1,6 @@
 import type { Interval } from '@src/engine/rules/rule.ts'
 
-function within(count: number, intervals: readonly Interval[]): boolean {
+export function isWithin(count: number, intervals: readonly Interval[]): boolean {
   return intervals.some(([min, max]) => count >= min && count <= max)
 }
 
@@ -12,8 +12,8 @@ export function countsTable(
   const width = maxCount + 1
   const table = new Float32Array(width * 2)
   for (let count = 0; count <= maxCount; count++) {
-    table[count] = within(count, birth) ? 1 : 0
-    table[width + count] = within(count, survive) ? 1 : 0
+    table[count] = isWithin(count, birth) ? 1 : 0
+    table[width + count] = isWithin(count, survive) ? 1 : 0
   }
   return table
 }

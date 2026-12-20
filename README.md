@@ -35,6 +35,7 @@ Node 26, Vite, React 19 (React Compiler), TypeScript 7, Tailwind CSS 4, WebGL 2 
 | --------------- | ----------------------------------------------------------------------- |
 | `src/engine/`   | GPU simulation, independent from React ([README](src/engine/README.md)) |
 | `src/runtime/`  | Frame loop, simulations and board input shared by every page            |
+| `src/game/`     | Game logic without React: cell verdicts, world measures, the glider gun |
 | `src/rules/`    | The site's rules: pace, brush and starting seed for each                |
 | `src/patterns/` | Bestiary: known shapes per rule, written in RLE                         |
 | `src/features/` | Pages, including the temporary engine preview                           |

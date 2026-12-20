@@ -25,7 +25,7 @@ engine.dispose()
 
 | Folder     | Role                                                         |
 | ---------- | ------------------------------------------------------------ |
-| `rules/`   | Rule settings, presets and neighborhood kernels.             |
+| `rules/`   | Rule settings, presets, kernels and the reading of one cell. |
 | `world/`   | A simulated grid: steps, brush, protected zones, stats.      |
 | `render/`  | Drawing a world into part of the canvas: camera and palette. |
 | `gl/`      | WebGL plumbing: context, programs, textures, async reads.    |
