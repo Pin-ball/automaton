@@ -84,6 +84,9 @@ describe('Level', () => {
     level.recordRunningChange(true)
     expect(level.task?.kind).toBe('paint')
 
+    level.recordStroke('paint', [{ x: 5, y: 5 }], false)
+    expect(level.getState().taskValue).toBe(0)
+
     level.recordStroke(
       'paint',
       Array.from({ length: 39 }, (_, x) => ({ x, y: 40 })),

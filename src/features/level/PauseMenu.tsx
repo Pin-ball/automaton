@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 type PauseMenuProps = {
   open: boolean
-  hasNextWorld: boolean
+  canGoToNextWorld: boolean
   onResume: () => void
   onNextWorld: () => void
   onRestart: () => void
@@ -13,7 +13,7 @@ type PauseMenuProps = {
 
 export function PauseMenu({
   open,
-  hasNextWorld,
+  canGoToNextWorld,
   onResume,
   onNextWorld,
   onRestart,
@@ -30,7 +30,7 @@ export function PauseMenu({
     >
       <div className="flex flex-col gap-3">
         <Button onClick={onResume}>{t('level.pause.resume')}</Button>
-        {hasNextWorld && (
+        {canGoToNextWorld && (
           <Button variant="secondary" onClick={onNextWorld}>
             {t('level.pause.next')}
           </Button>

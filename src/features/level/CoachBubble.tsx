@@ -1,12 +1,13 @@
 import type { BubblePlacement, BubbleSide } from '@src/features/level/bubblePlacement.ts'
-import { LumaAvatar } from '@src/features/level/LumaAvatar.tsx'
 import type { Coach } from '@src/features/level/useCoach.ts'
 import { Button } from '@src/ui/Button.tsx'
 import { cn } from '@src/ui/cn.ts'
 import { FixedWidthLabel } from '@src/ui/FixedWidthLabel.tsx'
 import { Kbd } from '@src/ui/Kbd.tsx'
+import { LumaAvatar } from '@src/ui/LumaAvatar.tsx'
+import { TypedText } from '@src/ui/TypedText.tsx'
 import type { CSSProperties, Ref } from 'react'
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 type CoachBubbleProps = {
@@ -17,15 +18,6 @@ type CoachBubbleProps = {
   ref: Ref<HTMLDivElement>
 }
 
-type TypedTextProps = {
-  text: string
-  isTyped: boolean
-  isSuspended: boolean
-  onTyped: () => void
-}
-
-const TYPING_INTERVAL_MS = 22
-const CHARACTERS_PER_INTERVAL = 2
 const ARROW_HALF_LENGTH_PX = 10
 const ARROW_HALF_WIDTH_PX = 6
 
@@ -64,32 +56,6 @@ function BubbleArrow({ side, offset }: { side: BubbleSide; offset: number }) {
         <rect x={2} y={2} width={1} height={1} />
       </g>
     </svg>
-  )
-}
-
-function TypedText({ text, isTyped, isSuspended, onTyped }: TypedTextProps) {
-  const [typedLength, setTypedLength] = useState(0)
-  const notifyTyped = useEffectEvent(onTyped)
-
-  useEffect(() => {
-    if (isTyped || isSuspended) return
-    if (typedLength >= text.length) {
-      notifyTyped()
-      return
-    }
-
-    const timer = setTimeout(
-      () => setTypedLength(typedLength + CHARACTERS_PER_INTERVAL),
-      TYPING_INTERVAL_MS,
-    )
-
-    return () => clearTimeout(timer)
-  }, [text, typedLength, isTyped, isSuspended])
-
-  return (
-    <span className="absolute inset-x-3.5 top-3" aria-hidden>
-      {isTyped ? text : text.slice(0, typedLength)}
-    </span>
   )
 }
 
@@ -153,7 +119,7 @@ export function CoachBubble({
           </b>
           {coach.messageCount > 1 && (
             <span className="text-foreground-dim ml-auto font-mono text-lg">
-              {t('coach.messageCount', {
+              {t('coach.messagePosition', {
                 current: coach.messageIndex + 1,
                 total: coach.messageCount,
               })}
@@ -163,9 +129,8 @@ export function CoachBubble({
         {message.praise && <small className="text-cyan text-sm">{message.praise}</small>}
         {message.title && <b className="text-yellow">{message.title}</b>}
         <p className="pixel-corners-md bg-panel-inset relative px-3.5 py-3 font-mono text-lg leading-tight">
-          <span className="invisible">{message.text}</span>
           <TypedText
-            key={`${coach.messageIndex}:${message.text}`}
+            key={coach.messageKey}
             text={message.text}
             isTyped={coach.isTyped}
             isSuspended={isSuspended}

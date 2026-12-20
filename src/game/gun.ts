@@ -23,6 +23,10 @@ export function placeGun(world: Pick<World, 'protect'>, gun: Rect): number {
   return world.protect({ rect: gun, state: gosperGun.state, rule: gosperGun.rule })
 }
 
+export function isOnGun({ x, y }: Cell, gun: Rect): boolean {
+  return x >= gun.x && x < gun.x + gun.width && y >= gun.y && y < gun.y + gun.height
+}
+
 export function isPointingAtGun({ x, y }: Cell, gun: Rect): boolean {
   return (
     x >= gun.x - GUN_POINTING_MARGIN &&

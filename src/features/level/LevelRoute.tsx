@@ -20,16 +20,16 @@ export function LevelRoute() {
   )
 
   if (!world) return <NotFound />
-  if (!isUnlocked) return <Navigate to={PATHS.home} replace />
+  if (!isUnlocked) return <Navigate to={PATHS.map} replace />
 
   return (
     <LevelScreen
       key={`${world.id}:${runCount}`}
       world={world}
-      hasNextWorld={nextWorld !== undefined}
+      canGoToNextWorld={nextWorld !== undefined}
       onNextWorld={() => nextWorld && navigate(worldPath(nextWorld.id))}
       onRestart={() => setRunCount((count) => count + 1)}
-      onMap={() => navigate(PATHS.home)}
+      onMap={() => navigate(PATHS.map)}
     />
   )
 }

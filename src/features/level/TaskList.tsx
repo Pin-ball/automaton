@@ -1,11 +1,11 @@
 import { coachTargetProps } from '@src/features/level/coachTarget.ts'
-import { LumaAvatar } from '@src/features/level/LumaAvatar.tsx'
 import type { Level } from '@src/game/level.ts'
 import { taskTarget, taskUnit } from '@src/game/level.ts'
 import type { GameWorld, Task } from '@src/game/worlds.ts'
 import { useStoreValue } from '@src/runtime/react/useStoreState.ts'
 import { Button } from '@src/ui/Button.tsx'
 import { cn } from '@src/ui/cn.ts'
+import { LumaAvatar } from '@src/ui/LumaAvatar.tsx'
 import { Panel, PanelTitle } from '@src/ui/Panel.tsx'
 import { useTranslation } from 'react-i18next'
 
@@ -41,7 +41,7 @@ function TaskProgress({ task, value }: { task: Task; value: number }) {
   )
 }
 
-function revealTask(element: HTMLLIElement | null) {
+function scrollTaskIntoView(element: HTMLLIElement | null) {
   element?.scrollIntoView({ block: 'nearest' })
 }
 
@@ -66,7 +66,7 @@ export function TaskList({ world, level, canAskLuma, onAskLuma }: TaskListProps)
           return (
             <li
               key={task.id}
-              ref={isCurrent ? revealTask : undefined}
+              ref={isCurrent ? scrollTaskIntoView : undefined}
               className={cn(
                 'flex gap-3',
                 isCurrent && 'bg-panel-inset pixel-corners-md my-1 px-3 py-3',
@@ -94,7 +94,7 @@ export function TaskList({ world, level, canAskLuma, onAskLuma }: TaskListProps)
                       size="sm"
                       className="px-1.5"
                       aria-label={t('coach.ask')}
-                      title={t('coach.askTitle')}
+                      title={t('coach.ask')}
                       disabled={!canAskLuma}
                       onClick={onAskLuma}
                     >

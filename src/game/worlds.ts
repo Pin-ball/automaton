@@ -130,3 +130,12 @@ export const achievementIds = [
 ] as const
 
 export type AchievementId = (typeof achievementIds)[number]
+
+export const challenges = [
+  { id: 'gunDuel', worldId: 'gliderYard' },
+  { id: 'deepShades', worldId: 'softLands' },
+] as const satisfies readonly { id: string; worldId: WorldId }[]
+
+export type Challenge = (typeof challenges)[number]
+
+export type ChallengeId = Challenge['id']

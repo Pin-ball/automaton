@@ -7,12 +7,12 @@ import { Outlet } from 'react-router'
 
 export function Shell() {
   const isTooSmall = useIsScreenTooSmall()
-  const [hasFitted, setHasFitted] = useState(!isTooSmall)
-  if (!isTooSmall && !hasFitted) setHasFitted(true)
+  const [hasBeenLargeEnough, setHasBeenLargeEnough] = useState(!isTooSmall)
+  if (!isTooSmall && !hasBeenLargeEnough) setHasBeenLargeEnough(true)
 
   return (
     <RuntimeProvider palette={WORLD_PALETTE}>
-      {hasFitted && (
+      {hasBeenLargeEnough && (
         <div className="contents" inert={isTooSmall}>
           <Outlet />
         </div>

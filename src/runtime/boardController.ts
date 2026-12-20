@@ -163,8 +163,10 @@ export class BoardController<TWorld extends BoardWorld = World> {
 
     const { world } = this.simulation
     const { radius } = this.options.brush
+    const bounds = { width: world.width, height: world.height, edge: world.rule.edge }
+
     world.paint(strokeOps(inWorld, kind, radius))
-    this.options.onPaint?.(brushCells(inWorld, radius, { ...world, edge: world.rule.edge }), kind)
+    this.options.onPaint?.(brushCells(inWorld, radius, bounds), kind)
   }
 
   private releaseIfDone(stroke: Stroke) {

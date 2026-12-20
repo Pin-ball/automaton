@@ -35,6 +35,8 @@
   --text-lg: 20px;
   --text-xl: 28px;
   --text-xl--line-height: 1;
+  --text-display: 64px;
+  --text-display--line-height: 1;
 
   --tracking-caps: 0.16em;
 
@@ -54,6 +56,7 @@
   --shadow-button-disabled: inset 0 0 0 2px var(--color-control);
 
   --text-shadow-title: 2px 2px 0 var(--color-coral);
+  --text-shadow-outline: 2px 2px 0 var(--color-page);
 
   --animate-blink: blink 1s steps(2) 4;
   --animate-glow: glow 1.6s steps(2) infinite;

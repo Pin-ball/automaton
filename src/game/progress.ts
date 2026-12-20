@@ -9,7 +9,7 @@ const PROGRESS_VERSION = 1
 
 const MAX_STARS = 3
 
-const worldIds = worlds.map(({ id }) => id)
+const WORLD_IDS = worlds.map(({ id }) => id)
 
 const worldProgressSchema = z.object({
   stars: z.number().int().min(1).max(MAX_STARS),
@@ -17,11 +17,12 @@ const worldProgressSchema = z.object({
 })
 
 const progressDataSchema = z.object({
-  worlds: z.partialRecord(z.enum(worldIds), worldProgressSchema),
+  worlds: z.partialRecord(z.enum(WORLD_IDS), worldProgressSchema),
   achievements: z.array(z.enum(achievementIds)).readonly(),
+  areAllWorldsUnlocked: z.boolean().catch(false),
 })
 
-type ProgressData = z.infer<typeof progressDataSchema>
+export type ProgressData = z.infer<typeof progressDataSchema>
 
 export type ClearedRun = {
   seconds: number
@@ -33,21 +34,29 @@ export type ClearedRun = {
 type ProgressActions = {
   earnAchievement: (id: AchievementId) => void
   recordWorldCleared: (id: WorldId, seconds: number) => ClearedRun
+  unlockAllWorlds: () => void
   reset: () => void
 }
 
 export type ProgressState = ProgressData & ProgressActions
 
-const EMPTY_PROGRESS: ProgressData = { worlds: {}, achievements: [] }
+const EMPTY_PROGRESS: ProgressData = { worlds: {}, achievements: [], areAllWorldsUnlocked: false }
 
 export function starsFor(seconds: number, referenceSeconds: number): number {
   if (seconds <= referenceSeconds) return MAX_STARS
+
   return seconds <= 2 * referenceSeconds ? 2 : 1
 }
 
-export function isWorldUnlocked({ worlds: cleared }: ProgressData, id: WorldId): boolean {
-  const index = worldIds.indexOf(id)
-  const previous = worldIds[index - 1]
+export function isWorldUnlocked(
+  { worlds: cleared, areAllWorldsUnlocked }: ProgressData,
+  id: WorldId,
+): boolean {
+  if (areAllWorldsUnlocked) return true
+
+  const index = WORLD_IDS.indexOf(id)
+  const previous = WORLD_IDS[index - 1]
+
   return index === 0 || (previous !== undefined && previous in cleared)
 }
 
@@ -77,14 +86,14 @@ function clearedProgress(
 
   let { achievements } = data
   if (stars === MAX_STARS) achievements = withAchievement(achievements, 'referenceTimeBeaten')
-  if (worldIds.every((worldId) => worldId in cleared)) {
+  if (WORLD_IDS.every((worldId) => worldId in cleared)) {
     achievements = withAchievement(achievements, 'allWorldsCleared')
   }
-  if (worldIds.every((worldId) => cleared[worldId]?.stars === MAX_STARS)) {
+  if (WORLD_IDS.every((worldId) => cleared[worldId]?.stars === MAX_STARS)) {
     achievements = withAchievement(achievements, 'allStarsEarned')
   }
 
-  return { worlds: cleared, achievements }
+  return { ...data, worlds: cleared, achievements }
 }
 
 function safeStorage(storage: () => StateStorage): StateStorage {
@@ -129,13 +138,18 @@ export function createProgressStore(storage: () => StateStorage) {
             bestSeconds: Math.min(seconds, previousBestSeconds ?? seconds),
           }
         },
+        unlockAllWorlds: () => set({ areAllWorldsUnlocked: true }),
         reset: () => set(EMPTY_PROGRESS),
       }),
       {
         name: 'automaton:progress',
         version: PROGRESS_VERSION,
         storage: createJSONStorage(() => safeStorage(storage)),
-        partialize: ({ worlds: cleared, achievements }) => ({ worlds: cleared, achievements }),
+        partialize: ({ worlds: cleared, achievements, areAllWorldsUnlocked }) => ({
+          worlds: cleared,
+          achievements,
+          areAllWorldsUnlocked,
+        }),
         migrate: () => EMPTY_PROGRESS,
         merge: (persisted, current) => {
           const parsed = progressDataSchema.safeParse(persisted)

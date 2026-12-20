@@ -1,14 +1,14 @@
 import type { Coach, CoachMessage } from '@src/features/level/useCoach.ts'
 import { useCoach } from '@src/features/level/useCoach.ts'
+import type { LevelGame } from '@src/features/level/useLevelGame.ts'
 import type { CoachLine } from '@src/game/coach.ts'
 import { introLines, lineFocus, nextTaskLines, taskBriefLines } from '@src/game/coach.ts'
-import type { Level } from '@src/game/level.ts'
 import type { GameWorld } from '@src/game/worlds.ts'
 import { useStoreValue } from '@src/runtime/react/useStoreState.ts'
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-type CoachedGame = { level: Level; hold: () => () => void; start: () => void }
+type CoachedGame = Pick<LevelGame, 'level' | 'hold' | 'start'>
 
 type LevelCoach = { coach: Coach; askLuma: () => void }
 
@@ -22,7 +22,7 @@ export function useLevelCoach(
 ): LevelCoach {
   const { t } = useTranslation()
   const releaseGame = useRef<(() => void) | null>(null)
-  const coach = useCoach(handOver, isSuspended)
+  const coach = useCoach(onHandedOver, isSuspended)
   const taskIndex = useStoreValue(game?.level ?? null, (state) => state.taskIndex, 0)
 
   function coachMessage(line: CoachLine): CoachMessage | null {
@@ -57,7 +57,7 @@ export function useLevelCoach(
     if (game && !releaseGame.current) releaseGame.current = game.hold()
   }
 
-  function handOver() {
+  function onHandedOver() {
     releaseGame.current?.()
     releaseGame.current = null
     game?.start()

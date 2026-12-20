@@ -2,7 +2,7 @@ import type { Edge, PaintKind, PaintOp } from '@src/engine/index.ts'
 
 export type Cell = { x: number; y: number }
 
-type BrushArea = { width: number; height: number; edge: Edge }
+type WorldBounds = { width: number; height: number; edge: Edge }
 
 export type Brush = Pick<PaintOp, 'radius' | 'kind'> & { eraseAbove: number }
 
@@ -25,7 +25,7 @@ export function cellsBetween(from: Cell, to: Cell): Cell[] {
 export function brushCells(
   centers: readonly Cell[],
   radius: number,
-  { width, height, edge }: BrushArea,
+  { width, height, edge }: WorldBounds,
 ): Cell[] {
   const reach = Math.floor(radius)
   const covered = new Map<number, Cell>()
@@ -43,6 +43,7 @@ export function brushCells(
         } else if (x < 0 || y < 0 || x >= width || y >= height) {
           continue
         }
+
         covered.set(y * width + x, { x, y })
       }
     }

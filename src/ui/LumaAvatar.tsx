@@ -52,6 +52,7 @@ function pixelRuns(rows: readonly string[], top = 0): PixelRun[] {
   return rows.flatMap((row, index) => {
     const y = top + index
     const runs: PixelRun[] = []
+
     for (let x = 0; x < row.length; x++) {
       const color = COLORS[row.charAt(x)]
       if (!color) continue

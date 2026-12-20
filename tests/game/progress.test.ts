@@ -62,4 +62,35 @@ describe('progress', () => {
     })
     expect(createProgressStore(() => broken).getState().worlds).toEqual({})
   })
+
+  it('keeps an older save without the unlock flag, ignores a broken flag and resets it', () => {
+    const olderSave = memoryStorage({
+      'automaton:progress': JSON.stringify({
+        state: { worlds: { firstLight: { stars: 2, bestSeconds: 80 } }, achievements: [] },
+        version: 1,
+      }),
+    })
+    const store = createProgressStore(() => olderSave)
+
+    expect(store.getState().worlds.firstLight?.stars).toBe(2)
+    expect(store.getState().areAllWorldsUnlocked).toBe(false)
+
+    const brokenFlag = memoryStorage({
+      'automaton:progress': JSON.stringify({
+        state: {
+          worlds: { firstLight: { stars: 2, bestSeconds: 80 } },
+          achievements: [],
+          areAllWorldsUnlocked: 'yes',
+        },
+        version: 1,
+      }),
+    })
+    expect(createProgressStore(() => brokenFlag).getState().worlds.firstLight?.stars).toBe(2)
+
+    store.getState().unlockAllWorlds()
+    expect(isWorldUnlocked(store.getState(), 'wideEyes')).toBe(true)
+
+    store.getState().reset()
+    expect(isWorldUnlocked(store.getState(), 'wideEyes')).toBe(false)
+  })
 })

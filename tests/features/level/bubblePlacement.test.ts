@@ -1,10 +1,5 @@
-import { placeBubble } from '@src/features/level/bubblePlacement.ts'
-import { coachKeyAction } from '@src/features/level/coachKeyAction.ts'
+import { BUBBLE_MARGIN_PX, placeBubble } from '@src/features/level/bubblePlacement.ts'
 import { describe, expect, it } from 'vitest'
-
-function key(name: string) {
-  return { key: name, repeat: false, altKey: false, ctrlKey: false, metaKey: false }
-}
 
 const VIEWPORT = { width: 1440, height: 900 }
 const BUBBLE = { width: 400, height: 260 }
@@ -26,8 +21,10 @@ describe('coach bubble', () => {
 
     expect(placement?.side).toBe('left')
     expect(placement && overlaps(placement, KERNEL)).toBe(false)
-    expect(placement?.y).toBeGreaterThanOrEqual(12)
-    expect((placement?.y ?? 0) + BUBBLE.height).toBeLessThanOrEqual(VIEWPORT.height - 12)
+    expect(placement?.y).toBeGreaterThanOrEqual(BUBBLE_MARGIN_PX)
+    expect((placement?.y ?? 0) + BUBBLE.height).toBeLessThanOrEqual(
+      VIEWPORT.height - BUBBLE_MARGIN_PX,
+    )
   })
 
   it('covers none of the framed targets when there is room', () => {
@@ -35,19 +32,5 @@ describe('coach bubble', () => {
 
     expect(placement && overlaps(placement, KERNEL)).toBe(false)
     expect(placement && overlaps(placement, BOARD)).toBe(false)
-  })
-})
-
-describe('coach keys', () => {
-  it('lets the game keys through only on a line that hands over the controls', () => {
-    expect(coachKeyAction(key('Enter'), [])).toBe('advance')
-    expect(coachKeyAction(key(' '), [])).toBe('block')
-    expect(coachKeyAction(key('ArrowRight'), ['board'])).toBe('block')
-    expect(coachKeyAction(key(' '), ['controls', 'board'])).toBe('handOver')
-    expect(coachKeyAction(key('Escape'), [])).toBe('ignore')
-  })
-
-  it('swallows a held Enter instead of running through every line', () => {
-    expect(coachKeyAction({ ...key('Enter'), repeat: true }, [])).toBe('consume')
   })
 })

@@ -8,8 +8,8 @@ export function NotFound() {
   const { t } = useTranslation()
   return (
     <Notice title={t('notFound.title')} description={t('notFound.description')}>
-      <Link to={PATHS.home} className={buttonVariants()}>
-        {t('notFound.home')}
+      <Link to={PATHS.map} className={buttonVariants()}>
+        {t('notFound.map')}
       </Link>
     </Notice>
   )

@@ -13,7 +13,7 @@ import type { Simulation } from '@src/runtime/simulation.ts'
 import type { Cell } from '@src/runtime/stroke.ts'
 import { useEffect, useState } from 'react'
 
-type LevelGame = {
+export type LevelGame = {
   simulation: Simulation
   level: Level
   sampler: WorldSampler

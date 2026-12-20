@@ -1,8 +1,8 @@
-import { formatClock } from '@src/features/level/clock.ts'
 import type { ClearedRun } from '@src/game/progress.ts'
 import type { AchievementId } from '@src/game/worlds.ts'
 import { CROWD_CELLS } from '@src/game/worlds.ts'
 import { Button } from '@src/ui/Button.tsx'
+import { formatClock } from '@src/ui/clock.ts'
 import { Modal } from '@src/ui/Modal.tsx'
 import { PanelTitle } from '@src/ui/Panel.tsx'
 import { Stars } from '@src/ui/Stars.tsx'
@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next'
 type EndScreenProps = {
   run: ClearedRun | null
   achievements: readonly AchievementId[]
-  hasNextWorld: boolean
+  canGoToNextWorld: boolean
   onNextWorld: () => void
   onStay: () => void
   onRestart: () => void
@@ -21,7 +21,7 @@ type EndScreenProps = {
 export function EndScreen({
   run,
   achievements,
-  hasNextWorld,
+  canGoToNextWorld,
   onNextWorld,
   onStay,
   onRestart,
@@ -63,12 +63,12 @@ export function EndScreen({
             </section>
           )}
           <div className="flex w-full flex-col gap-3">
-            {hasNextWorld && <Button onClick={onNextWorld}>{t('level.end.next')}</Button>}
+            {canGoToNextWorld && <Button onClick={onNextWorld}>{t('level.end.next')}</Button>}
             <Button variant="secondary" onClick={onStay}>
               {t('level.end.stay')}
             </Button>
             <Button variant="secondary" onClick={onRestart}>
-              {t('level.end.replay')}
+              {t('level.end.restart')}
             </Button>
             <Button variant="secondary" onClick={onMap}>
               {t('level.end.map')}

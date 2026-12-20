@@ -1,42 +1,61 @@
 {
   "app": {
-    "title": "Automaton",
-    "status": "Rebuild in progress"
+    "title": "Automaton"
   },
   "screenTooSmall": {
     "title": "Screen too small",
-    "description": "Automaton needs more room to grow. Open it on a larger screen or enlarge your window."
+    "description": "Automaton needs a larger screen. Enlarge your window or open it on a bigger screen."
   },
   "notFound": {
     "title": "Page not found",
     "description": "This page does not exist, or no longer does.",
-    "home": "Back to the start"
+    "map": "Back to the map"
   },
   "routeError": {
-    "title": "Something stopped",
-    "description": "Reloading almost always fixes it. If this screen comes back, the problem is in the app.",
+    "title": "Something went wrong",
+    "description": "Reload the page: it almost always fixes it. If this screen comes back, it's a bug in the game.",
     "reload": "Reload"
   },
   "worlds": {
     "firstLight": {
       "name": "First light",
-      "intro": "Welcome aboard! This grid is a cellular automaton: a tiny world made of cells. I'll show you how it works."
+      "intro": "Welcome aboard! This grid is a cellular automaton: a tiny world made of cells. I'll show you how it works.",
+      "form": "Sparks",
+      "line": "Life here is only a few sparks."
     },
     "gliderYard": {
       "name": "Glider yard",
-      "intro": "Same rule, a much bigger yard, and time runs faster. Some shapes here travel."
+      "intro": "Same rule, a much bigger yard, and time runs faster. Some shapes here travel.",
+      "form": "Travellers",
+      "line": "Life here travels."
     },
     "wideEyes": {
       "name": "Wide eyes",
-      "intro": "This world changes the kernel: cells see much further than their 8 neighbors."
+      "intro": "This world changes the kernel: cells see much further than their 8 neighbors.",
+      "form": "Watchers",
+      "line": "Life here sees far around it."
     },
     "softLands": {
       "name": "Soft lands",
-      "intro": "Here cells are not just alive or dead: they have shades. And neighbors halfway out count the most."
+      "intro": "Here cells are not just alive or dead: they have shades. And neighbors halfway out count the most.",
+      "form": "Shades",
+      "line": "Life here comes in shades."
     },
     "thePond": {
       "name": "The pond",
-      "intro": "Last world. Endless shades and tiny steps: life here looks grown, not built."
+      "intro": "Last world. Endless shades and tiny steps: life here looks grown, not built.",
+      "form": "Swimmers",
+      "line": "Life here grows on its own."
+    }
+  },
+  "challenges": {
+    "gunDuel": {
+      "name": "Gun duel",
+      "line": "Two glider guns face each other. Keep their streams from meeting."
+    },
+    "deepShades": {
+      "name": "Deep shades",
+      "line": "Fewer shades, a longer reach. Keep one creature alive."
     }
   },
   "tasks": {
@@ -47,51 +66,51 @@
     },
     "firstLightInspect": {
       "label": "Look at a neighborhood",
-      "hint": "Hover a cell next to a live one.",
-      "instruction": "A cell only knows its 8 neighbors. Hover a cell near your live ones: the Kernel panel shows what it sees and what the rule decides."
+      "hint": "Hover a square next to a live cell.",
+      "instruction": "A cell only knows its 8 neighbors. Hover a square near your live cells: the Kernel panel shows what it sees and what the rule decides."
     },
     "firstLightStep": {
       "label": "Take one step",
-      "hint": "Press Space to freeze, then click Step.",
+      "hint": "Space to freeze, then click Step.",
       "instruction": "On every step, all cells look at their neighbors and change at the same time. Freeze time and take one step to see it."
     },
     "firstLightBlinker": {
       "label": "Build a blinker",
       "hint": "Three cells in a row, alone.",
-      "instruction": "The rule is written under the kernel: 3 live neighbors and a cell is born, 2 or 3 and it survives, anything else and it dies. Three in a row will flip forever: build one!"
+      "instruction": "The rule is written under the Kernel panel: 3 live neighbors and a cell is born, 2 or 3 and it survives, anything else and it dies. Three in a row will flip forever: build one!"
     },
     "firstLightKeep": {
-      "label": "Keep life going",
+      "label": "Keep 4 cells alive",
       "hint": "Keep 4 cells alive for 15 seconds.",
-      "instruction": "Last one: keep at least 4 cells alive for 15 seconds. The numbers on the grid count neighbors, use them!"
+      "instruction": "Last task: keep at least 4 cells alive for 15 seconds. The numbers on the grid count neighbors, use them!"
     },
     "gliderYardGun": {
-      "label": "Find the machine",
-      "hint": "Point at whatever keeps firing gliders.",
-      "instruction": "See the little shapes sliding diagonally? Those are gliders. One machine keeps building them. Point at it."
+      "label": "Find the gun",
+      "hint": "Hover whatever keeps firing gliders.",
+      "instruction": "See the little shapes sliding diagonally? Those are gliders. A glider gun keeps building them. Hover it."
     },
     "gliderYardFrozen": {
       "label": "Draw in frozen time",
       "hint": "Space to freeze, draw, Space again.",
-      "instruction": "Nothing here is scripted: the rule does it all. Freeze time, draw a shape, and let it go to see what the rule makes of it."
+      "instruction": "Nothing here is scripted: the rule does it all. Freeze time, draw a shape, then run time to see what the rule makes of it."
     },
     "gliderYardPaint": {
       "label": "Crowd the yard",
-      "hint": "Draw 40 cells of your own.",
-      "instruction": "Now crowd the yard: draw 40 cells of your own and watch them collide."
+      "hint": "Draw 40 more cells.",
+      "instruction": "Now crowd the yard: draw 40 more cells and watch them collide."
     },
     "wideEyesInspect": {
-      "label": "Check the new kernel",
-      "hint": "Hover a cell near a blob.",
-      "instruction": "Hover a cell near a blob and look at the Kernel panel: it now counts 121 squares instead of 8."
+      "label": "Look at the new kernel",
+      "hint": "Hover a square near a blob.",
+      "instruction": "Hover a square near a blob and look at the Kernel panel: it now counts 121 squares instead of 8."
     },
     "wideEyesPaint": {
       "label": "Seed a blob",
-      "hint": "Paint a thick patch of 120 cells.",
-      "instruction": "With such a big kernel, thin lines die. Paint a thick patch of 120 cells."
+      "hint": "Draw a thick blob of 120 cells.",
+      "instruction": "With such a big kernel, thin lines die. Draw a thick blob of 120 cells."
     },
     "wideEyesBlobs": {
-      "label": "Two of a kind",
+      "label": "Grow two blobs",
       "hint": "Grow two separate blobs from your own cells.",
       "instruction": "Blobs are the creatures of this world. Grow two separate ones from your own cells."
     },
@@ -102,13 +121,13 @@
     },
     "softLandsInspectGrow": {
       "label": "Find a growing cell",
-      "hint": "Hover cells until the Kernel panel says it grows.",
+      "hint": "Hover squares until the Kernel panel says a cell grows.",
       "instruction": "The kernel is now a soft ring. It adds up the shades around a cell. Near the sweet spot the cell grows, otherwise it fades. Find a growing cell."
     },
     "softLandsPaint": {
       "label": "Seed the land",
-      "hint": "Paint 300 cells of new life.",
-      "instruction": "Painting adds brightness. Seed 300 cells of new life."
+      "hint": "Draw 300 cells of new life.",
+      "instruction": "Drawing adds brightness. Seed 300 cells of new life."
     },
     "softLandsErase": {
       "label": "Carve a path",
@@ -117,11 +136,11 @@
     },
     "thePondPaint": {
       "label": "Feed the pond",
-      "hint": "Paint 400 cells of new life into the water.",
-      "instruction": "Same kernel, same sweet spot, but no more steps between shades. Feed the pond with 400 cells of new life."
+      "hint": "Draw 400 cells of new life into the water.",
+      "instruction": "Same kernel, same sweet spot, but shades are now continuous. Feed the pond with 400 cells of new life."
     },
     "thePondStay": {
-      "label": "Let it breathe",
+      "label": "Let the pond breathe",
       "hint": "Hands off for 8 seconds. Just watch.",
       "instruction": "Now hands off for 8 seconds. Just watch it breathe."
     }
@@ -130,19 +149,18 @@
     "praises": {
       "niceOne": "Nice one!",
       "great": "Great!",
-      "gotIt": "You got it!",
+      "gotIt": "That's it!",
       "perfect": "Perfect!"
     },
     "name": "Luma",
-    "tour": "Your tasks are listed here, next to the clock and your stars. The clock starts when I hand over: clear every task quickly for three stars.",
+    "tour": "Your tasks are listed here, next to the timer and your stars. The timer starts when I hand over: clear every task quickly for three stars.",
     "next": "Next",
     "gotIt": "Got it",
     "enterKey": "Enter",
     "taskTitle": "Task {{number}}/{{total}} · {{label}}",
-    "messageCount": "{{current}}/{{total}}",
+    "messagePosition": "{{current}}/{{total}}",
     "praise": "✓ {{praise}}",
-    "ask": "Ask Luma",
-    "askTitle": "Read Luma's brief again"
+    "ask": "Read Luma's instruction again"
   },
   "achievements": {
     "firstCellPainted": {
@@ -155,10 +173,10 @@
     },
     "gunFound": {
       "name": "Eagle eye",
-      "description": "Find the machine that fires gliders."
+      "description": "Find the glider gun."
     },
     "frozenTimePainted": {
-      "name": "Time freezer",
+      "name": "Time master",
       "description": "Draw while time is frozen."
     },
     "crowdReached": {
@@ -174,21 +192,21 @@
       "description": "Let the pond breathe."
     },
     "referenceTimeBeaten": {
-      "name": "Speedrun",
-      "description": "Clear a world under its reference time."
+      "name": "Lightning",
+      "description": "Clear a world with three stars."
     },
     "allWorldsCleared": {
       "name": "Explorer",
       "description": "Clear all five worlds."
     },
     "allStarsEarned": {
-      "name": "Master",
+      "name": "Grandmaster",
       "description": "Earn every star of every world."
     }
   },
   "level": {
     "menu": "Menu",
-    "clock": "Time",
+    "clock": "Timer",
     "starsLabel_one": "{{count}} star",
     "starsLabel_other": "{{count}} stars",
     "tasks": "Tasks",
@@ -202,16 +220,16 @@
     "step": "Step",
     "kernel": {
       "title": "Kernel",
-      "idle": "Hover a cell on the board",
+      "idle": "Hover a square on the grid",
       "liveNeighbors_one": "{{count}} live neighbor",
       "liveNeighbors_other": "{{count}} live neighbors",
       "liveInReach_one": "{{count}} live cell in reach",
       "liveInReach_other": "{{count}} live cells in reach",
-      "weightedSum": "Weighted sum {{value}}",
-      "born": "This empty cell is born",
-      "survives": "This live cell survives",
-      "dies": "This live cell dies",
-      "empty": "This empty cell stays empty",
+      "weightedSum": "Shade sum {{value}}",
+      "born": "This dead cell is born",
+      "survives": "This cell survives",
+      "dies": "This cell dies",
+      "empty": "This cell stays dead",
       "grows": "Near the sweet spot: it grows",
       "tooEmpty": "Too empty: it fades",
       "tooCrowded": "Too crowded: it fades",
@@ -220,29 +238,64 @@
       "otherCounts": "Any other count: dead",
       "growsNear": "Grows near {{value}}",
       "fadesOtherwise": "Fades otherwise",
-      "protected": "This machine is protected: it keeps firing whatever happens around it.",
+      "protected": "This gun is protected: it keeps firing whatever happens around it.",
       "now": "Now",
       "next": "Next"
     },
     "pause": {
-      "title": "Paused",
+      "title": "Menu",
       "resume": "Resume",
       "next": "Next world",
-      "restart": "Restart the world",
+      "restart": "Restart",
       "map": "Back to the map"
     },
     "end": {
       "title": "World cleared",
       "time": "Time {{time}}",
-      "newRecord": "New record!",
+      "newRecord": "New best!",
       "best": "Best {{time}}",
       "achievements": "Achievements",
       "next": "Next world",
-      "stay": "Stay in this world",
-      "replay": "Play again",
+      "stay": "Stay here",
+      "restart": "Restart",
       "map": "Back to the map"
     },
     "achievementUnlocked": "Achievement unlocked",
     "spaceKey": "Space"
+  },
+  "map": {
+    "tagline": "A tour of living worlds",
+    "worlds": "Worlds",
+    "achievements": "Achievements",
+    "achievementCount": "{{earned}}/{{total}}",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "bestTime": "Best {{time}}",
+    "notCleared": "Not cleared yet",
+    "locked": {
+      "caption": "Locked",
+      "name": "Unknown world",
+      "line": "Clear {{world}} to reach it."
+    },
+    "comingSoon": {
+      "caption": "Coming soon",
+      "name": "New world",
+      "line": "Coming in a later version."
+    },
+    "challenge": {
+      "caption": "Optional challenge",
+      "label": "Challenge",
+      "hidden": {
+        "name": "???",
+        "line": "Clear {{world}} to reveal it."
+      },
+      "comingSoon": "Coming in a later version"
+    },
+    "greeting": {
+      "welcome": "Hi, pilot! I'm Luma. Each of these worlds holds life in its own form. Let's start with {{world}}: click it!",
+      "welcomeBack": "Welcome back, pilot! {{world}} is unlocked. {{line}}",
+      "allCleared": "Every world is cleared, well done! Replay any one you like.",
+      "allUnlocked": "Every world is unlocked. Pick any one you like!"
+    }
   }
 }

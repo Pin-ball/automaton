@@ -1,15 +1,15 @@
-export type ScreenRect = { x: number; y: number; width: number; height: number }
+import type { ScreenRect, ScreenSize } from '@src/ui/screen.ts'
 
-export type ScreenSize = { width: number; height: number }
+const BUBBLE_SIDES = ['left', 'right', 'above', 'below'] as const
 
-export type BubbleSide = 'left' | 'right' | 'above' | 'below'
+export type BubbleSide = (typeof BUBBLE_SIDES)[number]
 
 export type BubblePlacement = { x: number; y: number; side: BubbleSide; arrowOffset: number }
 
 const GAP_PX = 18
-const MARGIN_PX = 12
+export const BUBBLE_MARGIN_PX = 12
 const ARROW_MARGIN_PX = 24
-const DISPLACEMENT_COST = 400
+const DISPLACEMENT_COST_PER_PX = 400
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
@@ -59,25 +59,24 @@ export function placeBubble(
   const [primary] = targets
   if (!primary) return null
 
-  const sides: readonly BubbleSide[] = ['left', 'right', 'above', 'below']
-  const candidates = sides.map((side) => {
+  const candidates = BUBBLE_SIDES.map((side) => {
     const ideal = idealPosition(side, primary, bubble)
-    const x = clamp(ideal.x, MARGIN_PX, viewport.width - bubble.width - MARGIN_PX)
-    const y = clamp(ideal.y, MARGIN_PX, viewport.height - bubble.height - MARGIN_PX)
-    const box = { x, y, ...bubble }
-    const covered = targets.reduce((sum, target) => sum + overlapArea(box, target), 0)
+    const x = clamp(ideal.x, BUBBLE_MARGIN_PX, viewport.width - bubble.width - BUBBLE_MARGIN_PX)
+    const y = clamp(ideal.y, BUBBLE_MARGIN_PX, viewport.height - bubble.height - BUBBLE_MARGIN_PX)
+    const rect = { x, y, ...bubble }
+    const covered = targets.reduce((sum, target) => sum + overlapArea(rect, target), 0)
     const displacement = Math.abs(x - ideal.x) + Math.abs(y - ideal.y)
 
-    return { box, side, cost: covered + displacement * DISPLACEMENT_COST }
+    return { rect, side, cost: covered + displacement * DISPLACEMENT_COST_PER_PX }
   })
   const best = candidates.reduce((chosen, candidate) =>
     candidate.cost < chosen.cost ? candidate : chosen,
   )
 
   return {
-    x: Math.round(best.box.x),
-    y: Math.round(best.box.y),
+    x: Math.round(best.rect.x),
+    y: Math.round(best.rect.y),
     side: best.side,
-    arrowOffset: Math.round(arrowOffset(best.side, primary, best.box)),
+    arrowOffset: Math.round(arrowOffset(best.side, primary, best.rect)),
   }
 }

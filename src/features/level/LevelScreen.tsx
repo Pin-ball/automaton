@@ -1,11 +1,11 @@
 import { inspectCell } from '@src/engine/index.ts'
 import { AchievementBanner } from '@src/features/level/AchievementBanner.tsx'
 import { CoachOverlay } from '@src/features/level/CoachOverlay.tsx'
-import { hasModifier } from '@src/features/level/coachKeyAction.ts'
 import { coachTargetProps } from '@src/features/level/coachTarget.ts'
 import { EndScreen } from '@src/features/level/EndScreen.tsx'
 import { errorMessage } from '@src/features/level/errorMessage.ts'
 import { KernelPanel } from '@src/features/level/KernelPanel.tsx'
+import { hasModifier } from '@src/features/level/keyboard.ts'
 import { LevelHeader } from '@src/features/level/LevelHeader.tsx'
 import { PauseMenu } from '@src/features/level/PauseMenu.tsx'
 import { TaskList } from '@src/features/level/TaskList.tsx'
@@ -30,7 +30,7 @@ import { useTranslation } from 'react-i18next'
 
 type LevelScreenProps = {
   world: GameWorld
-  hasNextWorld: boolean
+  canGoToNextWorld: boolean
   onNextWorld: () => void
   onRestart: () => void
   onMap: () => void
@@ -38,7 +38,7 @@ type LevelScreenProps = {
 
 export function LevelScreen({
   world,
-  hasNextWorld,
+  canGoToNextWorld,
   onNextWorld,
   onRestart,
   onMap,
@@ -171,17 +171,17 @@ export function LevelScreen({
 
       <CoachOverlay coach={coach} isSuspended={!isPlaying} />
       <PauseMenu
-        open={isMenuOpen}
-        hasNextWorld={hasNextWorld && clearedRun !== null}
+        open={isMenuOpen && !isScreenTooSmall}
+        canGoToNextWorld={canGoToNextWorld && clearedRun !== null}
         onResume={() => setIsMenuOpen(false)}
         onNextWorld={onNextWorld}
         onRestart={onRestart}
         onMap={onMap}
       />
       <EndScreen
-        run={isEndScreenOpen ? clearedRun : null}
+        run={isEndScreenOpen && !isScreenTooSmall ? clearedRun : null}
         achievements={runAchievements}
-        hasNextWorld={hasNextWorld}
+        canGoToNextWorld={canGoToNextWorld}
         onNextWorld={onNextWorld}
         onStay={() => setIsStaying(true)}
         onRestart={onRestart}

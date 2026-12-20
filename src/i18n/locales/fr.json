@@ -1,42 +1,61 @@
 {
   "app": {
-    "title": "Automaton",
-    "status": "Reconstruction en cours"
+    "title": "Automaton"
   },
   "screenTooSmall": {
     "title": "Écran trop petit",
-    "description": "Automaton a besoin de plus de place pour grandir. Ouvre-le sur un écran plus grand ou agrandis ta fenêtre."
+    "description": "Automaton a besoin d'un écran plus grand. Agrandis ta fenêtre ou ouvre-le sur un plus grand écran."
   },
   "notFound": {
     "title": "Page introuvable",
     "description": "Cette page n'existe pas, ou plus.",
-    "home": "Revenir au début"
+    "map": "Retour à la carte"
   },
   "routeError": {
-    "title": "Quelque chose s'est arrêté",
-    "description": "Recharger règle presque toujours le problème. Si cet écran revient, le problème vient de l'application.",
+    "title": "Une erreur est survenue",
+    "description": "Recharge la page : ça règle presque toujours le problème. Si cet écran revient, c'est un bug du jeu.",
     "reload": "Recharger"
   },
   "worlds": {
     "firstLight": {
       "name": "Première lueur",
-      "intro": "Bienvenue à bord ! Cette grille est un automate cellulaire : un petit monde fait de cellules. Je vais te montrer comment il marche."
+      "intro": "Bienvenue à bord ! Cette grille est un automate cellulaire : un petit monde fait de cellules. Je vais te montrer comment il marche.",
+      "form": "Étincelles",
+      "line": "Ici, la vie tient en quelques étincelles."
     },
     "gliderYard": {
       "name": "Le chantier des planeurs",
-      "intro": "Même règle, un terrain bien plus grand, et le temps file plus vite. Ici, certaines formes voyagent."
+      "intro": "Même règle, un terrain bien plus grand, et le temps file plus vite. Ici, certaines formes voyagent.",
+      "form": "Voyageurs",
+      "line": "Ici, la vie voyage."
     },
     "wideEyes": {
       "name": "Grands yeux",
-      "intro": "Ce monde change le noyau : les cellules voient bien plus loin que leurs 8 voisines."
+      "intro": "Ce monde change le noyau : les cellules voient bien plus loin que leurs 8 voisines.",
+      "form": "Guetteurs",
+      "line": "Ici, la vie voit loin autour d'elle."
     },
     "softLands": {
       "name": "Terres douces",
-      "intro": "Ici, les cellules ne sont pas seulement vivantes ou mortes : elles ont des nuances. Et ce sont les voisines à mi-distance qui comptent le plus."
+      "intro": "Ici, les cellules ne sont pas seulement vivantes ou mortes : elles ont des nuances. Et ce sont les voisines à mi-distance qui comptent le plus.",
+      "form": "Nuances",
+      "line": "Ici, la vie se décline en nuances."
     },
     "thePond": {
       "name": "L'étang",
-      "intro": "Dernier monde. Des nuances sans fin et de tout petits pas : ici, la vie a l'air de pousser, pas d'être construite."
+      "intro": "Dernier monde. Des nuances sans fin et de tout petits pas : ici, la vie a l'air de pousser, pas d'être construite.",
+      "form": "Nageurs",
+      "line": "Ici, la vie pousse toute seule."
+    }
+  },
+  "challenges": {
+    "gunDuel": {
+      "name": "Duel de canons",
+      "line": "Deux canons à planeurs se font face. Empêche leurs flux de se rencontrer."
+    },
+    "deepShades": {
+      "name": "Nuances profondes",
+      "line": "Moins de nuances, une portée plus longue. Garde une créature en vie."
     }
   },
   "tasks": {
@@ -58,27 +77,27 @@
     "firstLightBlinker": {
       "label": "Construis un clignotant",
       "hint": "Trois cellules en ligne, seules.",
-      "instruction": "La règle est écrite sous le noyau : 3 voisines vivantes et une cellule naît, 2 ou 3 et elle survit, sinon elle meurt. Trois en ligne basculent pour toujours : construis-en un !"
+      "instruction": "La règle est écrite sous le panneau Noyau : 3 voisines vivantes et une cellule naît, 2 ou 3 et elle survit, sinon elle meurt. Trois en ligne basculent pour toujours : construis-en un !"
     },
     "firstLightKeep": {
-      "label": "Garde la vie",
+      "label": "Garde 4 cellules en vie",
       "hint": "Garde 4 cellules en vie pendant 15 secondes.",
       "instruction": "Dernière tâche : garde au moins 4 cellules en vie pendant 15 secondes. Les chiffres sur la grille comptent les voisines, sers-t'en !"
     },
     "gliderYardGun": {
-      "label": "Trouve la machine",
-      "hint": "Désigne ce qui tire des planeurs sans arrêt.",
-      "instruction": "Tu vois les petites formes qui glissent en diagonale ? Ce sont des planeurs. Une machine en fabrique sans arrêt. Désigne-la."
+      "label": "Trouve le canon",
+      "hint": "Survole ce qui tire des planeurs sans arrêt.",
+      "instruction": "Tu vois les petites formes qui glissent en diagonale ? Ce sont des planeurs. Un canon à planeurs en fabrique sans arrêt. Survole-le."
     },
     "gliderYardFrozen": {
       "label": "Dessine dans le temps figé",
       "hint": "Espace pour figer, dessine, Espace à nouveau.",
-      "instruction": "Rien n'est scripté ici : la règle fait tout. Fige le temps, dessine une forme, puis relâche pour voir ce que la règle en fait."
+      "instruction": "Rien n'est programmé ici : la règle fait tout. Fige le temps, dessine une forme, puis lance le temps pour voir ce que la règle en fait."
     },
     "gliderYardPaint": {
       "label": "Remplis le chantier",
-      "hint": "Dessine 40 cellules à toi.",
-      "instruction": "Maintenant, remplis le chantier : dessine 40 cellules à toi et regarde-les se percuter."
+      "hint": "Dessine 40 cellules de plus.",
+      "instruction": "Maintenant, remplis le chantier : dessine 40 cellules de plus et regarde-les se percuter."
     },
     "wideEyesInspect": {
       "label": "Observe le nouveau noyau",
@@ -87,11 +106,11 @@
     },
     "wideEyesPaint": {
       "label": "Sème une tache",
-      "hint": "Peins une plaque épaisse de 120 cellules.",
-      "instruction": "Avec un noyau aussi grand, les lignes fines meurent. Peins une plaque épaisse de 120 cellules."
+      "hint": "Dessine une tache épaisse de 120 cellules.",
+      "instruction": "Avec un noyau aussi grand, les lignes fines meurent. Dessine une tache épaisse de 120 cellules."
     },
     "wideEyesBlobs": {
-      "label": "Deux du même genre",
+      "label": "Fais pousser deux taches",
       "hint": "Fais pousser deux taches séparées à partir de tes cellules.",
       "instruction": "Les taches sont les créatures de ce monde. Fais-en pousser deux séparées à partir de tes cellules."
     },
@@ -102,13 +121,13 @@
     },
     "softLandsInspectGrow": {
       "label": "Trouve une cellule qui pousse",
-      "hint": "Survole les cases jusqu'à ce que le panneau Noyau dise qu'elle pousse.",
+      "hint": "Survole les cases jusqu'à ce que le panneau Noyau indique qu'une cellule pousse.",
       "instruction": "Le noyau est maintenant un anneau doux. Il additionne les nuances autour d'une cellule. Près du point idéal, la cellule pousse, sinon elle s'efface. Trouve une cellule qui pousse."
     },
     "softLandsPaint": {
       "label": "Sème la terre",
-      "hint": "Peins 300 cellules de vie nouvelle.",
-      "instruction": "Peindre ajoute de la lumière. Sème 300 cellules de vie nouvelle."
+      "hint": "Dessine 300 cellules de vie nouvelle.",
+      "instruction": "Dessiner ajoute de la lumière. Sème 300 cellules de vie nouvelle."
     },
     "softLandsErase": {
       "label": "Trace un chemin",
@@ -117,11 +136,11 @@
     },
     "thePondPaint": {
       "label": "Nourris l'étang",
-      "hint": "Peins 400 cellules de vie nouvelle dans l'eau.",
+      "hint": "Dessine 400 cellules de vie nouvelle dans l'eau.",
       "instruction": "Même noyau, même point idéal, mais les nuances n'ont plus de paliers. Nourris l'étang avec 400 cellules de vie nouvelle."
     },
     "thePondStay": {
-      "label": "Laisse-le respirer",
+      "label": "Laisse respirer l'étang",
       "hint": "Ne touche à rien pendant 8 secondes. Regarde.",
       "instruction": "Maintenant, ne touche à rien pendant 8 secondes. Regarde-le respirer."
     }
@@ -130,19 +149,18 @@
     "praises": {
       "niceOne": "Bien joué !",
       "great": "Super !",
-      "gotIt": "Tu l'as !",
+      "gotIt": "C'est ça !",
       "perfect": "Parfait !"
     },
     "name": "Luma",
-    "tour": "Tes tâches sont listées ici, à côté de l'horloge et de tes étoiles. L'horloge démarre quand je te rends la main : termine tout vite pour trois étoiles.",
+    "tour": "Tes tâches sont listées ici, à côté du chrono et de tes étoiles. Le chrono démarre quand je te rends la main : termine tout vite pour trois étoiles.",
     "next": "Suivant",
     "gotIt": "Compris",
     "enterKey": "Entrée",
     "taskTitle": "Tâche {{number}}/{{total}} · {{label}}",
-    "messageCount": "{{current}}/{{total}}",
+    "messagePosition": "{{current}}/{{total}}",
     "praise": "✓ {{praise}}",
-    "ask": "Demande à Luma",
-    "askTitle": "Relire la consigne de Luma"
+    "ask": "Revoir la consigne de Luma"
   },
   "achievements": {
     "firstCellPainted": {
@@ -155,7 +173,7 @@
     },
     "gunFound": {
       "name": "Œil de lynx",
-      "description": "Trouve la machine à planeurs."
+      "description": "Trouve le canon à planeurs."
     },
     "frozenTimePainted": {
       "name": "Maître du temps",
@@ -166,7 +184,7 @@
       "description": "Garde {{count}} de tes cellules en vie en même temps."
     },
     "twoBlobsGrown": {
-      "name": "Jumelles",
+      "name": "Jumeaux",
       "description": "Fais pousser deux taches séparées."
     },
     "pondWatched": {
@@ -175,7 +193,7 @@
     },
     "referenceTimeBeaten": {
       "name": "Éclair",
-      "description": "Termine un monde sous son temps de référence."
+      "description": "Termine un monde avec trois étoiles."
     },
     "allWorldsCleared": {
       "name": "Explorateur",
@@ -188,7 +206,7 @@
   },
   "level": {
     "menu": "Menu",
-    "clock": "Temps",
+    "clock": "Chrono",
     "starsLabel_one": "{{count}} étoile",
     "starsLabel_other": "{{count}} étoiles",
     "tasks": "Tâches",
@@ -202,16 +220,16 @@
     "step": "Pas",
     "kernel": {
       "title": "Noyau",
-      "idle": "Survole une case du plateau",
+      "idle": "Survole une case de la grille",
       "liveNeighbors_one": "{{count}} voisine vivante",
       "liveNeighbors_other": "{{count}} voisines vivantes",
       "liveInReach_one": "{{count}} cellule vivante à portée",
       "liveInReach_other": "{{count}} cellules vivantes à portée",
-      "weightedSum": "Somme pondérée {{value}}",
-      "born": "Cette case vide prend vie",
-      "survives": "Cette cellule vivante survit",
-      "dies": "Cette cellule vivante meurt",
-      "empty": "Cette case vide reste vide",
+      "weightedSum": "Somme des nuances {{value}}",
+      "born": "Cette cellule morte naît",
+      "survives": "Cette cellule survit",
+      "dies": "Cette cellule meurt",
+      "empty": "Cette cellule reste morte",
       "grows": "Près du point idéal : elle pousse",
       "tooEmpty": "Trop vide : elle s'efface",
       "tooCrowded": "Trop dense : elle s'efface",
@@ -220,29 +238,64 @@
       "otherCounts": "Tout autre compte : morte",
       "growsNear": "Pousse près de {{value}}",
       "fadesOtherwise": "S'efface sinon",
-      "protected": "Cette machine est protégée : elle tire quoi qu'il arrive autour d'elle.",
+      "protected": "Ce canon est protégé : il tire quoi qu'il arrive autour de lui.",
       "now": "Maintenant",
       "next": "Ensuite"
     },
     "pause": {
-      "title": "Pause",
+      "title": "Menu",
       "resume": "Reprendre",
       "next": "Monde suivant",
-      "restart": "Recommencer le monde",
+      "restart": "Recommencer",
       "map": "Retour à la carte"
     },
     "end": {
       "title": "Monde terminé",
       "time": "Temps {{time}}",
       "newRecord": "Nouveau record !",
-      "best": "Meilleur {{time}}",
+      "best": "Record {{time}}",
       "achievements": "Succès",
       "next": "Monde suivant",
-      "stay": "Rester dans ce monde",
-      "replay": "Rejouer",
+      "stay": "Rester ici",
+      "restart": "Recommencer",
       "map": "Retour à la carte"
     },
     "achievementUnlocked": "Succès débloqué",
     "spaceKey": "Espace"
+  },
+  "map": {
+    "tagline": "Une tournée des mondes vivants",
+    "worlds": "Mondes",
+    "achievements": "Succès",
+    "achievementCount": "{{earned}}/{{total}}",
+    "scrollLeft": "Défiler vers la gauche",
+    "scrollRight": "Défiler vers la droite",
+    "bestTime": "Record {{time}}",
+    "notCleared": "Pas encore terminé",
+    "locked": {
+      "caption": "Verrouillé",
+      "name": "Monde inconnu",
+      "line": "Termine {{world}} pour y accéder."
+    },
+    "comingSoon": {
+      "caption": "Bientôt",
+      "name": "Nouveau monde",
+      "line": "Il arrive dans une prochaine version."
+    },
+    "challenge": {
+      "caption": "Défi optionnel",
+      "label": "Défi",
+      "hidden": {
+        "name": "???",
+        "line": "Termine {{world}} pour le révéler."
+      },
+      "comingSoon": "Dans une prochaine version"
+    },
+    "greeting": {
+      "welcome": "Salut, pilote ! Moi, c'est Luma. Chacun de ces mondes abrite la vie sous sa propre forme. Commençons par {{world}} : clique dessus !",
+      "welcomeBack": "Content de te revoir, pilote ! {{world}} est débloqué. {{line}}",
+      "allCleared": "Tous les mondes sont terminés, bravo ! Rejoue celui que tu veux.",
+      "allUnlocked": "Tous les mondes sont débloqués. Choisis celui que tu veux !"
+    }
   }
 }

@@ -3,7 +3,7 @@ import { worlds } from '@src/game/worlds.ts'
 import { generatePath } from 'react-router'
 
 export const PATHS = {
-  home: '/',
+  map: '/',
   world: '/world/:worldSlug',
 } as const
 

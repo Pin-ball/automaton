@@ -1,19 +1,20 @@
-import type { ScreenRect, ScreenSize } from '@src/features/level/bubblePlacement.ts'
 import { placeBubble } from '@src/features/level/bubblePlacement.ts'
 import { CoachBubble } from '@src/features/level/CoachBubble.tsx'
 import { coachKeyAction } from '@src/features/level/coachKeyAction.ts'
 import { findCoachTarget } from '@src/features/level/coachTarget.ts'
 import type { Coach, CoachMessage } from '@src/features/level/useCoach.ts'
 import type { CoachTarget } from '@src/game/worlds.ts'
+import { repeatEveryFrame } from '@src/ui/repeatEveryFrame.ts'
+import type { ScreenRect, ScreenSize } from '@src/ui/screen.ts'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 type CoachOverlayProps = { coach: Coach; isSuspended: boolean }
 
 type MeasuredBubble = { message: CoachMessage; size: ScreenSize }
 
-type FramedTarget = { target: CoachTarget; box: ScreenRect }
+type FramedTarget = { target: CoachTarget; rect: ScreenRect }
 
-type Layout = { focusKey: string; frames: readonly FramedTarget[]; viewport: ScreenSize }
+type TargetLayout = { focusKey: string; frames: readonly FramedTarget[]; viewport: ScreenSize }
 
 const FRAME_PADDING_PX = 3
 const HOLE_CORNER_PX = 3
@@ -28,7 +29,7 @@ function framedTargets(focus: readonly CoachTarget[]): FramedTarget[] {
     return [
       {
         target,
-        box: {
+        rect: {
           x: bounds.left - FRAME_PADDING_PX,
           y: bounds.top - FRAME_PADDING_PX,
           width: bounds.width + 2 * FRAME_PADDING_PX,
@@ -39,53 +40,52 @@ function framedTargets(focus: readonly CoachTarget[]): FramedTarget[] {
   })
 }
 
-function layoutKey({ frames, viewport }: Layout): string {
-  const sizes = frames.map(({ box: { x, y, width, height } }) =>
+function frameRects(layout: TargetLayout | null): ScreenRect[] {
+  return layout?.frames.map(({ rect }) => rect) ?? []
+}
+
+function layoutKey(layout: TargetLayout): string {
+  const { width, height } = layout.viewport
+  const rects = frameRects(layout).map(({ x, y, width, height }) =>
     [x, y, width, height].map(Math.round).join(','),
   )
 
-  return `${viewport.width}x${viewport.height}|${sizes.join('|')}`
+  return `${width}x${height}|${rects.join('|')}`
 }
 
 function holePath({ x, y, width, height }: ScreenRect): string {
-  const c = HOLE_CORNER_PX
+  const corner = HOLE_CORNER_PX
   const right = x + width
   const bottom = y + height
   const points = [
-    [x, y + 2 * c],
-    [x + c, y + 2 * c],
-    [x + c, y + c],
-    [x + 2 * c, y + c],
-    [x + 2 * c, y],
-    [right - 2 * c, y],
-    [right - 2 * c, y + c],
-    [right - c, y + c],
-    [right - c, y + 2 * c],
-    [right, y + 2 * c],
-    [right, bottom - 2 * c],
-    [right - c, bottom - 2 * c],
-    [right - c, bottom - c],
-    [right - 2 * c, bottom - c],
-    [right - 2 * c, bottom],
-    [x + 2 * c, bottom],
-    [x + 2 * c, bottom - c],
-    [x + c, bottom - c],
-    [x + c, bottom - 2 * c],
-    [x, bottom - 2 * c],
+    [x, y + 2 * corner],
+    [x + corner, y + 2 * corner],
+    [x + corner, y + corner],
+    [x + 2 * corner, y + corner],
+    [x + 2 * corner, y],
+    [right - 2 * corner, y],
+    [right - 2 * corner, y + corner],
+    [right - corner, y + corner],
+    [right - corner, y + 2 * corner],
+    [right, y + 2 * corner],
+    [right, bottom - 2 * corner],
+    [right - corner, bottom - 2 * corner],
+    [right - corner, bottom - corner],
+    [right - 2 * corner, bottom - corner],
+    [right - 2 * corner, bottom],
+    [x + 2 * corner, bottom],
+    [x + 2 * corner, bottom - corner],
+    [x + corner, bottom - corner],
+    [x + corner, bottom - 2 * corner],
+    [x, bottom - 2 * corner],
   ]
 
   return `M${points.map(([px, py]) => `${px} ${py}`).join('L')}Z`
 }
 
-function repeatEveryFrame(onFrame: () => void): () => void {
-  let frame = 0
-  const repeat = () => {
-    onFrame()
-    frame = requestAnimationFrame(repeat)
-  }
-  frame = requestAnimationFrame(repeat)
-
-  return () => cancelAnimationFrame(frame)
+function consume(event: KeyboardEvent) {
+  event.preventDefault()
+  event.stopPropagation()
 }
 
 function isInsideTargets(targets: readonly CoachTarget[], node: EventTarget | null): boolean {
@@ -96,7 +96,7 @@ function isInsideTargets(targets: readonly CoachTarget[], node: EventTarget | nu
 
 export function CoachOverlay({ coach, isSuspended }: CoachOverlayProps) {
   const bubbleRef = useRef<HTMLDivElement>(null)
-  const [trackedLayout, setTrackedLayout] = useState<Layout | null>(null)
+  const [trackedLayout, setTrackedLayout] = useState<TargetLayout | null>(null)
   const [measuredBubble, setMeasuredBubble] = useState<MeasuredBubble | null>(null)
   const { message } = coach
   const focus = message?.focus ?? []
@@ -104,14 +104,11 @@ export function CoachOverlay({ coach, isSuspended }: CoachOverlayProps) {
   const isPlayable = coach.playableTargets.length > 0
   const isLayoutCurrent = trackedLayout?.focusKey === focusKey
   const layout = isLayoutCurrent ? trackedLayout : null
-  const boxes = layout?.frames.map(({ box }) => box) ?? []
+  const frames = layout?.frames ?? []
+  const viewport = layout?.viewport ?? { width: 0, height: 0 }
   const placement =
     trackedLayout && measuredBubble
-      ? placeBubble(
-          trackedLayout.frames.map(({ box }) => box),
-          measuredBubble.size,
-          trackedLayout.viewport,
-        )
+      ? placeBubble(frameRects(trackedLayout), measuredBubble.size, trackedLayout.viewport)
       : null
   const isPlacementCurrent = isLayoutCurrent && measuredBubble?.message === message
 
@@ -121,14 +118,15 @@ export function CoachOverlay({ coach, isSuspended }: CoachOverlayProps) {
       frames: framedTargets(focus),
       viewport: { width: window.innerWidth, height: window.innerHeight },
     }
+
     if (!layout || layoutKey(layout) !== layoutKey(next)) setTrackedLayout(next)
   })
 
   useEffect(() => {
-    if (!focusKey) return
+    if (!focusKey || isSuspended) return
 
     return repeatEveryFrame(trackTargets)
-  }, [focusKey])
+  }, [focusKey, isSuspended])
 
   useEffect(() => {
     const bubble = bubbleRef.current
@@ -148,27 +146,24 @@ export function CoachOverlay({ coach, isSuspended }: CoachOverlayProps) {
   const onPointerDown = useEffectEvent((event: PointerEvent) => {
     if (event.button !== 0 || !event.isPrimary) return
 
-    if (isInsideTargets(coach.playableTargets, event.target)) coach.close()
+    if (isInsideTargets(coach.playableTargets, event.target)) coach.handOver()
   })
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     switch (coachKeyAction(event, coach.playableTargets)) {
       case 'handOver':
-        coach.close()
+        coach.handOver()
         break
       case 'advance':
-        event.preventDefault()
-        event.stopPropagation()
+        consume(event)
         coach.advance()
         break
-      case 'block':
-        event.preventDefault()
-        event.stopPropagation()
+      case 'nudge':
+        consume(event)
         coach.nudge()
         break
       case 'consume':
-        event.preventDefault()
-        event.stopPropagation()
+        consume(event)
         break
       case 'ignore':
         break
@@ -187,9 +182,6 @@ export function CoachOverlay({ coach, isSuspended }: CoachOverlayProps) {
     }
   }, [coach.isActive, isSuspended])
 
-  const viewport = layout?.viewport ?? { width: 0, height: 0 }
-  const frames = layout?.frames ?? []
-
   return (
     <>
       <p className="sr-only" aria-live="polite">
@@ -206,18 +198,18 @@ export function CoachOverlay({ coach, isSuspended }: CoachOverlayProps) {
             <path
               className="fill-overlay pointer-events-auto cursor-not-allowed"
               fillRule="evenodd"
-              d={`M0 0H${viewport.width}V${viewport.height}H0Z${boxes.map(holePath).join('')}`}
+              d={`M0 0H${viewport.width}V${viewport.height}H0Z${frameRects(layout).map(holePath).join('')}`}
               onPointerDown={coach.nudge}
             />
           </svg>
           {!isPlayable && (
             <div className="fixed inset-0 z-40 cursor-not-allowed" onPointerDown={coach.nudge} />
           )}
-          {frames.map(({ target, box }) => (
+          {frames.map(({ target, rect }) => (
             <i
-              key={`${coach.messageIndex}:${message.text}:${target}`}
+              key={`${coach.messageKey}:${target}`}
               className="pixel-corners-md inset-ring-yellow animate-frame-blink pointer-events-none fixed z-40 inset-ring-3 motion-reduce:animate-none"
-              style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
+              style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
             />
           ))}
           <CoachBubble

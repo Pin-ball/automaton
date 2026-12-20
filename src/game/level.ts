@@ -1,5 +1,5 @@
 import type { CellInspection, Rect, RegionState } from '@src/engine/index.ts'
-import { isPointingAtGun } from '@src/game/gun.ts'
+import { isOnGun, isPointingAtGun } from '@src/game/gun.ts'
 import { countAlive, findBlinkers, findPlayerBlobs } from '@src/game/measures.ts'
 import type { AchievementId, Task, TaskKind, WorldDefinition } from '@src/game/worlds.ts'
 import { CROWD_CELLS } from '@src/game/worlds.ts'
@@ -127,26 +127,30 @@ export class Level extends Store<LevelState> {
   }
 
   recordStroke(kind: 'paint' | 'erase', cells: readonly Cell[], isFrozen: boolean) {
-    if (cells.length === 0 || this.isHeld) return
+    const { width, gun } = this.options
+    const cellsOutsideGun = gun ? cells.filter((cell) => !isOnGun(cell, gun)) : cells
+    if (cellsOutsideGun.length === 0) return
 
-    this.recordGesture()
-
-    const { width } = this.options
-    const { task } = this
-    for (const { x, y } of cells) {
-      const index = y * width + x
-      if (task?.kind === kind) this.touchedInTask.add(index)
-      if (kind === 'paint') {
+    if (kind === 'paint') {
+      for (const { x, y } of cellsOutsideGun) {
+        const index = y * width + x
         this.painted.add(index)
         this.owned[index] = 1
       }
     }
+    if (this.isHeld) return
 
+    this.recordGesture()
+
+    const { task } = this
+    if (task?.kind === kind) {
+      for (const { x, y } of cellsOutsideGun) this.touchedInTask.add(y * width + x)
+      this.setTaskValue(this.touchedInTask.size, task.cells)
+    }
     if (kind === 'paint') {
       this.earn('firstCellPainted')
       if (isFrozen && task?.kind === 'frozen') this.hasPaintedWhileFrozen = true
     }
-    if (task?.kind === kind) this.setTaskValue(this.touchedInTask.size, task.cells)
   }
 
   recordStep() {

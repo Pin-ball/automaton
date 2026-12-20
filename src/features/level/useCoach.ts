@@ -1,5 +1,6 @@
 import { playableTargets } from '@src/game/coach.ts'
 import type { CoachTarget } from '@src/game/worlds.ts'
+import { REDUCED_MOTION_QUERY } from '@src/hooks/useIsMotionReduced.ts'
 import { useEffect, useState } from 'react'
 
 export type CoachMessage = {
@@ -16,6 +17,7 @@ type QueuedDialogue = { messages: readonly CoachMessage[]; delayMs: number }
 export type Coach = {
   message: CoachMessage | null
   messageIndex: number
+  messageKey: string
   messageCount: number
   isTyped: boolean
   isLastMessage: boolean
@@ -25,19 +27,19 @@ export type Coach = {
   queue: (messages: readonly CoachMessage[], delayMs: number) => void
   finishTyping: () => void
   advance: () => void
-  close: () => void
+  handOver: () => void
   nudge: () => void
 }
 
 function isMotionReduced(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches
 }
 
-function startTyping(messages: readonly CoachMessage[], index: number): Dialogue {
+function dialogueAt(messages: readonly CoachMessage[], index: number): Dialogue {
   return { messages, index, isTyped: isMotionReduced() }
 }
 
-export function useCoach(onClosed: () => void, isSuspended: boolean): Coach {
+export function useCoach(onHandedOver: () => void, isSuspended: boolean): Coach {
   const [queued, setQueued] = useState<QueuedDialogue | null>(null)
   const [dialogue, setDialogue] = useState<Dialogue | null>(null)
   const [nudgeCount, setNudgeCount] = useState(0)
@@ -51,7 +53,7 @@ export function useCoach(onClosed: () => void, isSuspended: boolean): Coach {
 
     const timer = setTimeout(() => {
       setQueued(null)
-      setDialogue(startTyping(queued.messages, 0))
+      setDialogue(dialogueAt(queued.messages, 0))
     }, queued.delayMs)
 
     return () => clearTimeout(timer)
@@ -59,6 +61,7 @@ export function useCoach(onClosed: () => void, isSuspended: boolean): Coach {
 
   function queue(messages: readonly CoachMessage[], delayMs: number) {
     setDialogue(null)
+    setNudgeCount(0)
     setQueued({ messages, delayMs })
   }
 
@@ -70,10 +73,10 @@ export function useCoach(onClosed: () => void, isSuspended: boolean): Coach {
     setNudgeCount((count) => count + 1)
   }
 
-  function close() {
+  function handOver() {
     setQueued(null)
     setDialogue(null)
-    onClosed()
+    onHandedOver()
   }
 
   function advance() {
@@ -82,15 +85,16 @@ export function useCoach(onClosed: () => void, isSuspended: boolean): Coach {
     if (!dialogue.isTyped) {
       finishTyping()
     } else if (dialogue.index < dialogue.messages.length - 1) {
-      setDialogue(startTyping(dialogue.messages, dialogue.index + 1))
+      setDialogue(dialogueAt(dialogue.messages, dialogue.index + 1))
     } else {
-      close()
+      handOver()
     }
   }
 
   return {
     message,
     messageIndex,
+    messageKey: `${messageIndex}:${message?.text ?? ''}`,
     messageCount,
     isTyped: dialogue?.isTyped ?? false,
     isLastMessage,
@@ -100,7 +104,7 @@ export function useCoach(onClosed: () => void, isSuspended: boolean): Coach {
     queue,
     finishTyping,
     advance,
-    close,
+    handOver,
     nudge,
   }
 }

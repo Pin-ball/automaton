@@ -1,5 +1,5 @@
 import { PATHS } from '@src/app/paths.ts'
-import { Home } from '@src/features/home/Home.tsx'
+import { MapScreen } from '@src/features/map/MapScreen.tsx'
 import { NotFound } from '@src/layout/NotFound.tsx'
 import { RouteError } from '@src/layout/RouteError.tsx'
 import { Shell } from '@src/layout/Shell.tsx'
@@ -10,7 +10,7 @@ export const router = createBrowserRouter([
     element: <Shell />,
     errorElement: <RouteError />,
     children: [
-      { path: PATHS.home, element: <Home /> },
+      { path: PATHS.map, element: <MapScreen /> },
       {
         path: PATHS.world,
         lazy: async () => {

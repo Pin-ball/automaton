@@ -1,9 +1,9 @@
 import type { CoachTarget, GameWorld } from '@src/game/worlds.ts'
 import { worlds } from '@src/game/worlds.ts'
 
-const praiseIds = ['niceOne', 'great', 'gotIt', 'perfect'] as const
+const PRAISE_IDS = ['niceOne', 'great', 'gotIt', 'perfect'] as const
 
-type PraiseId = (typeof praiseIds)[number]
+type PraiseId = (typeof PRAISE_IDS)[number]
 
 export type CoachLine =
   | { kind: 'intro' }
@@ -31,7 +31,7 @@ export function nextTaskLines(completedTaskIndex: number): CoachLine[] {
     {
       kind: 'task',
       taskIndex: completedTaskIndex + 1,
-      praise: praiseIds[completedTaskIndex % praiseIds.length] ?? null,
+      praise: PRAISE_IDS[completedTaskIndex % PRAISE_IDS.length] ?? null,
     },
   ]
 }
@@ -44,6 +44,7 @@ export function lineFocus(world: GameWorld, line: CoachLine): readonly CoachTarg
       return ['tasks', 'head']
     case 'task': {
       const target = world.tasks[line.taskIndex]?.target ?? 'board'
+
       return target === 'board' ? ['board'] : [target, 'board']
     }
   }

@@ -1,0 +1,53 @@
+import type { WorldStop } from '@src/features/map/mapStops.ts'
+import { useIsMotionReduced } from '@src/hooks/useIsMotionReduced.ts'
+import { LumaAvatar } from '@src/ui/LumaAvatar.tsx'
+import { Panel } from '@src/ui/Panel.tsx'
+import { TypedText } from '@src/ui/TypedText.tsx'
+import type { TFunction } from 'i18next'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+type MapGreetingProps = { stops: readonly WorldStop[]; areAllWorldsUnlocked: boolean }
+
+function greeting(
+  stops: readonly WorldStop[],
+  areAllWorldsUnlocked: boolean,
+  t: TFunction,
+): string {
+  const next = stops.find((stop) => stop.isUnlocked && !stop.isCleared)
+  if (!next) return t('map.greeting.allCleared')
+  if (areAllWorldsUnlocked) return t('map.greeting.allUnlocked')
+
+  const world = t(`worlds.${next.world.id}.name`)
+  if (stops.every((stop) => !stop.isCleared)) return t('map.greeting.welcome', { world })
+
+  return t('map.greeting.welcomeBack', { world, line: t(`worlds.${next.world.id}.line`) })
+}
+
+export function MapGreeting({ stops, areAllWorldsUnlocked }: MapGreetingProps) {
+  const { t } = useTranslation()
+  const [fullyTypedText, setTypedText] = useState<string | null>(null)
+  const isMotionReduced = useIsMotionReduced()
+  const text = greeting(stops, areAllWorldsUnlocked, t)
+
+  return (
+    <Panel className="shadow-panel-highlighted absolute bottom-5 left-5 z-20 flex w-[min(440px,calc(100vw-40px))] items-start gap-4 px-4.5 py-4">
+      <LumaAvatar isHappy={false} isBlinking className="size-16 shrink-0" />
+      <div className="flex flex-col gap-2">
+        <b className="pixel-corners-sm bg-cyan text-shade tracking-caps self-start px-2.5 py-0.5 text-xs uppercase">
+          {t('coach.name')}
+        </b>
+        <p className="font-mono text-lg leading-tight">
+          <span className="sr-only">{text}</span>
+          <TypedText
+            key={text}
+            text={text}
+            isTyped={fullyTypedText === text || isMotionReduced}
+            isSuspended={false}
+            onTyped={() => setTypedText(text)}
+          />
+        </p>
+      </div>
+    </Panel>
+  )
+}
