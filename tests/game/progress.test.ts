@@ -1,0 +1,60 @@
+import { createProgressStore, isWorldUnlocked } from '@src/game/progress.ts'
+import { worlds } from '@src/game/worlds.ts'
+import { describe, expect, it } from 'vitest'
+import type { StateStorage } from 'zustand/middleware'
+
+function memoryStorage(initial: Record<string, string> = {}): StateStorage {
+  const values = new Map(Object.entries(initial))
+  return {
+    getItem: (name) => values.get(name) ?? null,
+    setItem: (name, value) => {
+      values.set(name, value)
+    },
+    removeItem: (name) => {
+      values.delete(name)
+    },
+  }
+}
+
+describe('progress', () => {
+  it('scores each world by its reference time, unlocks the next and awards the totals', () => {
+    const store = createProgressStore(() => memoryStorage())
+    const { recordWorldCleared } = store.getState()
+
+    recordWorldCleared('firstLight', 300)
+    recordWorldCleared('firstLight', 100)
+    expect(store.getState().worlds.firstLight).toEqual({ stars: 3, bestSeconds: 100 })
+    expect(isWorldUnlocked(store.getState(), 'gliderYard')).toBe(true)
+    expect(isWorldUnlocked(store.getState(), 'wideEyes')).toBe(false)
+
+    recordWorldCleared('gliderYard', 140)
+    expect(store.getState().worlds.gliderYard?.stars).toBe(2)
+    for (const { id, referenceSeconds } of worlds) recordWorldCleared(id, referenceSeconds)
+
+    expect(store.getState().achievements).toEqual([
+      'referenceTimeBeaten',
+      'allWorldsCleared',
+      'allStarsEarned',
+    ])
+  })
+
+  it('reloads saved progress and starts over from an unknown or broken save', () => {
+    const storage = memoryStorage()
+    createProgressStore(() => storage)
+      .getState()
+      .recordWorldCleared('firstLight', 90)
+
+    expect(createProgressStore(() => storage).getState().worlds.firstLight?.stars).toBe(3)
+    const oldVersion = memoryStorage({
+      'automaton:progress': JSON.stringify({ state: { levels: [1] }, version: 0 }),
+    })
+    expect(createProgressStore(() => oldVersion).getState().worlds).toEqual({})
+    const broken = memoryStorage({
+      'automaton:progress': JSON.stringify({
+        state: { worlds: { firstLight: { stars: 9 } } },
+        version: 1,
+      }),
+    })
+    expect(createProgressStore(() => broken).getState().worlds).toEqual({})
+  })
+})
