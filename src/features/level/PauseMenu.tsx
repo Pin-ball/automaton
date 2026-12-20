@@ -4,12 +4,21 @@ import { useTranslation } from 'react-i18next'
 
 type PauseMenuProps = {
   open: boolean
+  hasNextWorld: boolean
   onResume: () => void
+  onNextWorld: () => void
   onRestart: () => void
   onMap: () => void
 }
 
-export function PauseMenu({ open, onResume, onRestart, onMap }: PauseMenuProps) {
+export function PauseMenu({
+  open,
+  hasNextWorld,
+  onResume,
+  onNextWorld,
+  onRestart,
+  onMap,
+}: PauseMenuProps) {
   const { t } = useTranslation()
 
   return (
@@ -21,6 +30,11 @@ export function PauseMenu({ open, onResume, onRestart, onMap }: PauseMenuProps) 
     >
       <div className="flex flex-col gap-3">
         <Button onClick={onResume}>{t('level.pause.resume')}</Button>
+        {hasNextWorld && (
+          <Button variant="secondary" onClick={onNextWorld}>
+            {t('level.pause.next')}
+          </Button>
+        )}
         <Button variant="secondary" onClick={onRestart}>
           {t('level.pause.restart')}
         </Button>

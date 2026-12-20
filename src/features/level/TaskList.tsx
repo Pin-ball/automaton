@@ -1,7 +1,10 @@
+import { coachTargetProps } from '@src/features/level/coachTarget.ts'
+import { LumaAvatar } from '@src/features/level/LumaAvatar.tsx'
 import type { Level } from '@src/game/level.ts'
 import { taskTarget, taskUnit } from '@src/game/level.ts'
 import type { GameWorld, Task } from '@src/game/worlds.ts'
 import { useStoreValue } from '@src/runtime/react/useStoreState.ts'
+import { Button } from '@src/ui/Button.tsx'
 import { cn } from '@src/ui/cn.ts'
 import { Panel, PanelTitle } from '@src/ui/Panel.tsx'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +12,8 @@ import { useTranslation } from 'react-i18next'
 type TaskListProps = {
   world: GameWorld
   level: Level | null
+  canAskLuma: boolean
+  onAskLuma: () => void
 }
 
 function TaskProgress({ task, value }: { task: Task; value: number }) {
@@ -36,17 +41,24 @@ function TaskProgress({ task, value }: { task: Task; value: number }) {
   )
 }
 
-export function TaskList({ world, level }: TaskListProps) {
+function revealTask(element: HTMLLIElement | null) {
+  element?.scrollIntoView({ block: 'nearest' })
+}
+
+export function TaskList({ world, level, canAskLuma, onAskLuma }: TaskListProps) {
   const { t } = useTranslation()
   const taskIndex = useStoreValue(level, (state) => state.taskIndex, 0)
   const taskValue = useStoreValue(level, (state) => Math.floor(state.taskValue), 0)
 
   return (
-    <Panel className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3.5" data-coach-target="tasks">
+    <Panel
+      className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3.5"
+      {...coachTargetProps('tasks')}
+    >
       <PanelTitle aside={t('level.tasksDone', { done: taskIndex, total: world.tasks.length })}>
         {t('level.tasks')}
       </PanelTitle>
-      <ol className="flex min-h-0 flex-col gap-2 overflow-y-auto">
+      <ol className="flex min-h-0 [scrollbar-gutter:stable] flex-col gap-2 overflow-y-auto pr-2">
         {world.tasks.map((task, index) => {
           const isDone = index < taskIndex
           const isCurrent = index === taskIndex
@@ -54,6 +66,7 @@ export function TaskList({ world, level }: TaskListProps) {
           return (
             <li
               key={task.id}
+              ref={isCurrent ? revealTask : undefined}
               className={cn(
                 'flex gap-3',
                 isCurrent && 'bg-panel-inset pixel-corners-md my-1 px-3 py-3',
@@ -71,8 +84,23 @@ export function TaskList({ world, level }: TaskListProps) {
                 )}
               />
               <span className="flex min-w-0 flex-1 flex-col gap-2">
-                <span className={cn(isCurrent && 'text-lg font-bold')}>
-                  {t(`tasks.${task.id}.label`)}
+                <span className="flex items-start gap-2">
+                  <span className={cn('flex-1', isCurrent && 'text-lg font-bold')}>
+                    {t(`tasks.${task.id}.label`)}
+                  </span>
+                  {isCurrent && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="px-1.5"
+                      aria-label={t('coach.ask')}
+                      title={t('coach.askTitle')}
+                      disabled={!canAskLuma}
+                      onClick={onAskLuma}
+                    >
+                      <LumaAvatar isHappy={false} isBlinking={false} className="size-4" />
+                    </Button>
+                  )}
                 </span>
                 {isCurrent && (
                   <>

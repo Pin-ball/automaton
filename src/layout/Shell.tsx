@@ -1,20 +1,27 @@
-import { useMediaQuery } from '@src/hooks/useMediaQuery.ts'
 import { ScreenTooSmall } from '@src/layout/ScreenTooSmall.tsx'
+import { useIsScreenTooSmall } from '@src/layout/useIsScreenTooSmall.ts'
 import { RuntimeProvider } from '@src/runtime/react/RuntimeProvider.tsx'
 import { WORLD_PALETTE } from '@src/ui/worldPalette.ts'
+import { useState } from 'react'
 import { Outlet } from 'react-router'
 
-const MIN_WIDTH = 1024
-const MIN_HEIGHT = 780
-
 export function Shell() {
-  const isTooSmall = useMediaQuery(
-    `(max-width: ${MIN_WIDTH - 1}px), (max-height: ${MIN_HEIGHT - 1}px)`,
-  )
+  const isTooSmall = useIsScreenTooSmall()
+  const [hasFitted, setHasFitted] = useState(!isTooSmall)
+  if (!isTooSmall && !hasFitted) setHasFitted(true)
 
   return (
     <RuntimeProvider palette={WORLD_PALETTE}>
-      {isTooSmall ? <ScreenTooSmall /> : <Outlet />}
+      {hasFitted && (
+        <div className="contents" inert={isTooSmall}>
+          <Outlet />
+        </div>
+      )}
+      {isTooSmall && (
+        <div className="bg-page fixed inset-0 z-60 overflow-y-auto">
+          <ScreenTooSmall />
+        </div>
+      )}
     </RuntimeProvider>
   )
 }

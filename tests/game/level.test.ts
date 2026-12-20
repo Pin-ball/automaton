@@ -77,7 +77,6 @@ describe('Level', () => {
     level.recordHover({ cell: { x: 42, y: 15 }, inspection: inspection(0) })
     expect(level.task?.kind).toBe('gun')
     releaseMenu()
-    level.recordHover({ cell: { x: 42, y: 15 }, inspection: inspection(0) })
     expect(level.task?.kind).toBe('frozen')
 
     level.recordRunningChange(false)
@@ -97,11 +96,13 @@ describe('Level', () => {
     expect(earned).toEqual(['gunFound', 'firstCellPainted', 'frozenTimePainted'])
   })
 
-  it('runs the clock only while Luma leaves the player in control', () => {
+  it('runs the clock and counts gestures only while Luma leaves the player in control', () => {
     const { level } = setUp({ definition: FIRST_LIGHT, width: 7, height: 5, gun: null })
     const releaseIntro = level.hold()
 
     level.tick(3)
+    level.recordStroke('paint', [{ x: 1, y: 1 }], false)
+    expect(level.getState().taskValue).toBe(0)
     releaseIntro()
     level.tick(1)
     const releaseExplanation = level.hold()

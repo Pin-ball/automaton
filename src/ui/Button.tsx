@@ -9,13 +9,14 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          'bg-yellow text-yellow-foreground shadow-button hover:bg-yellow-hover active:shadow-button-pressed focus-visible:shadow-button-focus disabled:active:shadow-button-disabled',
+          'bg-yellow text-yellow-foreground shadow-button hover:bg-yellow-hover pressed:shadow-button-pressed focus-visible:shadow-button-focus disabled:pressed:shadow-button-disabled',
         secondary:
-          'bg-control text-foreground shadow-button-secondary hover:bg-control-hover active:shadow-button-secondary-pressed focus-visible:shadow-button-secondary-focus disabled:active:shadow-button-disabled',
+          'bg-control text-foreground shadow-button-secondary hover:bg-control-hover pressed:shadow-button-secondary-pressed focus-visible:shadow-button-secondary-focus disabled:pressed:shadow-button-disabled',
       },
       size: {
-        md: 'pixel-corners-md px-4 py-2.75 text-base active:pt-3.25 active:pb-2.25 disabled:active:py-2.75',
-        lg: 'pixel-corners-md px-6.5 py-3.5 text-lg active:pt-4 active:pb-3 disabled:active:py-3.5',
+        sm: 'pixel-corners-sm pressed:pt-2 pressed:pb-1 disabled:pressed:py-1.5 h-7 px-2.5 py-1.5 text-sm',
+        md: 'pixel-corners-md pressed:pt-3.25 pressed:pb-2.25 disabled:pressed:py-2.75 h-11.5 px-4 py-2.75 text-base',
+        lg: 'pixel-corners-md pressed:pt-4 pressed:pb-3 disabled:pressed:py-3.5 h-14 px-6.5 py-3.5 text-lg',
         icon: 'pixel-corners-sm size-9.5 p-0',
       },
     },

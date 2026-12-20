@@ -1,5 +1,5 @@
 import type { Brush } from '@src/runtime/stroke.ts'
-import { cellsBetween, strokeKind } from '@src/runtime/stroke.ts'
+import { brushCells, cellsBetween, strokeKind } from '@src/runtime/stroke.ts'
 import { describe, expect, it } from 'vitest'
 
 describe('cellsBetween', () => {
@@ -10,6 +10,27 @@ describe('cellsBetween', () => {
       { x: 3, y: 2 },
       { x: 4, y: 2 },
     ])
+  })
+})
+
+describe('brushCells', () => {
+  it('counts every cell the brush covers once, across the wrapped edge', () => {
+    const cells = brushCells(
+      [
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+      ],
+      1,
+      {
+        width: 10,
+        height: 10,
+        edge: 'wrap',
+      },
+    )
+
+    expect(cells).toHaveLength(8)
+    expect(cells).toContainEqual({ x: 9, y: 0 })
+    expect(cells).toContainEqual({ x: 0, y: 9 })
   })
 })
 

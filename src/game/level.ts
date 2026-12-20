@@ -122,11 +122,12 @@ export class Level extends Store<LevelState> {
       if (isReleased) return
       isReleased = true
       this.holdCount--
+      if (!this.isHeld) this.recordHover(this.hover)
     }
   }
 
   recordStroke(kind: 'paint' | 'erase', cells: readonly Cell[], isFrozen: boolean) {
-    if (cells.length === 0) return
+    if (cells.length === 0 || this.isHeld) return
 
     this.recordGesture()
 
@@ -149,11 +150,15 @@ export class Level extends Store<LevelState> {
   }
 
   recordStep() {
+    if (this.isHeld) return
+
     this.recordGesture()
     if (this.task?.kind === 'step') this.completeTask()
   }
 
   recordRunningChange(isRunning: boolean) {
+    if (this.isHeld) return
+
     this.recordGesture()
     if (!isRunning) {
       this.hasPaintedWhileFrozen = false

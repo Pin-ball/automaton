@@ -1,6 +1,8 @@
-import type { PaintKind, PaintOp } from '@src/engine/index.ts'
+import type { Edge, PaintKind, PaintOp } from '@src/engine/index.ts'
 
 export type Cell = { x: number; y: number }
+
+type BrushArea = { width: number; height: number; edge: Edge }
 
 export type Brush = Pick<PaintOp, 'radius' | 'kind'> & { eraseAbove: number }
 
@@ -18,6 +20,35 @@ export function cellsBetween(from: Cell, to: Cell): Cell[] {
       y: Math.round(from.y + (to.y - from.y) * share),
     }
   })
+}
+
+export function brushCells(
+  centers: readonly Cell[],
+  radius: number,
+  { width, height, edge }: BrushArea,
+): Cell[] {
+  const reach = Math.floor(radius)
+  const covered = new Map<number, Cell>()
+
+  for (const center of centers) {
+    for (let dy = -reach; dy <= reach; dy++) {
+      for (let dx = -reach; dx <= reach; dx++) {
+        if (dx * dx + dy * dy > radius * radius) continue
+
+        let x = center.x + dx
+        let y = center.y + dy
+        if (edge === 'wrap') {
+          x = (x + width) % width
+          y = (y + height) % height
+        } else if (x < 0 || y < 0 || x >= width || y >= height) {
+          continue
+        }
+        covered.set(y * width + x, { x, y })
+      }
+    }
+  }
+
+  return [...covered.values()]
 }
 
 export function strokeOps(cells: readonly Cell[], kind: PaintKind, radius: number): PaintOp[] {

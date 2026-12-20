@@ -2,9 +2,12 @@ import type { Camera, PaintKind, Palette, View, World } from '@src/engine/index.
 import { cellAt, coverCamera } from '@src/engine/index.ts'
 import type { Simulation } from '@src/runtime/simulation.ts'
 import type { Brush, Cell } from '@src/runtime/stroke.ts'
-import { cellsBetween, strokeKind, strokeOps } from '@src/runtime/stroke.ts'
+import { brushCells, cellsBetween, strokeKind, strokeOps } from '@src/runtime/stroke.ts'
 
-type BoardWorld = Pick<World, 'width' | 'height' | 'readRegion' | 'paint' | 'step' | 'dispose'>
+type BoardWorld = Pick<
+  World,
+  'width' | 'height' | 'rule' | 'readRegion' | 'paint' | 'step' | 'dispose'
+>
 
 type BoardElement = {
   getBoundingClientRect(): Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>
@@ -158,8 +161,10 @@ export class BoardController<TWorld extends BoardWorld = World> {
     const inWorld = cells.filter((cell) => this.isInWorld(cell))
     if (inWorld.length === 0) return
 
-    this.simulation.world.paint(strokeOps(inWorld, kind, this.options.brush.radius))
-    this.options.onPaint?.(inWorld, kind)
+    const { world } = this.simulation
+    const { radius } = this.options.brush
+    world.paint(strokeOps(inWorld, kind, radius))
+    this.options.onPaint?.(brushCells(inWorld, radius, { ...world, edge: world.rule.edge }), kind)
   }
 
   private releaseIfDone(stroke: Stroke) {

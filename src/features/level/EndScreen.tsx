@@ -13,6 +13,7 @@ type EndScreenProps = {
   achievements: readonly AchievementId[]
   hasNextWorld: boolean
   onNextWorld: () => void
+  onStay: () => void
   onRestart: () => void
   onMap: () => void
 }
@@ -22,6 +23,7 @@ export function EndScreen({
   achievements,
   hasNextWorld,
   onNextWorld,
+  onStay,
   onRestart,
   onMap,
 }: EndScreenProps) {
@@ -30,7 +32,7 @@ export function EndScreen({
   return (
     <Modal
       open={run !== null}
-      onClose={onMap}
+      onClose={onStay}
       title={t('level.end.title')}
       className="w-[min(480px,92vw)]"
     >
@@ -62,6 +64,9 @@ export function EndScreen({
           )}
           <div className="flex w-full flex-col gap-3">
             {hasNextWorld && <Button onClick={onNextWorld}>{t('level.end.next')}</Button>}
+            <Button variant="secondary" onClick={onStay}>
+              {t('level.end.stay')}
+            </Button>
             <Button variant="secondary" onClick={onRestart}>
               {t('level.end.replay')}
             </Button>

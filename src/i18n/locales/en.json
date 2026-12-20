@@ -51,9 +51,9 @@
       "instruction": "A cell only knows its 8 neighbors. Hover a cell near your live ones: the Kernel panel shows what it sees and what the rule decides."
     },
     "firstLightStep": {
-      "label": "Step one tick",
+      "label": "Take one step",
       "hint": "Press Space to freeze, then click Step.",
-      "instruction": "On every tick, all cells look at their neighbors and change at the same time. Freeze time and step once to see it."
+      "instruction": "On every step, all cells look at their neighbors and change at the same time. Freeze time and take one step to see it."
     },
     "firstLightBlinker": {
       "label": "Build a blinker",
@@ -102,7 +102,7 @@
     },
     "softLandsInspectGrow": {
       "label": "Find a growing cell",
-      "hint": "Hover cells until the growth meter is green.",
+      "hint": "Hover cells until the Kernel panel says it grows.",
       "instruction": "The kernel is now a soft ring. It adds up the shades around a cell. Near the sweet spot the cell grows, otherwise it fades. Find a growing cell."
     },
     "softLandsPaint": {
@@ -133,7 +133,16 @@
       "gotIt": "You got it!",
       "perfect": "Perfect!"
     },
-    "worldCleared": "That's the whole world!"
+    "name": "Luma",
+    "tour": "Your tasks are listed here, next to the clock and your stars. The clock starts when I hand over: clear every task quickly for three stars.",
+    "next": "Next",
+    "gotIt": "Got it",
+    "enterKey": "Enter",
+    "taskTitle": "Task {{number}}/{{total}} · {{label}}",
+    "messageCount": "{{current}}/{{total}}",
+    "praise": "✓ {{praise}}",
+    "ask": "Ask Luma",
+    "askTitle": "Read Luma's brief again"
   },
   "achievements": {
     "firstCellPainted": {
@@ -145,8 +154,8 @@
       "description": "Build a blinker."
     },
     "gunFound": {
-      "name": "Gun spotter",
-      "description": "Find the glider gun."
+      "name": "Eagle eye",
+      "description": "Find the machine that fires gliders."
     },
     "frozenTimePainted": {
       "name": "Time freezer",
@@ -218,6 +227,7 @@
     "pause": {
       "title": "Paused",
       "resume": "Resume",
+      "next": "Next world",
       "restart": "Restart the world",
       "map": "Back to the map"
     },
@@ -228,6 +238,7 @@
       "best": "Best {{time}}",
       "achievements": "Achievements",
       "next": "Next world",
+      "stay": "Stay in this world",
       "replay": "Play again",
       "map": "Back to the map"
     },

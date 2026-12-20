@@ -1,4 +1,5 @@
 import type { PaintOp } from '@src/engine/index.ts'
+import { presets } from '@src/engine/index.ts'
 import { BoardController } from '@src/runtime/boardController.ts'
 import { Simulation } from '@src/runtime/simulation.ts'
 import type { Cell } from '@src/runtime/stroke.ts'
@@ -16,6 +17,7 @@ function createBoard() {
   const world = {
     width: 10,
     height: 10,
+    rule: presets.conway,
     readRegion() {
       return new Promise<{
         width: number

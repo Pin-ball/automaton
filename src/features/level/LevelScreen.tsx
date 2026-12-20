@@ -1,18 +1,24 @@
 import { inspectCell } from '@src/engine/index.ts'
 import { AchievementBanner } from '@src/features/level/AchievementBanner.tsx'
+import { CoachOverlay } from '@src/features/level/CoachOverlay.tsx'
+import { hasModifier } from '@src/features/level/coachKeyAction.ts'
+import { coachTargetProps } from '@src/features/level/coachTarget.ts'
 import { EndScreen } from '@src/features/level/EndScreen.tsx'
 import { errorMessage } from '@src/features/level/errorMessage.ts'
 import { KernelPanel } from '@src/features/level/KernelPanel.tsx'
 import { LevelHeader } from '@src/features/level/LevelHeader.tsx'
 import { PauseMenu } from '@src/features/level/PauseMenu.tsx'
 import { TaskList } from '@src/features/level/TaskList.tsx'
+import type { TimeControl } from '@src/features/level/TimeControls.tsx'
 import { TimeControls } from '@src/features/level/TimeControls.tsx'
+import { useLevelCoach } from '@src/features/level/useLevelCoach.ts'
 import { useLevelGame } from '@src/features/level/useLevelGame.ts'
 import { useRunAchievements } from '@src/features/level/useRunAchievements.ts'
 import { isPointingAtGun } from '@src/game/gun.ts'
 import type { WorldSize } from '@src/game/worldSetup.ts'
 import { worldSize } from '@src/game/worldSetup.ts'
-import type { GameWorld } from '@src/game/worlds.ts'
+import type { CoachTarget, GameWorld } from '@src/game/worlds.ts'
+import { useIsScreenTooSmall } from '@src/layout/useIsScreenTooSmall.ts'
 import { rules } from '@src/rules/catalog.ts'
 import { Board } from '@src/runtime/react/Board.tsx'
 import { useRuntime } from '@src/runtime/react/runtimeContext.ts'
@@ -30,10 +36,6 @@ type LevelScreenProps = {
   onMap: () => void
 }
 
-function hasModifier(event: KeyboardEvent): boolean {
-  return event.altKey || event.ctrlKey || event.metaKey
-}
-
 export function LevelScreen({
   world,
   hasNextWorld,
@@ -47,6 +49,8 @@ export function LevelScreen({
   const [size, setSize] = useState<WorldSize | null>(null)
   const [hoveredCell, setHoveredCell] = useState<Cell | null>(null)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isStaying, setIsStaying] = useState(false)
+  const [pressedControl, setPressedControl] = useState<TimeControl | null>(null)
   const runAchievements = useRunAchievements()
   const { game, clearedRun } = useLevelGame(world, size)
   const simulationState = useSimulationState(game?.simulation ?? null)
@@ -57,7 +61,15 @@ export function LevelScreen({
   const isProtected = Boolean(hoveredCell && gun && isPointingAtGun(hoveredCell, gun))
   const inspection =
     hoveredCell && region ? inspectCell(rule, region, hoveredCell.x, hoveredCell.y) : null
-  const isPlaying = game !== null && !isMenuOpen && clearedRun === null && !error
+  const isScreenTooSmall = useIsScreenTooSmall()
+  const isPaused = isMenuOpen || isScreenTooSmall
+  const isEndScreenOpen = clearedRun !== null && !isStaying
+  const isPlaying = game !== null && !isPaused && !isEndScreenOpen && !error
+  const { coach, askLuma } = useLevelCoach(world, game, !isPlaying)
+
+  function isLocked(target: CoachTarget): boolean {
+    return coach.message !== null && !coach.playableTargets.includes(target)
+  }
 
   useLayoutEffect(() => {
     const bounds = frameRef.current?.getBoundingClientRect()
@@ -71,19 +83,21 @@ export function LevelScreen({
   }, [game, hoveredCell, inspection])
 
   useEffect(() => {
-    if (!game || !isMenuOpen) return
+    if (!game || !isPaused) return
 
     return game.hold()
-  }, [game, isMenuOpen])
+  }, [game, isPaused])
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (!game || !isPlaying || event.repeat || hasModifier(event)) return
 
     if (event.key === ' ') {
       event.preventDefault()
+      setPressedControl('toggle')
       game.toggleRunning()
     } else if (event.key === 'ArrowRight') {
       event.preventDefault()
+      setPressedControl('step')
       game.step()
     } else if (event.key === 'Escape') {
       event.preventDefault()
@@ -92,15 +106,23 @@ export function LevelScreen({
   })
 
   useEffect(() => {
+    const releaseControl = () => setPressedControl(null)
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    window.addEventListener('keyup', releaseControl)
+    window.addEventListener('blur', releaseControl)
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('keyup', releaseControl)
+      window.removeEventListener('blur', releaseControl)
+    }
   }, [])
 
   return (
     <main className="grid h-full grid-cols-[minmax(0,1fr)_400px] gap-4 p-4">
       <div
         className="pixel-corners-md shadow-panel-framed relative p-1.5"
-        data-coach-target="board"
+        {...coachTargetProps('board')}
       >
         <div ref={frameRef} className="size-full">
           {error ? (
@@ -122,28 +144,46 @@ export function LevelScreen({
       </div>
 
       <aside className="flex min-h-0 flex-col gap-4">
-        <LevelHeader world={world} level={level} onMenuOpen={() => setIsMenuOpen(true)} />
-        <TaskList world={world} level={level} />
-        <KernelPanel rule={rule} inspection={inspection} isProtected={isProtected} />
-        <TimeControls
-          isRunning={simulationState.isRunning}
-          isDisabled={!isPlaying}
-          onToggle={() => game?.toggleRunning()}
-          onStep={() => game?.step()}
-        />
+        <div className="contents" inert={isLocked('head')}>
+          <LevelHeader world={world} level={level} onMenuOpen={() => setIsMenuOpen(true)} />
+        </div>
+        <div className="contents" inert={isLocked('tasks')}>
+          <TaskList
+            world={world}
+            level={level}
+            canAskLuma={isPlaying && !coach.isActive}
+            onAskLuma={askLuma}
+          />
+        </div>
+        <div className="contents" inert={isLocked('kernel')}>
+          <KernelPanel rule={rule} inspection={inspection} isProtected={isProtected} />
+        </div>
+        <div className="contents" inert={isLocked('controls')}>
+          <TimeControls
+            isRunning={simulationState.isRunning}
+            pressedControl={pressedControl}
+            isDisabled={!isPlaying}
+            onToggle={() => game?.toggleRunning()}
+            onStep={() => game?.step()}
+          />
+        </div>
       </aside>
 
+      <CoachOverlay coach={coach} isSuspended={!isPlaying} />
       <PauseMenu
         open={isMenuOpen}
+        hasNextWorld={hasNextWorld && clearedRun !== null}
         onResume={() => setIsMenuOpen(false)}
+        onNextWorld={onNextWorld}
         onRestart={onRestart}
         onMap={onMap}
       />
       <EndScreen
-        run={clearedRun}
+        run={isEndScreenOpen ? clearedRun : null}
         achievements={runAchievements}
         hasNextWorld={hasNextWorld}
         onNextWorld={onNextWorld}
+        onStay={() => setIsStaying(true)}
         onRestart={onRestart}
         onMap={onMap}
       />

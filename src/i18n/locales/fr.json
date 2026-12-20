@@ -102,7 +102,7 @@
     },
     "softLandsInspectGrow": {
       "label": "Trouve une cellule qui pousse",
-      "hint": "Survole les cases jusqu'à ce que la jauge passe au vert.",
+      "hint": "Survole les cases jusqu'à ce que le panneau Noyau dise qu'elle pousse.",
       "instruction": "Le noyau est maintenant un anneau doux. Il additionne les nuances autour d'une cellule. Près du point idéal, la cellule pousse, sinon elle s'efface. Trouve une cellule qui pousse."
     },
     "softLandsPaint": {
@@ -118,7 +118,7 @@
     "thePondPaint": {
       "label": "Nourris l'étang",
       "hint": "Peins 400 cellules de vie nouvelle dans l'eau.",
-      "instruction": "Même noyau, même point idéal, mais plus de paliers entre les nuances. Nourris l'étang avec 400 cellules de vie nouvelle."
+      "instruction": "Même noyau, même point idéal, mais les nuances n'ont plus de paliers. Nourris l'étang avec 400 cellules de vie nouvelle."
     },
     "thePondStay": {
       "label": "Laisse-le respirer",
@@ -133,7 +133,16 @@
       "gotIt": "Tu l'as !",
       "perfect": "Parfait !"
     },
-    "worldCleared": "Tu as fait le tour de ce monde !"
+    "name": "Luma",
+    "tour": "Tes tâches sont listées ici, à côté de l'horloge et de tes étoiles. L'horloge démarre quand je te rends la main : termine tout vite pour trois étoiles.",
+    "next": "Suivant",
+    "gotIt": "Compris",
+    "enterKey": "Entrée",
+    "taskTitle": "Tâche {{number}}/{{total}} · {{label}}",
+    "messageCount": "{{current}}/{{total}}",
+    "praise": "✓ {{praise}}",
+    "ask": "Demande à Luma",
+    "askTitle": "Relire la consigne de Luma"
   },
   "achievements": {
     "firstCellPainted": {
@@ -146,7 +155,7 @@
     },
     "gunFound": {
       "name": "Œil de lynx",
-      "description": "Trouve le canon à planeurs."
+      "description": "Trouve la machine à planeurs."
     },
     "frozenTimePainted": {
       "name": "Maître du temps",
@@ -218,6 +227,7 @@
     "pause": {
       "title": "Pause",
       "resume": "Reprendre",
+      "next": "Monde suivant",
       "restart": "Recommencer le monde",
       "map": "Retour à la carte"
     },
@@ -228,6 +238,7 @@
       "best": "Meilleur {{time}}",
       "achievements": "Succès",
       "next": "Monde suivant",
+      "stay": "Rester dans ce monde",
       "replay": "Rejouer",
       "map": "Retour à la carte"
     },

@@ -1,4 +1,5 @@
 import type { CellInspection, Interval, Rule } from '@src/engine/index.ts'
+import { coachTargetProps } from '@src/features/level/coachTarget.ts'
 import { NeighborhoodGrid } from '@src/features/level/NeighborhoodGrid.tsx'
 import type { CellVerdict } from '@src/game/cellVerdict.ts'
 import { cellVerdict } from '@src/game/cellVerdict.ts'
@@ -97,31 +98,38 @@ export function KernelPanel({ rule, inspection, isProtected }: KernelPanelProps)
   const shownOutcome = shown ? outcome(shown) : null
 
   return (
-    <Panel className="flex flex-col gap-3 px-4 py-3.5" data-coach-target="kernel">
+    <Panel className="flex flex-col gap-3 px-4 py-3.5" {...coachTargetProps('kernel')}>
       <PanelTitle>{t('level.kernel.title')}</PanelTitle>
       <div className="flex items-center gap-4">
         <NeighborhoodGrid side={2 * kernel.radius + 1} neighborhood={shown?.neighborhood ?? null} />
-        <div className="flex min-w-0 flex-col gap-2">
-          {shown ? (
-            <>
-              <b className="font-mono text-xl">{summary(shown)}</b>
-              <span className="flex items-center gap-2">
-                <CellSwatch value={shown.value} label={t('level.kernel.now')} />
-                <span className="text-foreground-dim" aria-hidden>
-                  ▶
-                </span>
-                <CellSwatch value={shown.next} label={t('level.kernel.next')} />
+        <div className="grid min-w-0 flex-1">
+          <div
+            className={cn('flex flex-col gap-2 [grid-area:1/1]', !shown && 'invisible')}
+            aria-hidden={!shown}
+          >
+            <b className="min-h-[2lh] font-mono text-xl leading-tight">{shown && summary(shown)}</b>
+            <span className="flex items-center gap-2">
+              <CellSwatch value={shown?.value ?? 0} label={t('level.kernel.now')} />
+              <span className="text-foreground-dim" aria-hidden>
+                ▶
               </span>
-              <span className={shownOutcome?.textClass}>{shownOutcome?.text}</span>
-            </>
-          ) : (
-            <span className="text-foreground-dim">
+              <CellSwatch value={shown?.next ?? 0} label={t('level.kernel.next')} />
+            </span>
+            <span className={cn('min-h-[2lh] leading-tight', shownOutcome?.textClass)}>
+              {shownOutcome?.text}
+            </span>
+          </div>
+          {!shown && (
+            <span className="text-foreground-dim self-center [grid-area:1/1]">
               {isProtected ? t('level.kernel.protected') : t('level.kernel.idle')}
             </span>
           )}
         </div>
       </div>
-      <ul className="flex flex-col gap-1 text-sm" data-coach-target="rule">
+      <ul
+        className="flex min-h-[calc(3lh+2rem)] flex-col gap-1 text-sm"
+        {...coachTargetProps('rule')}
+      >
         {ruleLines().map(({ text, isApplied }) => (
           <li
             key={text}

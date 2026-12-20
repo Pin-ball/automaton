@@ -1,4 +1,5 @@
 import { formatClock } from '@src/features/level/clock.ts'
+import { coachTargetProps } from '@src/features/level/coachTarget.ts'
 import type { Level } from '@src/game/level.ts'
 import { starsFor } from '@src/game/progress.ts'
 import type { GameWorld } from '@src/game/worlds.ts'
@@ -28,7 +29,7 @@ export function LevelHeader({ world, level, onMenuOpen }: LevelHeaderProps) {
   const stars = starsFor(seconds, world.referenceSeconds)
 
   return (
-    <Panel className="flex items-center gap-4 px-4 py-3" data-coach-target="head">
+    <Panel className="flex items-center gap-4 px-4 py-3" {...coachTargetProps('head')}>
       <Button
         variant="secondary"
         size="icon"
@@ -38,11 +39,15 @@ export function LevelHeader({ world, level, onMenuOpen }: LevelHeaderProps) {
       >
         <MenuIcon />
       </Button>
-      <h1 className="text-yellow min-w-0 flex-1 text-lg leading-tight font-bold">
+      <h1 className="text-yellow line-clamp-2 min-h-[2lh] min-w-0 flex-1 content-center text-lg leading-tight font-bold">
         {t(`worlds.${world.id}.name`)}
       </h1>
       <span className="flex items-center gap-3">
-        <span className="font-mono text-xl" role="timer" aria-label={t('level.clock')}>
+        <span
+          className="min-w-[5ch] text-right font-mono text-xl"
+          role="timer"
+          aria-label={t('level.clock')}
+        >
           {formatClock(seconds)}
         </span>
         <Stars count={stars} label={t('level.starsLabel', { count: stars })} />

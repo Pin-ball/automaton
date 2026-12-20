@@ -19,6 +19,7 @@ type LevelGame = {
   sampler: WorldSampler
   gun: Rect | null
   hold: () => () => void
+  start: () => void
   toggleRunning: () => void
   step: () => void
   recordPaint: (cells: readonly Cell[], kind: PaintKind) => void
@@ -53,19 +54,26 @@ function startLevelSession(
   })
   const removeFrameListener = runtime.addFrameListener((seconds) => level.tick(seconds))
 
+  const hold = () => {
+    const releaseSimulation = simulation.hold()
+    const releaseLevel = level.hold()
+
+    return () => {
+      releaseSimulation()
+      releaseLevel()
+    }
+  }
+  let releaseStart: (() => void) | null = hold()
+
   const game: LevelGame = {
     simulation,
     level,
     sampler,
     gun,
-    hold: () => {
-      const releaseSimulation = simulation.hold()
-      const releaseLevel = level.hold()
-
-      return () => {
-        releaseSimulation()
-        releaseLevel()
-      }
+    hold,
+    start: () => {
+      releaseStart?.()
+      releaseStart = null
     },
     toggleRunning: () => {
       simulation.toggle()

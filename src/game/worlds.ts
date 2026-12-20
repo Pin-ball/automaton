@@ -1,7 +1,7 @@
 import type { RuleName } from '@src/rules/catalog.ts'
 import type { Start } from '@src/rules/start.ts'
 
-export type CoachTarget = 'board' | 'kernel' | 'controls' | 'rule'
+export type CoachTarget = 'board' | 'kernel' | 'rule' | 'controls' | 'head' | 'tasks'
 
 export type Task = { id: string; target: CoachTarget } & (
   | { kind: 'paint'; cells: number }
