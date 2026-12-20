@@ -1,36 +1,32 @@
-import type { Palette } from '@src/engine/index.ts'
+import type { PaintKind } from '@src/engine/index.ts'
 import type { BoardController } from '@src/runtime/boardController.ts'
 import { useRuntime } from '@src/runtime/react/runtimeContext.ts'
 import type { Simulation } from '@src/runtime/simulation.ts'
 import type { Brush, Cell } from '@src/runtime/stroke.ts'
-import type { CSSProperties } from 'react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 type BoardProps = {
   simulation: Simulation | null
   brush: Brush
-  palette?: Palette
   showNeighborCounts?: boolean
   onHoveredCellChange?: (cell: Cell | null) => void
+  onPaint?: (cells: readonly Cell[], kind: PaintKind) => void
   className?: string
-  style?: CSSProperties
 }
 
 export function Board({
   simulation,
   brush,
-  palette,
   showNeighborCounts = false,
   onHoveredCellChange,
+  onPaint,
   className,
-  style,
 }: BoardProps) {
-  const { runtime, palette: defaultPalette } = useRuntime()
+  const { runtime, palette } = useRuntime()
   const elementRef = useRef<HTMLDivElement>(null)
   const [controller, setController] = useState<BoardController | null>(null)
-  const boardPalette = palette ?? defaultPalette
-  const options = boardPalette
-    ? { brush, palette: boardPalette, showNeighborCounts, onHoveredCellChange }
+  const options = palette
+    ? { brush, palette, showNeighborCounts, onHoveredCellChange, onPaint }
     : null
   const currentOptions = useEffectEvent(() => options)
 
@@ -56,7 +52,6 @@ export function Board({
     <div
       ref={elementRef}
       className={['cursor-crosshair touch-none', className].filter(Boolean).join(' ')}
-      style={style}
       onPointerDown={(event) => {
         if (event.button !== 0 || !event.isPrimary) return
 

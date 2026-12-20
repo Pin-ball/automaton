@@ -21,8 +21,13 @@ describe('progress', () => {
     const store = createProgressStore(() => memoryStorage())
     const { recordWorldCleared } = store.getState()
 
-    recordWorldCleared('firstLight', 300)
     recordWorldCleared('firstLight', 100)
+    expect(recordWorldCleared('firstLight', 300)).toEqual({
+      seconds: 300,
+      stars: 1,
+      isNewRecord: false,
+      bestSeconds: 100,
+    })
     expect(store.getState().worlds.firstLight).toEqual({ stars: 3, bestSeconds: 100 })
     expect(isWorldUnlocked(store.getState(), 'gliderYard')).toBe(true)
     expect(isWorldUnlocked(store.getState(), 'wideEyes')).toBe(false)

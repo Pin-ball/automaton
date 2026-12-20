@@ -28,8 +28,9 @@ export class WorldSampler extends Store<Region | null> {
       .readRegion()
       .then((region) => {
         if (this.isDisposed) return
-        this.setState(region)
+
         this.timer = setTimeout(() => this.sample(), this.intervalMs)
+        this.setState(region)
       })
       .catch((error: unknown) => {
         if (this.isDisposed || isEngineError(error, 'disposed')) return

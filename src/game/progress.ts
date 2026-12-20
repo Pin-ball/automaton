@@ -23,9 +23,16 @@ const progressDataSchema = z.object({
 
 type ProgressData = z.infer<typeof progressDataSchema>
 
+export type ClearedRun = {
+  seconds: number
+  stars: number
+  isNewRecord: boolean
+  bestSeconds: number
+}
+
 type ProgressActions = {
   earnAchievement: (id: AchievementId) => void
-  recordWorldCleared: (id: WorldId, seconds: number) => void
+  recordWorldCleared: (id: WorldId, seconds: number) => ClearedRun
   reset: () => void
 }
 
@@ -44,15 +51,23 @@ export function isWorldUnlocked({ worlds: cleared }: ProgressData, id: WorldId):
   return index === 0 || (previous !== undefined && previous in cleared)
 }
 
+function referenceSecondsOf(id: WorldId): number {
+  const definition = worlds.find((world) => world.id === id)
+  if (!definition) throw new RangeError(`Unknown world: ${id}`)
+
+  return definition.referenceSeconds
+}
+
 function withAchievement(achievements: readonly AchievementId[], id: AchievementId) {
   return achievements.includes(id) ? achievements : [...achievements, id]
 }
 
-function clearedProgress(data: ProgressData, id: WorldId, seconds: number): ProgressData {
-  const definition = worlds.find((world) => world.id === id)
-  if (!definition) return data
-
-  const stars = starsFor(seconds, definition.referenceSeconds)
+function clearedProgress(
+  data: ProgressData,
+  id: WorldId,
+  seconds: number,
+  stars: number,
+): ProgressData {
   const previous = data.worlds[id]
   const progress = {
     stars: Math.max(stars, previous?.stars ?? 0),
@@ -97,11 +112,23 @@ function safeStorage(storage: () => StateStorage): StateStorage {
 export function createProgressStore(storage: () => StateStorage) {
   return createStore<ProgressState>()(
     persist(
-      (set) => ({
+      (set, get) => ({
         ...EMPTY_PROGRESS,
         earnAchievement: (id) =>
           set(({ achievements }) => ({ achievements: withAchievement(achievements, id) })),
-        recordWorldCleared: (id, seconds) => set((state) => clearedProgress(state, id, seconds)),
+        recordWorldCleared: (id, seconds) => {
+          const previousBestSeconds = get().worlds[id]?.bestSeconds
+          const stars = starsFor(seconds, referenceSecondsOf(id))
+
+          set((state) => clearedProgress(state, id, seconds, stars))
+
+          return {
+            seconds,
+            stars,
+            isNewRecord: previousBestSeconds === undefined || seconds < previousBestSeconds,
+            bestSeconds: Math.min(seconds, previousBestSeconds ?? seconds),
+          }
+        },
         reset: () => set(EMPTY_PROGRESS),
       }),
       {

@@ -1,4 +1,5 @@
-import type { RuleName, Start } from '@src/rules/catalog.ts'
+import type { RuleName } from '@src/rules/catalog.ts'
+import type { Start } from '@src/rules/start.ts'
 
 export type CoachTarget = 'board' | 'kernel' | 'controls' | 'rule'
 
@@ -107,9 +108,11 @@ export const worlds = [
   },
 ] as const satisfies readonly WorldDefinition[]
 
-export type WorldId = (typeof worlds)[number]['id']
+export type GameWorld = (typeof worlds)[number]
 
-export type TaskId = (typeof worlds)[number]['tasks'][number]['id']
+export type WorldId = GameWorld['id']
+
+export type TaskId = GameWorld['tasks'][number]['id']
 
 export const CROWD_CELLS = 300
 

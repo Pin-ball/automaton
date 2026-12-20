@@ -17,34 +17,6 @@
     "description": "Reloading almost always fixes it. If this screen comes back, the problem is in the app.",
     "reload": "Reload"
   },
-  "rules": {
-    "conway": "Conway",
-    "bosco": "Bosco",
-    "discreteLenia": "Discrete Lenia",
-    "lenia": "Lenia"
-  },
-  "enginePreview": {
-    "size": "{{width}}×{{height}}",
-    "title": "Engine preview",
-    "generation": "generation {{value}}",
-    "population": "population {{value}}",
-    "mass": "mass {{value}}",
-    "stepTime": "GPU {{value}}",
-    "play": "Play",
-    "pause": "Pause",
-    "step": "Step",
-    "restart": "Restart",
-    "clear": "Clear",
-    "bench": "Bench",
-    "benching": "Benching…",
-    "stepsPerSecond": "{{value}} steps/s",
-    "benchTitle": "Bench {{width}}×{{height}}, budget {{budget}} ms",
-    "benchWallTime": "Wall clock / step",
-    "benchStepTime": "GPU, one step",
-    "benchPopulation": "Population",
-    "cell": "cell {{x}}, {{y}}",
-    "error": "The engine stopped: {{message}}"
-  },
   "worlds": {
     "firstLight": {
       "name": "First light",
@@ -204,5 +176,62 @@
       "name": "Master",
       "description": "Earn every star of every world."
     }
+  },
+  "level": {
+    "menu": "Menu",
+    "clock": "Time",
+    "starsLabel_one": "{{count}} star",
+    "starsLabel_other": "{{count}} stars",
+    "tasks": "Tasks",
+    "tasksDone": "{{done}}/{{total}}",
+    "taskDone": "Done",
+    "error": "The engine stopped: {{message}}",
+    "countProgress": "{{value}}/{{target}}",
+    "secondsProgress": "{{value}}/{{target}} s",
+    "run": "Run",
+    "freeze": "Freeze",
+    "step": "Step",
+    "kernel": {
+      "title": "Kernel",
+      "idle": "Hover a cell on the board",
+      "liveNeighbors_one": "{{count}} live neighbor",
+      "liveNeighbors_other": "{{count}} live neighbors",
+      "liveInReach_one": "{{count}} live cell in reach",
+      "liveInReach_other": "{{count}} live cells in reach",
+      "weightedSum": "Weighted sum {{value}}",
+      "born": "This empty cell is born",
+      "survives": "This live cell survives",
+      "dies": "This live cell dies",
+      "empty": "This empty cell stays empty",
+      "grows": "Near the sweet spot: it grows",
+      "tooEmpty": "Too empty: it fades",
+      "tooCrowded": "Too crowded: it fades",
+      "bornWith": "Born with {{counts}}",
+      "survivesWith": "Survives with {{counts}}",
+      "otherCounts": "Any other count: dead",
+      "growsNear": "Grows near {{value}}",
+      "fadesOtherwise": "Fades otherwise",
+      "protected": "This machine is protected: it keeps firing whatever happens around it.",
+      "now": "Now",
+      "next": "Next"
+    },
+    "pause": {
+      "title": "Paused",
+      "resume": "Resume",
+      "restart": "Restart the world",
+      "map": "Back to the map"
+    },
+    "end": {
+      "title": "World cleared",
+      "time": "Time {{time}}",
+      "newRecord": "New record!",
+      "best": "Best {{time}}",
+      "achievements": "Achievements",
+      "next": "Next world",
+      "replay": "Play again",
+      "map": "Back to the map"
+    },
+    "achievementUnlocked": "Achievement unlocked",
+    "spaceKey": "Space"
   }
 }

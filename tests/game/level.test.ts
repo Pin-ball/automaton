@@ -63,7 +63,7 @@ describe('Level', () => {
     for (let second = 0; second < 15; second++) level.tick(1)
 
     expect(level.getState().isFinished).toBe(true)
-    expect(finished).toEqual([16.2])
+    expect(finished).toEqual([16])
     expect(earned).toEqual(['firstCellPainted', 'blinkerBuilt'])
   })
 
@@ -73,6 +73,10 @@ describe('Level', () => {
 
     level.recordHover({ cell: { x: 30, y: 20 }, inspection: inspection(0) })
     expect(level.task?.kind).toBe('gun')
+    const releaseMenu = level.hold()
+    level.recordHover({ cell: { x: 42, y: 15 }, inspection: inspection(0) })
+    expect(level.task?.kind).toBe('gun')
+    releaseMenu()
     level.recordHover({ cell: { x: 42, y: 15 }, inspection: inspection(0) })
     expect(level.task?.kind).toBe('frozen')
 

@@ -12,10 +12,10 @@ export const router = createBrowserRouter([
     children: [
       { path: PATHS.home, element: <Home /> },
       {
-        path: PATHS.engine,
+        path: PATHS.world,
         lazy: async () => {
-          const { EnginePreview } = await import('@src/features/engine/EnginePreview.tsx')
-          return { Component: EnginePreview }
+          const { LevelRoute } = await import('@src/features/level/LevelRoute.tsx')
+          return { Component: LevelRoute }
         },
       },
       { path: '*', element: <NotFound /> },

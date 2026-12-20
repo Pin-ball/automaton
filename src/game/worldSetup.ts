@@ -3,7 +3,7 @@ import { gunClearance, gunRect, placeGun } from '@src/game/gun.ts'
 import type { WorldDefinition } from '@src/game/worlds.ts'
 import { startCells } from '@src/rules/start.ts'
 
-type WorldSize = { width: number; height: number }
+export type WorldSize = { width: number; height: number }
 
 export function worldSize(columns: number, frameWidth: number, frameHeight: number): WorldSize {
   return { width: columns, height: Math.max(1, Math.round((columns * frameHeight) / frameWidth)) }

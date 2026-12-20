@@ -8,6 +8,8 @@ import { Store } from '@src/runtime/store.ts'
 
 export type RuntimeState = { error: unknown }
 
+type FrameListener = (seconds: number) => void
+
 const MAX_PIXEL_RATIO = 2
 const MAX_ELAPSED_SECONDS = 0.25
 
@@ -17,6 +19,7 @@ export class Runtime extends Store<RuntimeState> {
   private readonly background: string
   private simulations = new Set<Simulation>()
   private boards = new Set<BoardController>()
+  private frameListeners = new Set<FrameListener>()
   private frameRequest = 0
   private lastFrameTime = 0
 
@@ -63,12 +66,19 @@ export class Runtime extends Store<RuntimeState> {
     this.canvas.hidden = this.boards.size === 0
   }
 
+  addFrameListener(listener: FrameListener): () => void {
+    this.frameListeners.add(listener)
+
+    return () => this.frameListeners.delete(listener)
+  }
+
   dispose() {
     this.stop()
     document.removeEventListener('visibilitychange', this.onVisibilityChange)
     for (const board of this.boards) board.dispose()
     this.boards.clear()
     this.simulations.clear()
+    this.frameListeners.clear()
     this.clearListeners()
     this.engine.dispose()
     this.canvas.remove()
@@ -95,6 +105,7 @@ export class Runtime extends Store<RuntimeState> {
 
     try {
       for (const simulation of this.simulations) simulation.advance(elapsed)
+      for (const listener of this.frameListeners) listener(elapsed)
       if (this.boards.size > 0) this.draw()
     } catch (error) {
       this.stop()

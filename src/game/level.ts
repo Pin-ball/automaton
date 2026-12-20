@@ -65,6 +65,26 @@ export function taskTarget(task: Task): number {
   }
 }
 
+export function taskUnit(task: Task): 'seconds' | 'count' | null {
+  switch (task.kind) {
+    case 'inspect':
+    case 'inspectGrow':
+    case 'keep':
+    case 'keepBlobs':
+    case 'stay':
+      return 'seconds'
+    case 'paint':
+    case 'erase':
+    case 'blobs':
+      return 'count'
+    case 'step':
+    case 'blinker':
+    case 'gun':
+    case 'frozen':
+      return null
+  }
+}
+
 function blobMinSize(task: Task | undefined): number {
   return task?.kind === 'blobs' || task?.kind === 'keepBlobs' ? task.minSize : 0
 }
@@ -89,6 +109,10 @@ export class Level extends Store<LevelState> {
 
   get task(): Task | undefined {
     return this.options.definition.tasks[this.getState().taskIndex]
+  }
+
+  private get isHeld(): boolean {
+    return this.holdCount > 0
   }
 
   hold(): () => void {
@@ -141,6 +165,8 @@ export class Level extends Store<LevelState> {
 
   recordHover(hover: HoveredCell | null) {
     this.hover = hover
+    if (this.isHeld) return
+
     const { gun } = this.options
     if (this.task?.kind === 'gun' && hover && gun && isPointingAtGun(hover.cell, gun)) {
       this.completeTask()
@@ -148,6 +174,8 @@ export class Level extends Store<LevelState> {
   }
 
   recordSample(region: RegionState) {
+    if (this.isHeld) return
+
     if (region.width !== this.options.width || region.height !== this.options.height) {
       throw new RangeError('A sample must cover the whole world of its level')
     }
@@ -176,7 +204,7 @@ export class Level extends Store<LevelState> {
   }
 
   tick(seconds: number) {
-    if (this.holdCount > 0 || this.getState().isFinished) return
+    if (this.isHeld || this.getState().isFinished) return
 
     this.update({ elapsedSeconds: this.getState().elapsedSeconds + seconds })
     this.idleSeconds += seconds
@@ -249,7 +277,7 @@ export class Level extends Store<LevelState> {
     this.idleSeconds = 0
     this.touchedInTask.clear()
     this.update({ taskIndex, taskValue: 0, isFinished })
-    if (isFinished) this.options.onFinished(this.getState().elapsedSeconds)
+    if (isFinished) this.options.onFinished(Math.floor(this.getState().elapsedSeconds))
   }
 
   private earn(id: AchievementId) {

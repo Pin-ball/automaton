@@ -1,6 +1,9 @@
-import type { Rect, World } from '@src/engine/index.ts'
-import type { RuleName, Start } from '@src/rules/catalog.ts'
-import { rules } from '@src/rules/catalog.ts'
+import type { Rect } from '@src/engine/index.ts'
+
+export type Start =
+  | { kind: 'empty' }
+  | { kind: 'random'; density: number }
+  | { kind: 'patches'; size: number; coverage: number; density?: number }
 
 function isInside(area: Rect | undefined, x: number, y: number): boolean {
   if (!area) return false
@@ -36,8 +39,4 @@ export function startCells(
     }
   }
   return state
-}
-
-export function restart(world: World, name: RuleName) {
-  world.clear({ state: startCells(rules[name].start, world.width, world.height) })
 }

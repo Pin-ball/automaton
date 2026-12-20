@@ -15,6 +15,7 @@ export type BoardOptions = {
   palette: Palette
   showNeighborCounts: boolean
   onHoveredCellChange?: (cell: Cell | null) => void
+  onPaint?: (cells: readonly Cell[], kind: PaintKind) => void
 }
 
 type Stroke = {
@@ -158,6 +159,7 @@ export class BoardController<TWorld extends BoardWorld = World> {
     if (inWorld.length === 0) return
 
     this.simulation.world.paint(strokeOps(inWorld, kind, this.options.brush.radius))
+    this.options.onPaint?.(inWorld, kind)
   }
 
   private releaseIfDone(stroke: Stroke) {

@@ -17,34 +17,6 @@
     "description": "Recharger règle presque toujours le problème. Si cet écran revient, le problème vient de l'application.",
     "reload": "Recharger"
   },
-  "rules": {
-    "conway": "Conway",
-    "bosco": "Bosco",
-    "discreteLenia": "Lenia discret",
-    "lenia": "Lenia"
-  },
-  "enginePreview": {
-    "size": "{{width}}×{{height}}",
-    "title": "Aperçu du moteur",
-    "generation": "génération {{value}}",
-    "population": "population {{value}}",
-    "mass": "masse {{value}}",
-    "stepTime": "GPU {{value}}",
-    "play": "Lecture",
-    "pause": "Pause",
-    "step": "Un pas",
-    "restart": "Redémarrer",
-    "clear": "Vider",
-    "bench": "Benchmark",
-    "benching": "Benchmark…",
-    "stepsPerSecond": "{{value}} pas/s",
-    "benchTitle": "Benchmark {{width}}×{{height}}, budget {{budget}} ms",
-    "benchWallTime": "Temps réel / pas",
-    "benchStepTime": "GPU, un pas",
-    "benchPopulation": "Population",
-    "cell": "case {{x}}, {{y}}",
-    "error": "Le moteur s'est arrêté : {{message}}"
-  },
   "worlds": {
     "firstLight": {
       "name": "Première lueur",
@@ -204,5 +176,62 @@
       "name": "Grand maître",
       "description": "Gagne toutes les étoiles de tous les mondes."
     }
+  },
+  "level": {
+    "menu": "Menu",
+    "clock": "Temps",
+    "starsLabel_one": "{{count}} étoile",
+    "starsLabel_other": "{{count}} étoiles",
+    "tasks": "Tâches",
+    "tasksDone": "{{done}}/{{total}}",
+    "taskDone": "Fait",
+    "error": "Le moteur s'est arrêté : {{message}}",
+    "countProgress": "{{value}}/{{target}}",
+    "secondsProgress": "{{value}}/{{target}} s",
+    "run": "Lancer",
+    "freeze": "Figer",
+    "step": "Pas",
+    "kernel": {
+      "title": "Noyau",
+      "idle": "Survole une case du plateau",
+      "liveNeighbors_one": "{{count}} voisine vivante",
+      "liveNeighbors_other": "{{count}} voisines vivantes",
+      "liveInReach_one": "{{count}} cellule vivante à portée",
+      "liveInReach_other": "{{count}} cellules vivantes à portée",
+      "weightedSum": "Somme pondérée {{value}}",
+      "born": "Cette case vide prend vie",
+      "survives": "Cette cellule vivante survit",
+      "dies": "Cette cellule vivante meurt",
+      "empty": "Cette case vide reste vide",
+      "grows": "Près du point idéal : elle pousse",
+      "tooEmpty": "Trop vide : elle s'efface",
+      "tooCrowded": "Trop dense : elle s'efface",
+      "bornWith": "Naît avec {{counts}}",
+      "survivesWith": "Survit avec {{counts}}",
+      "otherCounts": "Tout autre compte : morte",
+      "growsNear": "Pousse près de {{value}}",
+      "fadesOtherwise": "S'efface sinon",
+      "protected": "Cette machine est protégée : elle tire quoi qu'il arrive autour d'elle.",
+      "now": "Maintenant",
+      "next": "Ensuite"
+    },
+    "pause": {
+      "title": "Pause",
+      "resume": "Reprendre",
+      "restart": "Recommencer le monde",
+      "map": "Retour à la carte"
+    },
+    "end": {
+      "title": "Monde terminé",
+      "time": "Temps {{time}}",
+      "newRecord": "Nouveau record !",
+      "best": "Meilleur {{time}}",
+      "achievements": "Succès",
+      "next": "Monde suivant",
+      "replay": "Rejouer",
+      "map": "Retour à la carte"
+    },
+    "achievementUnlocked": "Succès débloqué",
+    "spaceKey": "Espace"
   }
 }
