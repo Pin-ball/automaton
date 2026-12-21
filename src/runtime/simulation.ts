@@ -35,13 +35,22 @@ export function stepsDue(
 }
 
 export class Simulation<TWorld extends SimulatedWorld = World> extends Store<SimulationState> {
-  readonly world: TWorld
+  private currentWorld: TWorld
   private holdCount = 0
   private remainder = 0
 
   constructor(world: TWorld, { stepsPerSecond, isRunning = true }: SimulationOptions) {
     super({ isRunning, isHeld: false, stepsPerSecond: checkStepsPerSecond(stepsPerSecond) })
-    this.world = world
+    this.currentWorld = world
+  }
+
+  get world(): TWorld {
+    return this.currentWorld
+  }
+
+  replaceWorld(world: TWorld) {
+    this.currentWorld.dispose()
+    this.currentWorld = world
   }
 
   play() {

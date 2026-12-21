@@ -23,13 +23,19 @@ type WavePlan = {
   cellPx: number
   path: string
   pathEnds: readonly number[]
-  colors: { page: string; tint: string }
+  colors: { page: string; light: string; tint: string }
 }
 
-const WAVE_MS = 900
+type FrontPaths = { tinted: Path2D; lit: Path2D; shaded: Path2D }
+
+const WAVE_MS = 2000
 const FADE_MS = 200
-const FRONT_SHARE = 0.08
-const FRONT_INSET_PX = 3
+const FRONT_SHARE = 0.16
+const GROWING_SHARE = 0.45
+const TINTED_SHARE = 0.75
+const GROWTH_STEPS = 4
+const LIGHT_ALPHA = 0.65
+const SHADE_ALPHA = 0.55
 const HIDDEN_PATH = 'path("M0 0")'
 
 function countBelow(cells: readonly WaveCell[], delayShare: number): number {
@@ -45,8 +51,12 @@ function countBelow(cells: readonly WaveCell[], delayShare: number): number {
   return low
 }
 
+function easeInOut(share: number): number {
+  return share < 0.5 ? 4 * share ** 3 : 1 - (-2 * share + 2) ** 3 / 2
+}
+
 function waveFront(share: number): number {
-  return share * (1 + 2 * FRONT_SHARE)
+  return easeInOut(share) * (1 + FRONT_SHARE)
 }
 
 function nextShare(share: number, target: number, elapsedMs: number, durationMs: number): number {
@@ -76,28 +86,54 @@ function wavePlan(elements: WaveElements, wave: Wave): WavePlan {
     pathEnds.push(path.length)
   }
 
-  const page = getComputedStyle(document.documentElement).getPropertyValue('--color-page')
+  const rootStyle = getComputedStyle(document.documentElement)
+  const page = rootStyle.getPropertyValue('--color-page')
+  const light = rootStyle.getPropertyValue('--color-foreground')
 
-  return { size, cells, cellPx, path, pathEnds, colors: { page, tint: wave.tint } }
+  return { size, cells, cellPx, path, pathEnds, colors: { page, light, tint: wave.tint } }
 }
 
-function drawFront(canvas: HTMLCanvasElement, plan: WavePlan, from: number, to: number) {
+function addFrontCell(paths: FrontPaths, cell: WaveCell, cellPx: number, frontShare: number) {
+  if (frontShare >= GROWING_SHARE) {
+    paths.tinted.rect(cell.x, cell.y, cellPx, cellPx)
+    if (frontShare >= TINTED_SHARE) paths.shaded.rect(cell.x, cell.y, cellPx, cellPx)
+    return
+  }
+
+  const steps = Math.max(1, Math.ceil((frontShare / GROWING_SHARE) * GROWTH_STEPS))
+  const size = (steps * cellPx) / GROWTH_STEPS
+  const offset = (cellPx - size) / 2
+
+  paths.tinted.rect(cell.x + offset, cell.y + offset, size, size)
+  paths.lit.rect(cell.x + offset, cell.y + offset, size, size)
+}
+
+function fillPath(context: CanvasRenderingContext2D, path: Path2D, color: string, alpha: number) {
+  context.globalAlpha = alpha
+  context.fillStyle = color
+  context.fill(path)
+}
+
+function drawFront(
+  canvas: HTMLCanvasElement,
+  plan: WavePlan,
+  front: number,
+  from: number,
+  to: number,
+) {
   const context = canvas.getContext('2d')
   if (!context) return
 
-  context.clearRect(0, 0, canvas.width, canvas.height)
-
-  for (const { x, y } of plan.cells.slice(from, to)) {
-    context.fillStyle = plan.colors.page
-    context.fillRect(x, y, plan.cellPx, plan.cellPx)
-    context.fillStyle = plan.colors.tint
-    context.fillRect(
-      x + FRONT_INSET_PX,
-      y + FRONT_INSET_PX,
-      plan.cellPx - 2 * FRONT_INSET_PX,
-      plan.cellPx - 2 * FRONT_INSET_PX,
-    )
+  const paths: FrontPaths = { tinted: new Path2D(), lit: new Path2D(), shaded: new Path2D() }
+  for (const cell of plan.cells.slice(from, to)) {
+    addFrontCell(paths, cell, plan.cellPx, (front - cell.delayShare) / FRONT_SHARE)
   }
+
+  context.clearRect(0, 0, canvas.width, canvas.height)
+  fillPath(context, paths.tinted, plan.colors.tint, 1)
+  fillPath(context, paths.lit, plan.colors.light, LIGHT_ALPHA)
+  fillPath(context, paths.shaded, plan.colors.page, SHADE_ALPHA)
+  context.globalAlpha = 1
 }
 
 function showAtRest(elements: WaveElements, isShown: boolean) {
@@ -113,13 +149,14 @@ function showFaded(elements: WaveElements, share: number) {
 }
 
 function showWave(elements: WaveElements, plan: WavePlan, share: number) {
+  const front = waveFront(share)
   const revealed = revealedCount(plan.cells, share)
-  const frontEnd = countBelow(plan.cells, waveFront(share))
+  const frontEnd = countBelow(plan.cells, front)
   const pathEnd = plan.pathEnds[revealed] ?? 0
 
   elements.content.style.clipPath =
     pathEnd > 0 ? `path("${plan.path.slice(0, pathEnd)}")` : HIDDEN_PATH
-  drawFront(elements.canvas, plan, revealed, frontEnd)
+  drawFront(elements.canvas, plan, front, revealed, frontEnd)
 }
 
 export function revealedCount(cells: readonly WaveCell[], share: number): number {

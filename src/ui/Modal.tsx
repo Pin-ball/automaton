@@ -47,7 +47,7 @@ export function Modal({
         if (open) onClose()
       }}
       className={cn(
-        'pixel-corners-md bg-panel shadow-panel-framed text-foreground backdrop:bg-overlay m-auto max-h-[86vh] w-[min(620px,92vw)] overflow-y-auto px-7 py-6',
+        'pixel-corners-md bg-panel shadow-panel-framed text-foreground backdrop:bg-overlay open:motion-safe:animate-boot open:motion-reduce:animate-fade-in m-auto max-h-[86vh] w-[min(620px,92vw)] overflow-y-auto px-7 py-6',
         className,
       )}
     >

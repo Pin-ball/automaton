@@ -1,33 +1,40 @@
 import type { Engine, WorldOptions } from '@src/engine/index.ts'
-import { createEngine } from '@src/engine/index.ts'
+import { createEngine, EngineError, isEngineError } from '@src/engine/index.ts'
 import type { BoardOptions } from '@src/runtime/boardController.ts'
 import { BoardController } from '@src/runtime/boardController.ts'
 import type { SimulationOptions } from '@src/runtime/simulation.ts'
 import { Simulation } from '@src/runtime/simulation.ts'
 import { Store } from '@src/runtime/store.ts'
 
-export type RuntimeState = { error: unknown }
+export type RuntimeState = { error: unknown; isContextLost: boolean }
 
 type FrameListener = (seconds: number) => void
 
+type RestoreListener = () => void
+
 const MAX_PIXEL_RATIO = 2
 const MAX_ELAPSED_SECONDS = 0.25
+const CONTEXT_RESTORE_TIMEOUT_MS = 10_000
 
 export class Runtime extends Store<RuntimeState> {
   private readonly canvas: HTMLCanvasElement
-  private readonly engine: Engine
+  private engine: Engine
   private readonly background: string
   private simulations = new Set<Simulation>()
   private boards = new Set<BoardController>()
   private frameListeners = new Set<FrameListener>()
+  private restoreListeners = new Set<RestoreListener>()
   private frameRequest = 0
+  private restoreTimeout: ReturnType<typeof setTimeout> | undefined
   private lastFrameTime = 0
 
   constructor(host: HTMLElement, background: string) {
-    super({ error: null })
+    super({ error: null, isContextLost: false })
     const canvas = document.createElement('canvas')
     this.engine = createEngine(canvas)
     canvas.hidden = true
+    canvas.addEventListener('webglcontextlost', this.onContextLost)
+    canvas.addEventListener('webglcontextrestored', this.onContextRestored)
     host.append(canvas)
     this.canvas = canvas
     this.background = background
@@ -55,7 +62,7 @@ export class Runtime extends Store<RuntimeState> {
   addBoard(element: HTMLElement, simulation: Simulation, options: BoardOptions): BoardController {
     const board = new BoardController(element, simulation, options)
     this.boards.add(board)
-    this.canvas.hidden = false
+    this.showCanvasWithBoards()
 
     return board
   }
@@ -63,7 +70,7 @@ export class Runtime extends Store<RuntimeState> {
   removeBoard(board: BoardController) {
     this.boards.delete(board)
     board.dispose()
-    this.canvas.hidden = this.boards.size === 0
+    this.showCanvasWithBoards()
   }
 
   addFrameListener(listener: FrameListener): () => void {
@@ -72,20 +79,31 @@ export class Runtime extends Store<RuntimeState> {
     return () => this.frameListeners.delete(listener)
   }
 
+  addRestoreListener(listener: RestoreListener): () => void {
+    this.restoreListeners.add(listener)
+
+    return () => this.restoreListeners.delete(listener)
+  }
+
   dispose() {
     this.stop()
+    clearTimeout(this.restoreTimeout)
     document.removeEventListener('visibilitychange', this.onVisibilityChange)
+    this.canvas.removeEventListener('webglcontextlost', this.onContextLost)
+    this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored)
     for (const board of this.boards) board.dispose()
     this.boards.clear()
     this.simulations.clear()
     this.frameListeners.clear()
+    this.restoreListeners.clear()
     this.clearListeners()
     this.engine.dispose()
     this.canvas.remove()
   }
 
   private start() {
-    if (this.frameRequest || this.getState().error) return
+    const { error, isContextLost } = this.getState()
+    if (this.frameRequest || error || isContextLost) return
 
     this.lastFrameTime = 0
     this.frameRequest = requestAnimationFrame(this.tick)
@@ -109,10 +127,29 @@ export class Runtime extends Store<RuntimeState> {
       if (this.boards.size > 0) this.draw()
     } catch (error) {
       this.stop()
-      this.canvas.hidden = true
-      reportError(error)
-      this.setState({ error })
+      if (!isEngineError(error, 'contextLost')) this.fail(error)
     }
+  }
+
+  private showCanvasWithBoards() {
+    this.canvas.hidden = this.boards.size === 0
+  }
+
+  private fail(error: unknown) {
+    clearTimeout(this.restoreTimeout)
+    this.canvas.hidden = true
+    reportError(error)
+    this.setState({ error, isContextLost: false })
+  }
+
+  private rebuildEngine() {
+    this.engine.dispose()
+    this.engine = createEngine(this.canvas)
+    for (const simulation of this.simulations) {
+      const { width, height, rule, trailFade } = simulation.world
+      simulation.replaceWorld(this.engine.createWorld({ width, height, rule, trailFade }))
+    }
+    for (const listener of this.restoreListeners) listener()
   }
 
   private draw() {
@@ -130,6 +167,32 @@ export class Runtime extends Store<RuntimeState> {
       const view = board.viewAt(pixelRatio)
       if (view) board.simulation.world.render(view)
     }
+  }
+
+  private onContextLost = (event: Event) => {
+    event.preventDefault()
+    this.stop()
+    this.canvas.hidden = true
+    for (const board of this.boards) board.cancelStroke()
+    this.restoreTimeout = setTimeout(
+      () => this.fail(new EngineError('contextLost')),
+      CONTEXT_RESTORE_TIMEOUT_MS,
+    )
+    this.setState({ ...this.getState(), isContextLost: true })
+  }
+
+  private onContextRestored = () => {
+    clearTimeout(this.restoreTimeout)
+    try {
+      this.rebuildEngine()
+    } catch (error) {
+      this.fail(error)
+      return
+    }
+
+    this.showCanvasWithBoards()
+    this.setState({ ...this.getState(), isContextLost: false })
+    this.start()
   }
 
   private onVisibilityChange = () => {

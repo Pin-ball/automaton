@@ -2,17 +2,17 @@ import type { Region, World } from '@src/engine/index.ts'
 import { isEngineError } from '@src/engine/index.ts'
 import { Store } from '@src/runtime/store.ts'
 
-type SampledWorld = Pick<World, 'readRegion'>
+type SampledSimulation = { readonly world: Pick<World, 'readRegion'> }
 
 export class WorldSampler extends Store<Region | null> {
-  private readonly world: SampledWorld
+  private readonly simulation: SampledSimulation
   private readonly intervalMs: number
   private timer: ReturnType<typeof setTimeout> | undefined
   private isDisposed = false
 
-  constructor(world: SampledWorld, intervalMs: number) {
+  constructor(simulation: SampledSimulation, intervalMs: number) {
     super(null)
-    this.world = world
+    this.simulation = simulation
     this.intervalMs = intervalMs
     this.sample()
   }
@@ -24,17 +24,27 @@ export class WorldSampler extends Store<Region | null> {
   }
 
   private sample() {
-    this.world
+    const { world } = this.simulation
+
+    world
       .readRegion()
       .then((region) => {
         if (this.isDisposed) return
 
-        this.timer = setTimeout(() => this.sample(), this.intervalMs)
+        this.scheduleSample()
         this.setState(region)
       })
       .catch((error: unknown) => {
-        if (this.isDisposed || isEngineError(error, 'disposed')) return
-        if (!isEngineError(error, 'contextLost')) reportError(error)
+        if (this.isDisposed) return
+        if (isEngineError(error, 'contextLost') || this.simulation.world !== world) {
+          this.scheduleSample()
+        } else if (!isEngineError(error, 'disposed')) {
+          reportError(error)
+        }
       })
+  }
+
+  private scheduleSample() {
+    this.timer = setTimeout(() => this.sample(), this.intervalMs)
   }
 }

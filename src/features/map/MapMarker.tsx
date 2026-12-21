@@ -12,6 +12,7 @@ type MapMarkerProps = {
   marker: Marker
   isActive: boolean
   isTabStop: boolean
+  labelDelayMs: number | null
   onHoverChanged: (isHovered: boolean) => void
   onFocusChanged: (isFocused: boolean) => void
   onKeyboardFocused: () => void
@@ -93,6 +94,7 @@ export function MapMarker({
   marker,
   isActive,
   isTabStop,
+  labelDelayMs,
   onHoverChanged,
   onFocusChanged,
   onKeyboardFocused,
@@ -105,6 +107,9 @@ export function MapMarker({
   const isUnlocked = isMarkerUnlocked(marker)
   const isChallenge = marker.kind === 'challenge'
   const stars = marker.kind === 'world' && isUnlocked ? marker.stop.stars : null
+  const labelRevealClassName = labelDelayMs !== null && 'motion-safe:animate-fade-in'
+  const labelRevealStyle =
+    labelDelayMs !== null ? { animationDelay: `${labelDelayMs}ms` } : undefined
 
   return (
     <div className="absolute" style={{ left: spot.x, top: spot.y - spot.radius }}>
@@ -136,15 +141,21 @@ export function MapMarker({
         >
           {!isUnlocked && !isChallenge && (
             <span
-              className="text-border font-bold"
-              style={{ fontSize: spot.radius * GLYPH_SIZE_SHARE }}
+              className={cn('text-border font-bold', labelRevealClassName)}
+              style={{ fontSize: spot.radius * GLYPH_SIZE_SHARE, ...labelRevealStyle }}
               aria-hidden
             >
               ?
             </span>
           )}
         </span>
-        <span className="text-shadow-outline flex flex-col items-center gap-0.5">
+        <span
+          className={cn(
+            'text-shadow-outline flex flex-col items-center gap-0.5',
+            labelRevealClassName,
+          )}
+          style={labelRevealStyle}
+        >
           {texts.kindLabel && (
             <small className="text-foreground-dim tracking-caps text-xs font-semibold uppercase">
               {texts.kindLabel}

@@ -1,5 +1,5 @@
 import type { Camera, PaintKind, Palette, View, World } from '@src/engine/index.ts'
-import { cellAt, coverCamera } from '@src/engine/index.ts'
+import { cellAt, coverCamera, isEngineError } from '@src/engine/index.ts'
 import type { Simulation } from '@src/runtime/simulation.ts'
 import type { Brush, Cell } from '@src/runtime/stroke.ts'
 import { brushCells, cellsBetween, strokeKind, strokeOps } from '@src/runtime/stroke.ts'
@@ -26,11 +26,13 @@ type Stroke = {
   kind: PaintKind | null
   lastCell: Cell
   pendingCells: Cell[]
-  isEnded: boolean
-  release: () => void
 }
 
 const NEIGHBOR_COUNTS_MIN_CELL_PX = 30
+
+function reportUnlessWorldGone(error: unknown) {
+  if (!isEngineError(error, 'contextLost') && !isEngineError(error, 'disposed')) reportError(error)
+}
 
 export class BoardController<TWorld extends BoardWorld = World> {
   readonly element: BoardElement
@@ -79,8 +81,6 @@ export class BoardController<TWorld extends BoardWorld = World> {
       kind: null,
       lastCell: cell,
       pendingCells: [cell],
-      isEnded: false,
-      release: this.simulation.hold(),
     }
     this.stroke = stroke
 
@@ -90,12 +90,9 @@ export class BoardController<TWorld extends BoardWorld = World> {
         stroke.kind = strokeKind(state[0] ?? 0, this.options.brush)
         if (!this.isDisposed) this.paint(stroke.pendingCells, stroke.kind)
       })
-      .catch(() => {
-        stroke.isEnded = true
-      })
+      .catch(reportUnlessWorldGone)
       .finally(() => {
         stroke.pendingCells = []
-        this.releaseIfDone(stroke)
       })
   }
 
@@ -118,12 +115,11 @@ export class BoardController<TWorld extends BoardWorld = World> {
   }
 
   endStroke(pointerId: number) {
-    const stroke = this.stroke
-    if (!stroke || stroke.pointerId !== pointerId) return
+    if (this.stroke?.pointerId === pointerId) this.stroke = null
+  }
 
-    stroke.isEnded = true
+  cancelStroke() {
     this.stroke = null
-    this.releaseIfDone(stroke)
   }
 
   clearHoveredCell() {
@@ -132,7 +128,6 @@ export class BoardController<TWorld extends BoardWorld = World> {
 
   dispose() {
     this.isDisposed = true
-    this.stroke?.release()
     this.stroke = null
     this.setHoveredCell(null)
   }
@@ -167,10 +162,6 @@ export class BoardController<TWorld extends BoardWorld = World> {
 
     world.paint(strokeOps(inWorld, kind, radius))
     this.options.onPaint?.(brushCells(inWorld, radius, bounds), kind)
-  }
-
-  private releaseIfDone(stroke: Stroke) {
-    if (stroke.isEnded && stroke.pendingCells.length === 0) stroke.release()
   }
 
   private setHoveredCell(cell: Cell | null) {

@@ -100,16 +100,10 @@ describe('BoardController', () => {
     expect(paintedCells(painted)).toEqual(['2,2 erase'])
   })
 
-  it('holds the simulation until the stroke has ended and its first cell is read', async () => {
-    const { board, simulation, resolveRead } = createBoard()
+  it('keeps the simulation running while drawing', () => {
+    const { board, simulation } = createBoard()
 
     board.startStroke(MOUSE, at(2), at(2))
-    board.endStroke(MOUSE)
-
-    expect(simulation.getState().isHeld).toBe(true)
-
-    resolveRead(0)
-    await settle()
 
     expect(simulation.getState().isHeld).toBe(false)
   })
@@ -129,18 +123,19 @@ describe('BoardController', () => {
   })
 
   it('ends the stroke when a move arrives with no button pressed', async () => {
-    const { board, simulation, resolveRead } = createBoard()
+    const { board, painted, resolveRead } = createBoard()
 
     board.startStroke(MOUSE, at(2), at(2))
     resolveRead(0)
     await settle()
     board.movePointer(MOUSE, at(3), at(2), false)
+    board.movePointer(MOUSE, at(4), at(2), true)
 
-    expect(simulation.getState().isHeld).toBe(false)
+    expect(paintedCells(painted)).toEqual(['2,2 set'])
   })
 
-  it('paints nothing and releases the simulation once disposed', async () => {
-    const { board, simulation, painted, hoveredCells, resolveRead } = createBoard()
+  it('paints nothing once disposed', async () => {
+    const { board, painted, hoveredCells, resolveRead } = createBoard()
 
     board.movePointer(MOUSE, at(2), at(2), false)
     board.startStroke(MOUSE, at(2), at(2))
@@ -149,7 +144,6 @@ describe('BoardController', () => {
     await settle()
 
     expect(painted).toEqual([])
-    expect(simulation.getState().isHeld).toBe(false)
     expect(hoveredCells.at(-1)).toBeNull()
   })
 })

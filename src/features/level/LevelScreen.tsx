@@ -1,9 +1,8 @@
-import { inspectCell } from '@src/engine/index.ts'
+import { inspectCell, isEngineError } from '@src/engine/index.ts'
 import { AchievementBanner } from '@src/features/level/AchievementBanner.tsx'
 import { CoachOverlay } from '@src/features/level/CoachOverlay.tsx'
 import { coachTargetProps } from '@src/features/level/coachTarget.ts'
 import { EndScreen } from '@src/features/level/EndScreen.tsx'
-import { errorMessage } from '@src/features/level/errorMessage.ts'
 import { KernelPanel } from '@src/features/level/KernelPanel.tsx'
 import { LevelHeader } from '@src/features/level/LevelHeader.tsx'
 import { PauseMenu } from '@src/features/level/PauseMenu.tsx'
@@ -50,7 +49,7 @@ export function LevelScreen({
   onMap,
 }: LevelScreenProps) {
   const { t } = useTranslation()
-  const { error } = useRuntime()
+  const { error, isContextLost } = useRuntime()
   const boardFrameRef = useRef<HTMLDivElement>(null)
   const boardAreaRef = useRef<HTMLDivElement>(null)
   const lastPanelRef = useRef<HTMLDivElement>(null)
@@ -73,7 +72,7 @@ export function LevelScreen({
     hoveredCell && region ? inspectCell(rule, region, hoveredCell.x, hoveredCell.y) : null
   const isScreenTooSmall = useIsScreenTooSmall()
   const isBooted = isFrameBooted && arePanelsBooted
-  const isPaused = isMenuOpen || isScreenTooSmall || isLeaving
+  const isPaused = isMenuOpen || isScreenTooSmall || isLeaving || isContextLost
   const isEndScreenOpen = clearedRun !== null && !isStaying
   const canShowDialogs = !isScreenTooSmall && !isLeaving
   const isPlaying = isBooted && game !== null && !isPaused && !isEndScreenOpen && !error
@@ -164,9 +163,11 @@ export function LevelScreen({
         className={cn('pixel-corners-md shadow-panel-framed relative p-1.5', bootAnimation)}
         {...coachTargetProps('board')}
       >
-        <div ref={boardAreaRef} className="size-full">
+        <div ref={boardAreaRef} className="relative size-full">
           {error ? (
-            <p className="text-coral p-4">{t('level.error', { message: errorMessage(error) })}</p>
+            <p className="text-coral p-4">
+              {t(isEngineError(error, 'unsupported') ? 'level.unsupported' : 'level.error')}
+            </p>
           ) : (
             size &&
             isFrameBooted && (
@@ -179,6 +180,11 @@ export function LevelScreen({
                 className="size-full"
               />
             )
+          )}
+          {isContextLost && !error && (
+            <p className="text-foreground-dim absolute inset-0 grid place-items-center p-4 text-center">
+              {t('level.contextLost')}
+            </p>
           )}
         </div>
         <AchievementBanner achievements={runAchievements} />

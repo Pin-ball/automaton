@@ -1,8 +1,8 @@
 # Automaton
 
-A few simple rules, and something that looks alive. From Conway's Game of Life to Lenia, simulated on the GPU, right in the browser.
+A pixel game about cellular automata. Fly from world to world, from Conway's Game of Life to Lenia, and clear each one's tasks with Luma as a guide. Simulated on the GPU, right in the browser.
 
-Desktop only, in a browser with WebGL 2.
+Desktop only (from 1024 × 780), in a browser with WebGL 2.
 
 ## 🚀 Run
 
@@ -13,7 +13,11 @@ npm run certs   # optional, HTTPS dev server (needs mkcert)
 npm run dev
 ```
 
-Each world opens at `/world/<name>`, for example `/world/first-light`.
+## 🎮 Play
+
+- The map opens at `/`: click a world, then **Enter** to start it. Each world also opens at `/world/<name>`, for example `/world/first-light`.
+- In a world: click or drag to draw cells, **Space** to run or freeze, **→** to step, **Esc** for the menu.
+- Progress, stars and achievements are saved in the browser. Five quick clicks on the map title unlock every world.
 
 ## 🧰 Scripts
 
@@ -38,8 +42,9 @@ Node 26, Vite, React 19 (React Compiler), TypeScript 7, Tailwind CSS 4, WebGL 2 
 | `src/game/`     | Game logic without React: worlds, tasks, progress and world measures    |
 | `src/rules/`    | The site's rules with their brush, and starting seeds                   |
 | `src/patterns/` | Bestiary: known shapes per rule, written in RLE                         |
-| `src/features/` | Pages: home and the level screen                                        |
+| `src/features/` | Screens: world map, level and achievements                              |
+| `src/ui/`       | Pixel components and screen effects, without game code                  |
 | `src/layout/`   | Shell, 404, error and notice screens                                    |
-| `src/app/`      | Router and paths                                                        |
+| `src/app/`      | Router, paths and the layout shared by the map and levels               |
 | `src/i18n/`     | English and French translations                                         |
 | `tests/`        | Mirrors `src/`; `*.browser.test.ts` run in Chrome                       |

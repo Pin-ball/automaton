@@ -4,11 +4,11 @@ export type WaveCell = ScreenPoint & { delayShare: number }
 
 export type WaveGrid = { cellPx: number; cells: WaveCell[] }
 
-export const MIN_WAVE_CELL_PX = 24
+export const MIN_WAVE_CELL_PX = 16
 
 const WAVE_CELL_STEP_PX = 8
-const MAX_WAVE_CELLS = 4000
-const JITTER_SHARE = 0.18
+export const MAX_WAVE_CELLS = 8500
+const JITTER_SHARE = 0.12
 
 function waveCellPx(size: ScreenSize): number {
   const fittingPx = Math.sqrt((size.width * size.height) / MAX_WAVE_CELLS)

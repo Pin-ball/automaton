@@ -1,4 +1,4 @@
-import type { Rect, World } from '@src/engine/index.ts'
+import type { Rect, Region, World } from '@src/engine/index.ts'
 import { gunClearance, gunRect, placeGun } from '@src/game/gun.ts'
 import type { WorldDefinition } from '@src/game/worlds.ts'
 import { startCells } from '@src/rules/start.ts'
@@ -21,4 +21,19 @@ export function setUpWorld(world: World, definition: WorldDefinition): Rect | nu
   world.step(definition.warmUpSteps)
 
   return gun
+}
+
+export function restoreWorld(
+  world: World,
+  definition: WorldDefinition,
+  gun: Rect | null,
+  region: Region | null,
+) {
+  if (!region) {
+    setUpWorld(world, definition)
+    return
+  }
+
+  world.upload(world.bounds, region)
+  if (gun) placeGun(world, gun)
 }

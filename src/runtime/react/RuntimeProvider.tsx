@@ -8,14 +8,14 @@ import { useEffect, useRef, useState } from 'react'
 
 type RuntimeProviderProps = { palette: Palette; children: ReactNode }
 
-const NO_RUNTIME_STATE: RuntimeState = { error: null }
+const NO_RUNTIME_STATE: RuntimeState = { error: null, isContextLost: false }
 
 export function RuntimeProvider({ palette, children }: RuntimeProviderProps) {
   const hostRef = useRef<HTMLDivElement>(null)
   const [background] = useState(palette.outside)
   const [runtime, setRuntime] = useState<Runtime | null>(null)
   const [setupError, setSetupError] = useState<unknown>(null)
-  const { error } = useStoreState(runtime, NO_RUNTIME_STATE)
+  const { error, isContextLost } = useStoreState(runtime, NO_RUNTIME_STATE)
 
   useEffect(() => {
     const host = hostRef.current
@@ -25,6 +25,7 @@ export function RuntimeProvider({ palette, children }: RuntimeProviderProps) {
     try {
       created = new Runtime(host, background)
     } catch (failure) {
+      reportError(failure)
       setSetupError(failure)
       return
     }
@@ -37,7 +38,7 @@ export function RuntimeProvider({ palette, children }: RuntimeProviderProps) {
   }, [background])
 
   return (
-    <RuntimeContext value={{ runtime, error: setupError ?? error, palette }}>
+    <RuntimeContext value={{ runtime, error: setupError ?? error, isContextLost, palette }}>
       <div
         ref={hostRef}
         aria-hidden="true"

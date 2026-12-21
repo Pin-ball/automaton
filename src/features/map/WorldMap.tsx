@@ -1,5 +1,7 @@
 import { MapMarker } from '@src/features/map/MapMarker.tsx'
 import { CANVAS_SCALE, drawMap, drawShipAboveMap } from '@src/features/map/mapCanvas.ts'
+import type { MapIntro, MapIntroStart } from '@src/features/map/mapIntro.ts'
+import { isIntroOver, labelDelayMs } from '@src/features/map/mapIntro.ts'
 import type { Spot } from '@src/features/map/mapLayout.ts'
 import {
   cameraXOn,
@@ -108,6 +110,8 @@ export function WorldMap({
   const hasShownInitialWorld = useRef(false)
   const [viewport, setViewport] = useState<ScreenSize | null>(null)
   const [returnWorldId] = useState(initialWorldId)
+  const [introStart, setIntroStart] = useState<MapIntroStart | null>(null)
+  const intro = useRef<MapIntro | null>(null)
   const [hoveredKey, setHoveredKey] = useState<string | null>(null)
   const [focusedKey, setFocusedKey] = useState<string | null>(null)
   const [keyboardFocusedKey, setKeyboardFocusedKey] = useState<string | null>(null)
@@ -120,6 +124,14 @@ export function WorldMap({
   const scene = viewport ? mapScene(stops, markers, viewport, activeKey, dockedIndex) : null
   const tabStopKey = keyboardFocusedKey ?? stops[dockedIndex]?.world.id ?? null
   const initialIndex = stopIndexOf(stops, initialWorldId)
+  const cameraStartIndex = initialIndex < 0 ? dockedIndex : initialIndex
+
+  if (viewport && !introStart && returnWorldId === null && !isMotionReduced) {
+    setIntroStart({
+      cameraX: cameraXOn(slotSpot(cameraStartIndex, viewport), viewport),
+      viewportWidth: viewport.width,
+    })
+  }
 
   function setCameraTarget(target: number) {
     if (!viewport || !camera.current) return
@@ -151,10 +163,7 @@ export function WorldMap({
 
   const placeCamera = useEffectEvent((size: ScreenSize) => {
     if (!camera.current) {
-      const position = cameraXOn(
-        slotSpot(initialIndex < 0 ? dockedIndex : initialIndex, size),
-        size,
-      )
+      const position = cameraXOn(slotSpot(cameraStartIndex, size), size)
       camera.current = { x: position, targetX: position }
     }
 
@@ -262,6 +271,12 @@ export function WorldMap({
     onInitialWorldShown(planetCenterOn(slotSpot(initialIndex, shownScene.viewport), cameraX))
   }
 
+  function advanceIntro(now: number): MapIntro | null {
+    if (introStart && !intro.current) intro.current = { ...introStart, startedAtMs: now }
+
+    return intro.current && !isIntroOver(intro.current, now) ? intro.current : null
+  }
+
   const drawFrame = useEffectEvent((now: number) => {
     const canvas = canvasRef.current
     const shipCanvas = shipCanvasRef.current
@@ -282,7 +297,13 @@ export function WorldMap({
       markerLayerRef.current.style.transform = `translateX(${-snapToPixel(current.x)}px)`
     }
 
-    const frame = { cameraX: current.x, now, isMotionReduced, ...shipFrame }
+    const frame = {
+      cameraX: current.x,
+      now,
+      isMotionReduced,
+      intro: advanceIntro(now),
+      ...shipFrame,
+    }
 
     fitCanvas(canvas, scene.viewport)
     fitCanvas(shipCanvas, scene.viewport)
@@ -392,6 +413,7 @@ export function WorldMap({
               marker={marker}
               isActive={marker.key === activeKey}
               isTabStop={marker.key === tabStopKey}
+              labelDelayMs={introStart && labelDelayMs(introStart, marker.spot.x)}
               onHoverChanged={(isHovered) =>
                 setHoveredKey((key) => (isHovered ? marker.key : key === marker.key ? null : key))
               }

@@ -6,6 +6,14 @@ import {
   STAR_COLORS,
   STREAK_COLOR,
 } from '@src/features/map/mapColors.ts'
+import type { MapIntro } from '@src/features/map/mapIntro.ts'
+import {
+  isPixelRevealed,
+  isRevealed,
+  revealLevel,
+  revealShare,
+  shipDropPx,
+} from '@src/features/map/mapIntro.ts'
 import { MAP_PIXEL_PX, snapToPixel } from '@src/features/map/mapLayout.ts'
 import type { MapScene } from '@src/features/map/mapScene.ts'
 import { seededRandom } from '@src/features/map/seededRandom.ts'
@@ -18,6 +26,7 @@ type MapFrame = {
   isMotionReduced: boolean
   ship: ScreenPoint
   isShipBehindPlanets: boolean
+  intro: MapIntro | null
 }
 
 type Star = { x: number; y: number; layer: number; phase: number; color: string }
@@ -87,6 +96,55 @@ function skyObjects(): { stars: Star[]; streaks: Streak[] } {
 }
 
 const { stars: STARS, streaks: STREAKS } = skyObjects()
+
+const revealMasks = new Map<string, HTMLCanvasElement>()
+const revealedSprites = new Map<number, HTMLCanvasElement>()
+
+function createCanvas(size: number): HTMLCanvasElement {
+  return Object.assign(document.createElement('canvas'), { width: size, height: size })
+}
+
+function revealMask(size: number, level: number): HTMLCanvasElement {
+  const key = `${size}:${level}`
+  const cached = revealMasks.get(key)
+  if (cached) return cached
+
+  const mask = createCanvas(size)
+  const image = new ImageData(size, size)
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (isPixelRevealed(x, y, size, level)) image.data[(y * size + x) * 4 + 3] = 255
+    }
+  }
+  mask.getContext('2d')?.putImageData(image, 0, 0)
+  revealMasks.set(key, mask)
+
+  return mask
+}
+
+function revealedSpriteCanvas(size: number): HTMLCanvasElement {
+  const cached = revealedSprites.get(size)
+  if (cached) return cached
+
+  const canvas = createCanvas(size)
+  revealedSprites.set(size, canvas)
+
+  return canvas
+}
+
+function revealedSprite(sprite: HTMLCanvasElement, level: number): HTMLCanvasElement {
+  const canvas = revealedSpriteCanvas(sprite.width)
+  const context = canvas.getContext('2d')
+  if (!context) return sprite
+
+  context.globalCompositeOperation = 'copy'
+  context.drawImage(sprite, 0, 0)
+  context.globalCompositeOperation = 'destination-in'
+  context.drawImage(revealMask(sprite.width, level), 0, 0)
+  context.globalCompositeOperation = 'source-over'
+
+  return canvas
+}
 
 function fillPixels(
   context: CanvasRenderingContext2D,
@@ -209,6 +267,7 @@ function drawDots(
   step: number,
   size: number,
   margins: { start: number; end: number },
+  frame: MapFrame,
 ) {
   const length = Math.hypot(to.x - from.x, to.y - from.y)
   const count = Math.floor(length / step)
@@ -218,9 +277,12 @@ function drawDots(
     if (distance < margins.start || distance > length - margins.end) continue
 
     const share = distance / length
+    const x = from.x + (to.x - from.x) * share
+    if (!isRevealed(frame.intro, x, frame.now)) continue
+
     fillPixels(
       context,
-      Math.round(from.x + (to.x - from.x) * share) - size / 2,
+      Math.round(x) - size / 2,
       Math.round(from.y + (to.y - from.y) * share) - size / 2,
       size,
       size,
@@ -228,7 +290,11 @@ function drawDots(
   }
 }
 
-function drawRoutes(context: CanvasRenderingContext2D, { slotSpots, routes }: MapScene) {
+function drawRoutes(
+  context: CanvasRenderingContext2D,
+  { slotSpots, routes }: MapScene,
+  frame: MapFrame,
+) {
   const margins = { start: 2 * ROUTE_DOT_STEP_PX, end: 2 * ROUTE_DOT_STEP_PX }
 
   routes.forEach((route, index) => {
@@ -237,27 +303,39 @@ function drawRoutes(context: CanvasRenderingContext2D, { slotSpots, routes }: Ma
     if (!from || !to) return
 
     context.fillStyle = ROUTE_COLORS[route]
-    drawDots(context, from, to, ROUTE_DOT_STEP_PX, 4, margins)
+    drawDots(context, from, to, ROUTE_DOT_STEP_PX, 4, margins, frame)
   })
 }
 
-function drawBranches(context: CanvasRenderingContext2D, { branches }: MapScene) {
+function drawBranches(context: CanvasRenderingContext2D, { branches }: MapScene, frame: MapFrame) {
   for (const { from, to, color } of branches) {
     context.fillStyle = color ?? ROUTE_COLORS.locked
     context.globalAlpha = color ? BRANCH_ALPHA : 1
-    drawDots(context, from, to, BRANCH_DOT_STEP_PX, 2, { start: from.radius, end: to.radius })
+    const margins = { start: from.radius, end: to.radius }
+    drawDots(context, from, to, BRANCH_DOT_STEP_PX, 2, margins, frame)
   }
 
   context.globalAlpha = 1
+}
+
+function spriteImages(
+  sprite: HTMLCanvasElement,
+  ring: HTMLCanvasElement | null,
+  revealedShare: number,
+): HTMLCanvasElement[] {
+  if (revealedShare < 1) return [revealedSprite(sprite, revealLevel(revealedShare))]
+
+  return ring ? [sprite, ring] : [sprite]
 }
 
 function drawSprites(context: CanvasRenderingContext2D, { sprites }: MapScene, frame: MapFrame) {
   const spriteNow = spriteTime(frame.now, frame.isMotionReduced)
 
   for (const { spot, spriteAt, ring } of sprites) {
-    const sprite = spriteAt(spriteNow)
+    const share = revealShare(frame.intro, spot.x, frame.now)
+    if (share === 0) continue
 
-    for (const image of ring ? [sprite, ring] : [sprite]) {
+    for (const image of spriteImages(spriteAt(spriteNow), ring, share)) {
       const size = image.width * MAP_PIXEL_PX
       const left = snapToPixel(spot.x - size / 2)
       const top = snapToPixel(spot.y - size / 2)
@@ -269,7 +347,11 @@ function drawSprites(context: CanvasRenderingContext2D, { sprites }: MapScene, f
 
 function drawShip(context: CanvasRenderingContext2D, frame: MapFrame) {
   const { ship } = frame
+  const dropPx = shipDropPx(frame.intro, ship.x, frame.now)
+  if (dropPx === null) return
+
   const bob = frame.isMotionReduced ? 0 : Math.round(Math.sin(frame.now / 300)) * MAP_PIXEL_PX
+  const top = ship.y + bob - snapToPixel(dropPx)
 
   SHIP_ROWS.forEach((row, y) => {
     const halfWidth = Math.floor(row.length / 2)
@@ -282,7 +364,7 @@ function drawShip(context: CanvasRenderingContext2D, frame: MapFrame) {
       fillPixels(
         context,
         ship.x + (x - halfWidth) * MAP_PIXEL_PX,
-        ship.y + y * MAP_PIXEL_PX + bob,
+        top + y * MAP_PIXEL_PX,
         MAP_PIXEL_PX,
         MAP_PIXEL_PX,
       )
@@ -303,8 +385,8 @@ export function drawMap(context: CanvasRenderingContext2D, scene: MapScene, fram
   drawStars(context, scene.viewport, frame)
 
   context.translate(-snapToPixel(frame.cameraX), 0)
-  drawRoutes(context, scene)
-  drawBranches(context, scene)
+  drawRoutes(context, scene, frame)
+  drawBranches(context, scene, frame)
   if (frame.isShipBehindPlanets) drawShip(context, frame)
   drawSprites(context, scene, frame)
 }

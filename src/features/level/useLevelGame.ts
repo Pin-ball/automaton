@@ -4,7 +4,7 @@ import type { ClearedRun } from '@src/game/progress.ts'
 import { progressStore } from '@src/game/progress.ts'
 import { WorldSampler } from '@src/game/worldSampler.ts'
 import type { WorldSize } from '@src/game/worldSetup.ts'
-import { setUpWorld } from '@src/game/worldSetup.ts'
+import { restoreWorld, setUpWorld } from '@src/game/worldSetup.ts'
 import type { GameWorld } from '@src/game/worlds.ts'
 import { rules } from '@src/rules/catalog.ts'
 import { useRuntime } from '@src/runtime/react/runtimeContext.ts'
@@ -47,12 +47,15 @@ function startLevelSession(
     onFinished: (seconds) =>
       onCleared(progressStore.getState().recordWorldCleared(world.id, seconds)),
   })
-  const sampler = new WorldSampler(simulation.world, SAMPLE_INTERVAL_MS)
+  const sampler = new WorldSampler(simulation, SAMPLE_INTERVAL_MS)
   const unsubscribe = sampler.subscribe(() => {
     const region = sampler.getState()
     if (region) level.recordSample(region)
   })
   const removeFrameListener = runtime.addFrameListener((seconds) => level.tick(seconds))
+  const removeRestoreListener = runtime.addRestoreListener(() =>
+    restoreWorld(simulation.world, world, gun, sampler.getState()),
+  )
 
   const hold = () => {
     const releaseSimulation = simulation.hold()
@@ -93,6 +96,7 @@ function startLevelSession(
     game,
     dispose: () => {
       removeFrameListener()
+      removeRestoreListener()
       unsubscribe()
       sampler.dispose()
     },
@@ -100,23 +104,26 @@ function startLevelSession(
 }
 
 export function useLevelGame(world: GameWorld, size: WorldSize | null): LevelGameState {
-  const { runtime } = useRuntime()
+  const { runtime, isContextLost } = useRuntime()
+  const [readyRuntime, setReadyRuntime] = useState<Runtime | null>(null)
   const [game, setGame] = useState<LevelGame | null>(null)
   const [clearedRun, setClearedRun] = useState<ClearedRun | null>(null)
 
-  useEffect(() => {
-    if (!runtime || !size) return
+  if (runtime && !isContextLost && readyRuntime !== runtime) setReadyRuntime(runtime)
 
-    const simulation = runtime.createSimulation({
+  useEffect(() => {
+    if (!readyRuntime || !size) return
+
+    const simulation = readyRuntime.createSimulation({
       ...size,
       rule: rules[world.rule].rule,
       stepsPerSecond: world.stepsPerSecond,
     })
     let session: LevelSession
     try {
-      session = startLevelSession(runtime, simulation, world, size, setClearedRun)
+      session = startLevelSession(readyRuntime, simulation, world, size, setClearedRun)
     } catch (error) {
-      runtime.removeSimulation(simulation)
+      readyRuntime.removeSimulation(simulation)
       throw error
     }
 
@@ -124,11 +131,11 @@ export function useLevelGame(world: GameWorld, size: WorldSize | null): LevelGam
 
     return () => {
       session.dispose()
-      runtime.removeSimulation(simulation)
+      readyRuntime.removeSimulation(simulation)
       setGame(null)
       setClearedRun(null)
     }
-  }, [runtime, world, size])
+  }, [readyRuntime, world, size])
 
   return { game, clearedRun }
 }

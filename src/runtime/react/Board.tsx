@@ -22,9 +22,10 @@ export function Board({
   onPaint,
   className,
 }: BoardProps) {
-  const { runtime, palette } = useRuntime()
+  const { runtime, palette, isContextLost } = useRuntime()
   const elementRef = useRef<HTMLDivElement>(null)
   const [controller, setController] = useState<BoardController | null>(null)
+  const canPaint = !isContextLost
   const options = palette
     ? { brush, palette, showNeighborCounts, onHoveredCellChange, onPaint }
     : null
@@ -56,11 +57,18 @@ export function Board({
         if (event.button !== 0 || !event.isPrimary) return
 
         event.currentTarget.setPointerCapture(event.pointerId)
-        controller?.startStroke(event.pointerId, event.clientX, event.clientY)
+        if (canPaint) controller?.startStroke(event.pointerId, event.clientX, event.clientY)
       }}
-      onPointerMove={(event) =>
-        controller?.movePointer(event.pointerId, event.clientX, event.clientY, event.buttons !== 0)
-      }
+      onPointerMove={(event) => {
+        if (canPaint) {
+          controller?.movePointer(
+            event.pointerId,
+            event.clientX,
+            event.clientY,
+            event.buttons !== 0,
+          )
+        }
+      }}
       onPointerUp={(event) => controller?.endStroke(event.pointerId)}
       onLostPointerCapture={(event) => controller?.endStroke(event.pointerId)}
       onPointerLeave={() => controller?.clearHoveredCell()}

@@ -1,4 +1,4 @@
-import { MIN_WAVE_CELL_PX, waveGrid } from '@src/ui/waveGrid.ts'
+import { MAX_WAVE_CELLS, MIN_WAVE_CELL_PX, waveGrid } from '@src/ui/waveGrid.ts'
 import { describe, expect, it } from 'vitest'
 
 describe('wave grid', () => {
@@ -21,10 +21,8 @@ describe('wave grid', () => {
   })
 
   it('grows its cells on very large screens so the wave stays light', () => {
-    const lightCellCount = 4500
-
     const { cells } = waveGrid({ width: 7680, height: 4320 }, { x: 0, y: 0 }, () => 0.5)
 
-    expect(cells.length).toBeLessThanOrEqual(lightCellCount)
+    expect(cells.length).toBeLessThanOrEqual(MAX_WAVE_CELLS)
   })
 })
