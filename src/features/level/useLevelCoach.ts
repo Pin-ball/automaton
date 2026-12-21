@@ -3,6 +3,7 @@ import { useCoach } from '@src/features/level/useCoach.ts'
 import type { LevelGame } from '@src/features/level/useLevelGame.ts'
 import type { CoachLine } from '@src/game/coach.ts'
 import { introLines, lineFocus, nextTaskLines, taskBriefLines } from '@src/game/coach.ts'
+import { isWorldCleared, progressStore } from '@src/game/progress.ts'
 import type { GameWorld } from '@src/game/worlds.ts'
 import { useStoreValue } from '@src/runtime/react/useStoreState.ts'
 import { useEffect, useEffectEvent, useRef } from 'react'
@@ -63,18 +64,30 @@ export function useLevelCoach(
     game?.start()
   }
 
+  function coachMessages(lines: readonly CoachLine[]): CoachMessage[] {
+    return lines.flatMap((line) => coachMessage(line) ?? [])
+  }
+
   function queueLines(lines: readonly CoachLine[], delayMs: number) {
-    const messages = lines.flatMap((line) => coachMessage(line) ?? [])
+    const messages = coachMessages(lines)
     if (messages.length === 0) return
 
     holdGame()
     coach.queue(messages, delayMs)
   }
 
-  const queueIntro = useEffectEvent(() => queueLines(introLines(world), INTRO_DELAY_MS))
+  function isCleared(): boolean {
+    return isWorldCleared(progressStore.getState(), world.id)
+  }
+
+  const queueIntro = useEffectEvent(() => {
+    const messages = coachMessages(introLines(world, isCleared()))
+
+    coach.queue(messages, messages.length > 0 ? INTRO_DELAY_MS : 0)
+  })
 
   const queueNextTask = useEffectEvent((completedTaskIndex: number) => {
-    queueLines(nextTaskLines(completedTaskIndex), NEXT_TASK_DELAY_MS)
+    queueLines(nextTaskLines(completedTaskIndex, isCleared()), NEXT_TASK_DELAY_MS)
   })
 
   useEffect(() => {

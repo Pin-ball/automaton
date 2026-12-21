@@ -1,7 +1,7 @@
 import { playableTargets } from '@src/game/coach.ts'
 import type { CoachTarget } from '@src/game/worlds.ts'
 import { REDUCED_MOTION_QUERY } from '@src/hooks/useIsMotionReduced.ts'
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 
 export type CoachMessage = {
   text: string
@@ -48,17 +48,6 @@ export function useCoach(onHandedOver: () => void, isSuspended: boolean): Coach 
   const messageIndex = dialogue?.index ?? 0
   const isLastMessage = messageIndex === messageCount - 1
 
-  useEffect(() => {
-    if (!queued || isSuspended) return
-
-    const timer = setTimeout(() => {
-      setQueued(null)
-      setDialogue(dialogueAt(queued.messages, 0))
-    }, queued.delayMs)
-
-    return () => clearTimeout(timer)
-  }, [queued, isSuspended])
-
   function queue(messages: readonly CoachMessage[], delayMs: number) {
     setDialogue(null)
     setNudgeCount(0)
@@ -90,6 +79,23 @@ export function useCoach(onHandedOver: () => void, isSuspended: boolean): Coach 
       handOver()
     }
   }
+
+  const showQueued = useEffectEvent((messages: readonly CoachMessage[]) => {
+    if (messages.length === 0) {
+      handOver()
+    } else {
+      setQueued(null)
+      setDialogue(dialogueAt(messages, 0))
+    }
+  })
+
+  useEffect(() => {
+    if (!queued || isSuspended) return
+
+    const timer = setTimeout(() => showQueued(queued.messages), queued.delayMs)
+
+    return () => clearTimeout(timer)
+  }, [queued, isSuspended])
 
   return {
     message,

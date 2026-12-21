@@ -20,13 +20,17 @@ export function taskBriefLines(taskIndex: number): CoachLine[] {
   return [{ kind: 'task', taskIndex, praise: null }]
 }
 
-export function introLines(world: GameWorld): CoachLine[] {
+export function introLines(world: GameWorld, isWorldCleared: boolean): CoachLine[] {
+  if (isWorldCleared) return []
+
   const tour: CoachLine[] = isFirstWorld(world) ? [{ kind: 'tour' }] : []
 
   return [{ kind: 'intro' }, ...tour, ...taskBriefLines(0)]
 }
 
-export function nextTaskLines(completedTaskIndex: number): CoachLine[] {
+export function nextTaskLines(completedTaskIndex: number, isWorldCleared: boolean): CoachLine[] {
+  if (isWorldCleared) return []
+
   return [
     {
       kind: 'task',

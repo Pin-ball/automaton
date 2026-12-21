@@ -55,16 +55,17 @@ export function starsFor(seconds: number, referenceSeconds: number): number {
   return seconds <= 2 * referenceSeconds ? 2 : 1
 }
 
-export function isWorldUnlocked(
-  { worlds: cleared, areAllWorldsUnlocked }: ProgressData,
-  id: WorldId,
-): boolean {
-  if (areAllWorldsUnlocked) return true
+export function isWorldCleared({ worlds: cleared }: ProgressData, id: WorldId): boolean {
+  return id in cleared
+}
+
+export function isWorldUnlocked(progress: ProgressData, id: WorldId): boolean {
+  if (progress.areAllWorldsUnlocked) return true
 
   const index = WORLD_IDS.indexOf(id)
   const previous = WORLD_IDS[index - 1]
 
-  return index === 0 || (previous !== undefined && previous in cleared)
+  return index === 0 || (previous !== undefined && isWorldCleared(progress, previous))
 }
 
 function referenceSecondsOf(id: WorldId): number {
