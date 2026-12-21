@@ -1,6 +1,6 @@
-import type { ModifierKeys } from '@src/features/level/keyboard.ts'
-import { hasModifier } from '@src/features/level/keyboard.ts'
 import type { CoachTarget } from '@src/game/worlds.ts'
+import type { ModifierKeys } from '@src/ui/keyboard.ts'
+import { hasModifier } from '@src/ui/keyboard.ts'
 
 type CoachKeyAction = 'advance' | 'handOver' | 'nudge' | 'consume' | 'ignore'
 

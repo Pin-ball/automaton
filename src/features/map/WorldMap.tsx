@@ -1,5 +1,6 @@
 import { MapMarker } from '@src/features/map/MapMarker.tsx'
-import { CANVAS_SCALE, drawMap } from '@src/features/map/mapCanvas.ts'
+import { CANVAS_SCALE, drawMap, drawShipAboveMap } from '@src/features/map/mapCanvas.ts'
+import type { Spot } from '@src/features/map/mapLayout.ts'
 import {
   cameraXOn,
   clampCameraX,
@@ -9,19 +10,40 @@ import {
   snapToPixel,
 } from '@src/features/map/mapLayout.ts'
 import { mapMarkers } from '@src/features/map/mapMarkers.ts'
+import type { MapScene } from '@src/features/map/mapScene.ts'
 import { mapScene } from '@src/features/map/mapScene.ts'
 import type { WorldStop } from '@src/features/map/mapStops.ts'
-import { dockedStopIndex } from '@src/features/map/mapStops.ts'
+import { stopIndexOf } from '@src/features/map/mapStops.ts'
+import type { ShipFlight } from '@src/features/map/shipFlight.ts'
+import { flightFrame, riseFrame } from '@src/features/map/shipFlight.ts'
 import type { WorldId } from '@src/game/worlds.ts'
 import { useIsMotionReduced } from '@src/hooks/useIsMotionReduced.ts'
 import { cn } from '@src/ui/cn.ts'
 import { repeatEveryFrame } from '@src/ui/repeatEveryFrame.ts'
-import type { ScreenSize } from '@src/ui/screen.ts'
+import type { ScreenPoint, ScreenSize } from '@src/ui/screen.ts'
 import type { KeyboardEvent, WheelEvent } from 'react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-type WorldMapProps = { stops: readonly WorldStop[]; onWorldChosen: (id: WorldId) => void }
+type WorldMapProps = {
+  stops: readonly WorldStop[]
+  dockedIndex: number
+  travelWorldId: WorldId | null
+  initialWorldId: WorldId | null
+  isCovered: boolean
+  onInitialWorldShown: (planetCenter: ScreenPoint) => void
+  onWorldChosen: (worldId: WorldId) => void
+  onWorldLanded: (worldId: WorldId, planetCenter: ScreenPoint) => void
+}
+
+type ShipTrip = {
+  worldId: WorldId
+  fromIndex: number
+  toIndex: number
+  startedAtMs: number
+  hasLanded: boolean
+  risingAtMs: number | null
+}
 
 type Camera = { x: number; targetX: number }
 
@@ -52,6 +74,10 @@ function fitCanvas(canvas: HTMLCanvasElement, viewport: ScreenSize) {
   canvas.style.height = `${height * MAP_PIXEL_PX}px`
 }
 
+function planetCenterOn(spot: Spot, cameraX: number): ScreenPoint {
+  return { x: spot.x - snapToPixel(cameraX), y: spot.y }
+}
+
 function wheelDistance(event: WheelEvent<HTMLDivElement>, viewport: ScreenSize): number {
   const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
   if (event.deltaMode === 1) return delta * WHEEL_LINE_PX
@@ -60,26 +86,40 @@ function wheelDistance(event: WheelEvent<HTMLDivElement>, viewport: ScreenSize):
   return delta
 }
 
-export function WorldMap({ stops, onWorldChosen }: WorldMapProps) {
+export function WorldMap({
+  stops,
+  dockedIndex,
+  travelWorldId,
+  initialWorldId,
+  isCovered,
+  onInitialWorldShown,
+  onWorldChosen,
+  onWorldLanded,
+}: WorldMapProps) {
   const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const shipCanvasRef = useRef<HTMLCanvasElement>(null)
   const markerLayerRef = useRef<HTMLDivElement>(null)
   const camera = useRef<Camera | null>(null)
   const drag = useRef<Drag | null>(null)
+  const shipTrip = useRef<ShipTrip | null>(null)
   const wasDragged = useRef(false)
+  const hasShownInitialWorld = useRef(false)
   const [viewport, setViewport] = useState<ScreenSize | null>(null)
+  const [returnWorldId] = useState(initialWorldId)
   const [hoveredKey, setHoveredKey] = useState<string | null>(null)
   const [focusedKey, setFocusedKey] = useState<string | null>(null)
   const [keyboardFocusedKey, setKeyboardFocusedKey] = useState<string | null>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
   const isMotionReduced = useIsMotionReduced()
-  const dockedIndex = dockedStopIndex(stops)
-  const activeKey = hoveredKey ?? focusedKey
+  const isTravelling = travelWorldId !== null
+  const activeKey = isTravelling ? null : (hoveredKey ?? focusedKey)
   const markers = viewport ? mapMarkers(stops, viewport) : []
-  const scene = viewport ? mapScene(stops, markers, viewport, activeKey) : null
+  const scene = viewport ? mapScene(stops, markers, viewport, activeKey, dockedIndex) : null
   const tabStopKey = keyboardFocusedKey ?? stops[dockedIndex]?.world.id ?? null
+  const initialIndex = stopIndexOf(stops, initialWorldId)
 
   function setCameraTarget(target: number) {
     if (!viewport || !camera.current) return
@@ -111,7 +151,10 @@ export function WorldMap({ stops, onWorldChosen }: WorldMapProps) {
 
   const placeCamera = useEffectEvent((size: ScreenSize) => {
     if (!camera.current) {
-      const position = cameraXOn(slotSpot(dockedIndex, size), size)
+      const position = cameraXOn(
+        slotSpot(initialIndex < 0 ? dockedIndex : initialIndex, size),
+        size,
+      )
       camera.current = { x: position, targetX: position }
     }
 
@@ -131,11 +174,103 @@ export function WorldMap({ stops, onWorldChosen }: WorldMapProps) {
     followShip(dockedIndex)
   }, [dockedIndex])
 
+  function focusMarker(key: string) {
+    markerLayerRef.current
+      ?.querySelector<HTMLElement>(`[data-map-marker="${key}"]`)
+      ?.focus({ preventScroll: true })
+  }
+
+  function tripStartMs(): number {
+    return isMotionReduced ? Number.NEGATIVE_INFINITY : performance.now()
+  }
+
+  function startShipTrip(worldId: WorldId) {
+    const toIndex = stopIndexOf(stops, worldId)
+    if (toIndex < 0) return
+
+    shipTrip.current = {
+      worldId,
+      fromIndex: dockedIndex,
+      toIndex,
+      startedAtMs: tripStartMs(),
+      hasLanded: false,
+      risingAtMs: null,
+    }
+  }
+
+  function endShipTrip() {
+    const previousTrip = shipTrip.current
+    if (!previousTrip) return
+
+    shipTrip.current = previousTrip.hasLanded
+      ? { ...previousTrip, risingAtMs: tripStartMs() }
+      : null
+    focusMarker(previousTrip.worldId)
+  }
+
+  const focusReturnWorld = useEffectEvent(() => {
+    if (returnWorldId) focusMarker(returnWorldId)
+  })
+
+  useEffect(() => {
+    if (!isCovered) focusReturnWorld()
+  }, [isCovered])
+
+  const followTravel = useEffectEvent((worldId: WorldId | null) => {
+    if (worldId === null) endShipTrip()
+    else startShipTrip(worldId)
+  })
+
+  useEffect(() => {
+    followTravel(travelWorldId)
+  }, [travelWorldId])
+
+  function advanceShipTrip(shownScene: MapScene, now: number, shownCamera: Camera) {
+    const current = shipTrip.current
+    if (!current) return { ship: shownScene.ship, isShipBehindPlanets: false }
+
+    const planet = slotSpot(current.toIndex, shownScene.viewport)
+
+    if (current.risingAtMs !== null) {
+      const { ship, isRisen } = riseFrame({ planet, startedAtMs: current.risingAtMs }, now)
+      if (isRisen) shipTrip.current = null
+
+      return { ship, isShipBehindPlanets: !isRisen }
+    }
+
+    const flight: ShipFlight = {
+      from: slotSpot(current.fromIndex, shownScene.viewport),
+      to: planet,
+      startedAtMs: current.startedAtMs,
+    }
+    const { ship, phase } = flightFrame(flight, now)
+
+    if (phase === 'flying') setCameraTarget(cameraXOn(ship, shownScene.viewport))
+    if (phase === 'landed' && !current.hasLanded) {
+      current.hasLanded = true
+      setCameraTarget(cameraXOn(planet, shownScene.viewport))
+      onWorldLanded(current.worldId, planetCenterOn(planet, shownCamera.targetX))
+    }
+
+    return { ship, isShipBehindPlanets: phase !== 'flying' }
+  }
+
+  function showInitialWorld(shownScene: MapScene, cameraX: number) {
+    if (hasShownInitialWorld.current || initialIndex < 0) return
+
+    hasShownInitialWorld.current = true
+    onInitialWorldShown(planetCenterOn(slotSpot(initialIndex, shownScene.viewport), cameraX))
+  }
+
   const drawFrame = useEffectEvent((now: number) => {
     const canvas = canvasRef.current
+    const shipCanvas = shipCanvasRef.current
     const context = canvas?.getContext('2d')
+    const shipContext = shipCanvas?.getContext('2d')
     const current = camera.current
-    if (!scene || !canvas || !context || !current) return
+    if (!scene || !canvas || !shipCanvas || !context || !shipContext || !current) return
+
+    const shipFrame = advanceShipTrip(scene, now, current)
 
     if (!drag.current) {
       const gap = current.targetX - current.x
@@ -147,8 +282,13 @@ export function WorldMap({ stops, onWorldChosen }: WorldMapProps) {
       markerLayerRef.current.style.transform = `translateX(${-snapToPixel(current.x)}px)`
     }
 
+    const frame = { cameraX: current.x, now, isMotionReduced, ...shipFrame }
+
     fitCanvas(canvas, scene.viewport)
-    drawMap(context, scene, { cameraX: current.x, now, isMotionReduced })
+    fitCanvas(shipCanvas, scene.viewport)
+    drawMap(context, scene, frame)
+    drawShipAboveMap(shipContext, frame)
+    showInitialWorld(scene, current.x)
   })
 
   useEffect(() => repeatEveryFrame(drawFrame), [])
@@ -268,6 +408,11 @@ export function WorldMap({ stops, onWorldChosen }: WorldMapProps) {
             />
           ))}
       </div>
+      <canvas
+        ref={shipCanvasRef}
+        className="pointer-events-none absolute top-0 left-0 [image-rendering:pixelated]"
+        aria-hidden
+      />
       {[
         { direction: -1, isShown: canScrollLeft, glyph: '◀', label: t('map.scrollLeft') },
         { direction: 1, isShown: canScrollRight, glyph: '▶', label: t('map.scrollRight') },
@@ -280,7 +425,7 @@ export function WorldMap({ stops, onWorldChosen }: WorldMapProps) {
           className={cn(
             'text-cyan hover:text-foreground text-shadow-outline absolute top-1/2 z-10 -translate-y-1/2 cursor-pointer px-2.5 py-3.5 text-xl transition-opacity',
             direction < 0 ? 'left-2.5' : 'right-2.5',
-            !isShown && 'pointer-events-none opacity-0',
+            (!isShown || isTravelling) && 'pointer-events-none opacity-0',
           )}
           onClick={() => {
             if (isShown) scrollOneStep(direction)

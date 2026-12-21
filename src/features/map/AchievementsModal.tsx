@@ -1,3 +1,4 @@
+import { AchievementIcon } from '@src/features/achievements/AchievementIcon.tsx'
 import type { AchievementId } from '@src/game/worlds.ts'
 import { achievementIds, CROWD_CELLS } from '@src/game/worlds.ts'
 import { cn } from '@src/ui/cn.ts'
@@ -18,6 +19,7 @@ export function AchievementsModal({ open, earnedIds, onClose }: AchievementsModa
       open={open}
       onClose={onClose}
       title={t('map.achievements')}
+      closeLabel={t('map.closeAchievements')}
       aside={
         <span className="text-foreground-dim font-mono text-lg">
           {t('map.achievementCount', { earned: earnedIds.length, total: achievementIds.length })}
@@ -32,16 +34,19 @@ export function AchievementsModal({ open, earnedIds, onClose }: AchievementsModa
             <li
               key={id}
               className={cn(
-                'bg-panel-inset pixel-corners-sm flex flex-col px-3 py-2',
+                'bg-panel-inset pixel-corners-sm flex items-center gap-3 px-3 py-2',
                 !isEarned && 'opacity-60',
               )}
             >
-              <b className={isEarned ? 'text-yellow' : 'text-foreground-dim'}>
-                {t(`achievements.${id}.name`)}
-              </b>
-              <small className="text-foreground-dim">
-                {t(`achievements.${id}.description`, { count: CROWD_CELLS })}
-              </small>
+              <AchievementIcon id={id} isEarned={isEarned} />
+              <span className="flex flex-col">
+                <b className={isEarned ? 'text-yellow' : 'text-foreground-dim'}>
+                  {t(`achievements.${id}.name`)}
+                </b>
+                <small className="text-foreground-dim">
+                  {t(`achievements.${id}.description`, { count: CROWD_CELLS })}
+                </small>
+              </span>
             </li>
           )
         })}

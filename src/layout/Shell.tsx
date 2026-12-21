@@ -1,7 +1,5 @@
 import { ScreenTooSmall } from '@src/layout/ScreenTooSmall.tsx'
 import { useIsScreenTooSmall } from '@src/layout/useIsScreenTooSmall.ts'
-import { RuntimeProvider } from '@src/runtime/react/RuntimeProvider.tsx'
-import { WORLD_PALETTE } from '@src/ui/worldPalette.ts'
 import { useState } from 'react'
 import { Outlet } from 'react-router'
 
@@ -11,7 +9,7 @@ export function Shell() {
   if (!isTooSmall && !hasBeenLargeEnough) setHasBeenLargeEnough(true)
 
   return (
-    <RuntimeProvider palette={WORLD_PALETTE}>
+    <>
       {hasBeenLargeEnough && (
         <div className="contents" inert={isTooSmall}>
           <Outlet />
@@ -22,6 +20,6 @@ export function Shell() {
           <ScreenTooSmall />
         </div>
       )}
-    </RuntimeProvider>
+    </>
   )
 }

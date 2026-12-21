@@ -63,7 +63,7 @@ describe('progress', () => {
     expect(createProgressStore(() => broken).getState().worlds).toEqual({})
   })
 
-  it('keeps an older save without the unlock flag, ignores a broken flag and resets it', () => {
+  it('keeps an older save without the unlock flag or ship, ignores a broken flag or ship and resets it', () => {
     const olderSave = memoryStorage({
       'automaton:progress': JSON.stringify({
         state: { worlds: { firstLight: { stars: 2, bestSeconds: 80 } }, achievements: [] },
@@ -74,6 +74,7 @@ describe('progress', () => {
 
     expect(store.getState().worlds.firstLight?.stars).toBe(2)
     expect(store.getState().areAllWorldsUnlocked).toBe(false)
+    expect(store.getState().shipWorldId).toBeNull()
 
     const brokenFlag = memoryStorage({
       'automaton:progress': JSON.stringify({
@@ -81,16 +82,30 @@ describe('progress', () => {
           worlds: { firstLight: { stars: 2, bestSeconds: 80 } },
           achievements: [],
           areAllWorldsUnlocked: 'yes',
+          shipWorldId: 'removedWorld',
         },
         version: 1,
       }),
     })
-    expect(createProgressStore(() => brokenFlag).getState().worlds.firstLight?.stars).toBe(2)
+    expect(createProgressStore(() => brokenFlag).getState()).toMatchObject({
+      worlds: { firstLight: { stars: 2 } },
+      shipWorldId: null,
+    })
 
     store.getState().unlockAllWorlds()
     expect(isWorldUnlocked(store.getState(), 'wideEyes')).toBe(true)
 
     store.getState().reset()
     expect(isWorldUnlocked(store.getState(), 'wideEyes')).toBe(false)
+  })
+
+  it('remembers where the ship docked across reloads', () => {
+    const storage = memoryStorage()
+
+    createProgressStore(() => storage)
+      .getState()
+      .dockShip('firstLight')
+
+    expect(createProgressStore(() => storage).getState().shipWorldId).toBe('firstLight')
   })
 })

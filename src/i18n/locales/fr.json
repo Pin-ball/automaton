@@ -24,7 +24,7 @@
       "line": "Ici, la vie tient en quelques étincelles."
     },
     "gliderYard": {
-      "name": "Le chantier des planeurs",
+      "name": "Chantier des planeurs",
       "intro": "Même règle, un terrain bien plus grand, et le temps file plus vite. Ici, certaines formes voyagent.",
       "form": "Voyageurs",
       "line": "Ici, la vie voyage."
@@ -42,7 +42,7 @@
       "line": "Ici, la vie se décline en nuances."
     },
     "thePond": {
-      "name": "L'étang",
+      "name": "Étang",
       "intro": "Dernier monde. Des nuances sans fin et de tout petits pas : ici, la vie a l'air de pousser, pas d'être construite.",
       "form": "Nageurs",
       "line": "Ici, la vie pousse toute seule."
@@ -145,6 +145,10 @@
       "instruction": "Maintenant, ne touche à rien pendant 8 secondes. Regarde-le respirer."
     }
   },
+  "keys": {
+    "enter": "Entrée",
+    "escape": "Échap"
+  },
   "coach": {
     "praises": {
       "niceOne": "Bien joué !",
@@ -156,7 +160,6 @@
     "tour": "Tes tâches sont listées ici, à côté du chrono et de tes étoiles. Le chrono démarre quand je te rends la main : termine tout vite pour trois étoiles.",
     "next": "Suivant",
     "gotIt": "Compris",
-    "enterKey": "Entrée",
     "taskTitle": "Tâche {{number}}/{{total}} · {{label}}",
     "messagePosition": "{{current}}/{{total}}",
     "praise": "✓ {{praise}}",
@@ -268,6 +271,7 @@
     "worlds": "Mondes",
     "achievements": "Succès",
     "achievementCount": "{{earned}}/{{total}}",
+    "closeAchievements": "Fermer les succès",
     "scrollLeft": "Défiler vers la gauche",
     "scrollRight": "Défiler vers la droite",
     "bestTime": "Record {{time}}",
@@ -295,7 +299,18 @@
       "welcome": "Salut, pilote ! Moi, c'est Luma. Chacun de ces mondes abrite la vie sous sa propre forme. Commençons par {{world}} : clique dessus !",
       "welcomeBack": "Content de te revoir, pilote ! {{world}} est débloqué. {{line}}",
       "allCleared": "Tous les mondes sont terminés, bravo ! Rejoue celui que tu veux.",
-      "allUnlocked": "Tous les mondes sont débloqués. Choisis celui que tu veux !"
+      "allUnlocked": "Tous les mondes sont débloqués. Choisis celui que tu veux !",
+      "travel": "{{world}} ! {{line}} Accroche-toi."
+    },
+    "start": {
+      "tag": "Monde {{index}} sur {{count}} · {{form}}",
+      "tasks": "Tâches",
+      "reference": "Référence",
+      "best": "Record",
+      "noBest": "—",
+      "button": "▶ Démarrer",
+      "startHint": "démarrer",
+      "backHint": "retour à la carte"
     }
   }
 }

@@ -3,9 +3,9 @@ import { PLANET_COLORS } from '@src/features/map/mapColors.ts'
 import type { Spot } from '@src/features/map/mapLayout.ts'
 import { SLOT_COUNT, shipPosition, slotSpot } from '@src/features/map/mapLayout.ts'
 import type { Marker } from '@src/features/map/mapMarkers.ts'
-import { activeRingSprite, markerSprite } from '@src/features/map/mapSprites.ts'
+import { activeRingSprite, markerSpriteAt } from '@src/features/map/mapSprites.ts'
 import type { WorldStop } from '@src/features/map/mapStops.ts'
-import { dockedStopIndex } from '@src/features/map/mapStops.ts'
+import type { SpriteAt } from '@src/features/map/spritePainters.ts'
 import type { ScreenPoint, ScreenSize } from '@src/ui/screen.ts'
 
 export type MapScene = {
@@ -13,7 +13,7 @@ export type MapScene = {
   slotSpots: readonly Spot[]
   routes: readonly RouteState[]
   branches: readonly { from: Spot; to: Spot; color: string | null }[]
-  sprites: readonly { spot: Spot; sprite: HTMLCanvasElement; ring: HTMLCanvasElement | null }[]
+  sprites: readonly { spot: Spot; spriteAt: SpriteAt; ring: HTMLCanvasElement | null }[]
   ship: ScreenPoint
 }
 
@@ -31,6 +31,7 @@ export function mapScene(
   markers: readonly Marker[],
   viewport: ScreenSize,
   activeKey: string | null,
+  dockedIndex: number,
 ): MapScene {
   return {
     viewport,
@@ -47,9 +48,9 @@ export function mapScene(
     }),
     sprites: markers.map((marker) => ({
       spot: marker.spot,
-      sprite: markerSprite(marker),
+      spriteAt: markerSpriteAt(marker),
       ring: marker.key === activeKey ? activeRingSprite(marker) : null,
     })),
-    ship: shipPosition(slotSpot(dockedStopIndex(stops), viewport)),
+    ship: shipPosition(slotSpot(dockedIndex, viewport)),
   }
 }

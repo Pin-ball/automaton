@@ -1,5 +1,6 @@
+import { GameLayout } from '@src/app/GameLayout.tsx'
+import { loadLevelRoute } from '@src/app/loadLevelRoute.ts'
 import { PATHS } from '@src/app/paths.ts'
-import { MapScreen } from '@src/features/map/MapScreen.tsx'
 import { NotFound } from '@src/layout/NotFound.tsx'
 import { RouteError } from '@src/layout/RouteError.tsx'
 import { Shell } from '@src/layout/Shell.tsx'
@@ -10,13 +11,18 @@ export const router = createBrowserRouter([
     element: <Shell />,
     errorElement: <RouteError />,
     children: [
-      { path: PATHS.map, element: <MapScreen /> },
       {
-        path: PATHS.world,
-        lazy: async () => {
-          const { LevelRoute } = await import('@src/features/level/LevelRoute.tsx')
-          return { Component: LevelRoute }
-        },
+        path: PATHS.map,
+        element: <GameLayout />,
+        children: [
+          {
+            path: PATHS.world,
+            lazy: async () => {
+              const { LevelRoute } = await loadLevelRoute()
+              return { Component: LevelRoute }
+            },
+          },
+        ],
       },
       { path: '*', element: <NotFound /> },
     ],

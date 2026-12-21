@@ -1,3 +1,4 @@
+import { AchievementIcon } from '@src/features/achievements/AchievementIcon.tsx'
 import type { AchievementId } from '@src/game/worlds.ts'
 import { useTranslation } from 'react-i18next'
 
@@ -16,6 +17,7 @@ export function AchievementBanner({ achievements }: AchievementBannerProps) {
           key={id}
           className="animate-announce pixel-corners-md bg-panel shadow-panel-highlighted flex items-center gap-3 px-5 py-2.5 [grid-area:1/1]"
         >
+          <AchievementIcon id={id} isEarned />
           <span className="text-foreground-muted tracking-caps text-xs font-bold uppercase">
             {t('level.achievementUnlocked')}
           </span>

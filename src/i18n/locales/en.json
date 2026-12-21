@@ -42,7 +42,7 @@
       "line": "Life here comes in shades."
     },
     "thePond": {
-      "name": "The pond",
+      "name": "Pond",
       "intro": "Last world. Endless shades and tiny steps: life here looks grown, not built.",
       "form": "Swimmers",
       "line": "Life here grows on its own."
@@ -145,6 +145,10 @@
       "instruction": "Now hands off for 8 seconds. Just watch it breathe."
     }
   },
+  "keys": {
+    "enter": "Enter",
+    "escape": "Esc"
+  },
   "coach": {
     "praises": {
       "niceOne": "Nice one!",
@@ -156,7 +160,6 @@
     "tour": "Your tasks are listed here, next to the timer and your stars. The timer starts when I hand over: clear every task quickly for three stars.",
     "next": "Next",
     "gotIt": "Got it",
-    "enterKey": "Enter",
     "taskTitle": "Task {{number}}/{{total}} · {{label}}",
     "messagePosition": "{{current}}/{{total}}",
     "praise": "✓ {{praise}}",
@@ -268,6 +271,7 @@
     "worlds": "Worlds",
     "achievements": "Achievements",
     "achievementCount": "{{earned}}/{{total}}",
+    "closeAchievements": "Close the achievements",
     "scrollLeft": "Scroll left",
     "scrollRight": "Scroll right",
     "bestTime": "Best {{time}}",
@@ -295,7 +299,18 @@
       "welcome": "Hi, pilot! I'm Luma. Each of these worlds holds life in its own form. Let's start with {{world}}: click it!",
       "welcomeBack": "Welcome back, pilot! {{world}} is unlocked. {{line}}",
       "allCleared": "Every world is cleared, well done! Replay any one you like.",
-      "allUnlocked": "Every world is unlocked. Pick any one you like!"
+      "allUnlocked": "Every world is unlocked. Pick any one you like!",
+      "travel": "{{world}}! {{line}} Hold on."
+    },
+    "start": {
+      "tag": "World {{index}} of {{count}} · {{form}}",
+      "tasks": "Tasks",
+      "reference": "Reference",
+      "best": "Best",
+      "noBest": "—",
+      "button": "▶ Press start",
+      "startHint": "start",
+      "backHint": "back to the map"
     }
   }
 }

@@ -67,8 +67,8 @@ export function clampCameraX(x: number, viewport: ScreenSize): number {
   return Math.max(0, Math.min(mapWidth(viewport) - viewport.width, x))
 }
 
-export function cameraXOn(spot: Spot, viewport: ScreenSize): number {
-  return clampCameraX(spot.x - viewport.width * FOCUS_X_SHARE, viewport)
+export function cameraXOn(point: ScreenPoint, viewport: ScreenSize): number {
+  return clampCameraX(point.x - viewport.width * FOCUS_X_SHARE, viewport)
 }
 
 export function shipPosition(spot: Spot): ScreenPoint {

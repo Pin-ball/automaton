@@ -110,7 +110,7 @@ export function MapMarker({
     <div className="absolute" style={{ left: spot.x, top: spot.y - spot.radius }}>
       <button
         type="button"
-        data-map-marker
+        data-map-marker={marker.key}
         tabIndex={isTabStop ? 0 : -1}
         aria-disabled={!isUnlocked}
         aria-describedby={tooltipId}

@@ -20,6 +20,7 @@ const progressDataSchema = z.object({
   worlds: z.partialRecord(z.enum(WORLD_IDS), worldProgressSchema),
   achievements: z.array(z.enum(achievementIds)).readonly(),
   areAllWorldsUnlocked: z.boolean().catch(false),
+  shipWorldId: z.enum(WORLD_IDS).nullable().catch(null),
 })
 
 export type ProgressData = z.infer<typeof progressDataSchema>
@@ -35,12 +36,18 @@ type ProgressActions = {
   earnAchievement: (id: AchievementId) => void
   recordWorldCleared: (id: WorldId, seconds: number) => ClearedRun
   unlockAllWorlds: () => void
+  dockShip: (id: WorldId) => void
   reset: () => void
 }
 
 export type ProgressState = ProgressData & ProgressActions
 
-const EMPTY_PROGRESS: ProgressData = { worlds: {}, achievements: [], areAllWorldsUnlocked: false }
+const EMPTY_PROGRESS: ProgressData = {
+  worlds: {},
+  achievements: [],
+  areAllWorldsUnlocked: false,
+  shipWorldId: null,
+}
 
 export function starsFor(seconds: number, referenceSeconds: number): number {
   if (seconds <= referenceSeconds) return MAX_STARS
@@ -139,16 +146,18 @@ export function createProgressStore(storage: () => StateStorage) {
           }
         },
         unlockAllWorlds: () => set({ areAllWorldsUnlocked: true }),
+        dockShip: (id) => set({ shipWorldId: id }),
         reset: () => set(EMPTY_PROGRESS),
       }),
       {
         name: 'automaton:progress',
         version: PROGRESS_VERSION,
         storage: createJSONStorage(() => safeStorage(storage)),
-        partialize: ({ worlds: cleared, achievements, areAllWorldsUnlocked }) => ({
+        partialize: ({ worlds: cleared, achievements, areAllWorldsUnlocked, shipWorldId }) => ({
           worlds: cleared,
           achievements,
           areAllWorldsUnlocked,
+          shipWorldId,
         }),
         migrate: () => EMPTY_PROGRESS,
         merge: (persisted, current) => {

@@ -1,4 +1,5 @@
 import type { WorldStop } from '@src/features/map/mapStops.ts'
+import type { WorldId } from '@src/game/worlds.ts'
 import { useIsMotionReduced } from '@src/hooks/useIsMotionReduced.ts'
 import { LumaAvatar } from '@src/ui/LumaAvatar.tsx'
 import { Panel } from '@src/ui/Panel.tsx'
@@ -7,13 +8,25 @@ import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-type MapGreetingProps = { stops: readonly WorldStop[]; areAllWorldsUnlocked: boolean }
+type MapGreetingProps = {
+  stops: readonly WorldStop[]
+  areAllWorldsUnlocked: boolean
+  travelWorldId: WorldId | null
+}
 
 function greeting(
   stops: readonly WorldStop[],
   areAllWorldsUnlocked: boolean,
+  travelWorldId: WorldId | null,
   t: TFunction,
 ): string {
+  if (travelWorldId) {
+    return t('map.greeting.travel', {
+      world: t(`worlds.${travelWorldId}.name`),
+      line: t(`worlds.${travelWorldId}.line`),
+    })
+  }
+
   const next = stops.find((stop) => stop.isUnlocked && !stop.isCleared)
   if (!next) return t('map.greeting.allCleared')
   if (areAllWorldsUnlocked) return t('map.greeting.allUnlocked')
@@ -24,11 +37,11 @@ function greeting(
   return t('map.greeting.welcomeBack', { world, line: t(`worlds.${next.world.id}.line`) })
 }
 
-export function MapGreeting({ stops, areAllWorldsUnlocked }: MapGreetingProps) {
+export function MapGreeting({ stops, areAllWorldsUnlocked, travelWorldId }: MapGreetingProps) {
   const { t } = useTranslation()
   const [fullyTypedText, setTypedText] = useState<string | null>(null)
   const isMotionReduced = useIsMotionReduced()
-  const text = greeting(stops, areAllWorldsUnlocked, t)
+  const text = greeting(stops, areAllWorldsUnlocked, travelWorldId, t)
 
   return (
     <Panel className="shadow-panel-highlighted absolute bottom-5 left-5 z-20 flex w-[min(440px,calc(100vw-40px))] items-start gap-4 px-4.5 py-4">

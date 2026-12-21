@@ -1,11 +1,15 @@
 export function repeatEveryFrame(onFrame: (now: number) => void): () => void {
   let frame = 0
+  let isStopped = false
   const repeat = (now: number) => {
     onFrame(now)
-    frame = requestAnimationFrame(repeat)
+    if (!isStopped) frame = requestAnimationFrame(repeat)
   }
 
   frame = requestAnimationFrame(repeat)
 
-  return () => cancelAnimationFrame(frame)
+  return () => {
+    isStopped = true
+    cancelAnimationFrame(frame)
+  }
 }

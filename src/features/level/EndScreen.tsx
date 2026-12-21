@@ -1,3 +1,4 @@
+import { AchievementIcon } from '@src/features/achievements/AchievementIcon.tsx'
 import type { ClearedRun } from '@src/game/progress.ts'
 import type { AchievementId } from '@src/game/worlds.ts'
 import { CROWD_CELLS } from '@src/game/worlds.ts'
@@ -52,11 +53,17 @@ export function EndScreen({
               <PanelTitle>{t('level.end.achievements')}</PanelTitle>
               <ul className="flex flex-col gap-1.5">
                 {achievements.map((id) => (
-                  <li key={id} className="bg-panel-inset pixel-corners-sm flex flex-col px-3 py-2">
-                    <b className="text-yellow">{t(`achievements.${id}.name`)}</b>
-                    <small className="text-foreground-dim">
-                      {t(`achievements.${id}.description`, { count: CROWD_CELLS })}
-                    </small>
+                  <li
+                    key={id}
+                    className="bg-panel-inset pixel-corners-sm flex items-center gap-3 px-3 py-2"
+                  >
+                    <AchievementIcon id={id} isEarned />
+                    <span className="flex flex-col">
+                      <b className="text-yellow">{t(`achievements.${id}.name`)}</b>
+                      <small className="text-foreground-dim">
+                        {t(`achievements.${id}.description`, { count: CROWD_CELLS })}
+                      </small>
+                    </span>
                   </li>
                 ))}
               </ul>

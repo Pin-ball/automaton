@@ -1,6 +1,6 @@
 import type { ProgressData } from '@src/game/progress.ts'
 import { isWorldUnlocked } from '@src/game/progress.ts'
-import type { GameWorld } from '@src/game/worlds.ts'
+import type { GameWorld, WorldId } from '@src/game/worlds.ts'
 import { worlds } from '@src/game/worlds.ts'
 
 export type WorldStop = {
@@ -27,7 +27,14 @@ export function worldStops(progress: ProgressData): WorldStop[] {
   })
 }
 
-export function dockedStopIndex(stops: readonly WorldStop[]): number {
+export function stopIndexOf(stops: readonly WorldStop[], worldId: WorldId | null): number {
+  return stops.findIndex((stop) => stop.world.id === worldId)
+}
+
+export function dockedStopIndex(stops: readonly WorldStop[], shipWorldId: WorldId | null): number {
+  const shipIndex = stopIndexOf(stops, shipWorldId)
+  if (stops[shipIndex]?.isUnlocked) return shipIndex
+
   return Math.max(
     0,
     stops.findLastIndex((stop) => stop.isUnlocked),

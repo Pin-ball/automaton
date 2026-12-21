@@ -9,9 +9,16 @@ import {
 import { MAP_PIXEL_PX, snapToPixel } from '@src/features/map/mapLayout.ts'
 import type { MapScene } from '@src/features/map/mapScene.ts'
 import { seededRandom } from '@src/features/map/seededRandom.ts'
+import { spriteTime } from '@src/features/map/spritePainters.ts'
 import type { ScreenPoint, ScreenSize } from '@src/ui/screen.ts'
 
-type MapFrame = { cameraX: number; now: number; isMotionReduced: boolean }
+type MapFrame = {
+  cameraX: number
+  now: number
+  isMotionReduced: boolean
+  ship: ScreenPoint
+  isShipBehindPlanets: boolean
+}
 
 type Star = { x: number; y: number; layer: number; phase: number; color: string }
 
@@ -244,8 +251,12 @@ function drawBranches(context: CanvasRenderingContext2D, { branches }: MapScene)
   context.globalAlpha = 1
 }
 
-function drawSprites(context: CanvasRenderingContext2D, { sprites }: MapScene) {
-  for (const { spot, sprite, ring } of sprites) {
+function drawSprites(context: CanvasRenderingContext2D, { sprites }: MapScene, frame: MapFrame) {
+  const spriteNow = spriteTime(frame.now, frame.isMotionReduced)
+
+  for (const { spot, spriteAt, ring } of sprites) {
+    const sprite = spriteAt(spriteNow)
+
     for (const image of ring ? [sprite, ring] : [sprite]) {
       const size = image.width * MAP_PIXEL_PX
       const left = snapToPixel(spot.x - size / 2)
@@ -256,7 +267,8 @@ function drawSprites(context: CanvasRenderingContext2D, { sprites }: MapScene) {
   }
 }
 
-function drawShip(context: CanvasRenderingContext2D, { ship }: MapScene, frame: MapFrame) {
+function drawShip(context: CanvasRenderingContext2D, frame: MapFrame) {
+  const { ship } = frame
   const bob = frame.isMotionReduced ? 0 : Math.round(Math.sin(frame.now / 300)) * MAP_PIXEL_PX
 
   SHIP_ROWS.forEach((row, y) => {
@@ -278,10 +290,13 @@ function drawShip(context: CanvasRenderingContext2D, { ship }: MapScene, frame: 
   })
 }
 
-export function drawMap(context: CanvasRenderingContext2D, scene: MapScene, frame: MapFrame) {
+function prepareContext(context: CanvasRenderingContext2D) {
   context.setTransform(CANVAS_SCALE, 0, 0, CANVAS_SCALE, 0, 0)
   context.imageSmoothingEnabled = false
+}
 
+export function drawMap(context: CanvasRenderingContext2D, scene: MapScene, frame: MapFrame) {
+  prepareContext(context)
   drawSky(context, scene.viewport)
   drawStreaks(context, scene.viewport, frame.cameraX)
   drawChartGrid(context, scene.viewport, frame.cameraX)
@@ -290,6 +305,16 @@ export function drawMap(context: CanvasRenderingContext2D, scene: MapScene, fram
   context.translate(-snapToPixel(frame.cameraX), 0)
   drawRoutes(context, scene)
   drawBranches(context, scene)
-  drawSprites(context, scene)
-  drawShip(context, scene, frame)
+  if (frame.isShipBehindPlanets) drawShip(context, frame)
+  drawSprites(context, scene, frame)
+}
+
+export function drawShipAboveMap(context: CanvasRenderingContext2D, frame: MapFrame) {
+  context.resetTransform()
+  context.clearRect(0, 0, context.canvas.width, context.canvas.height)
+  if (frame.isShipBehindPlanets) return
+
+  prepareContext(context)
+  context.translate(-snapToPixel(frame.cameraX), 0)
+  drawShip(context, frame)
 }

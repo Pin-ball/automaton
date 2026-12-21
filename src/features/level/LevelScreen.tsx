@@ -5,7 +5,6 @@ import { coachTargetProps } from '@src/features/level/coachTarget.ts'
 import { EndScreen } from '@src/features/level/EndScreen.tsx'
 import { errorMessage } from '@src/features/level/errorMessage.ts'
 import { KernelPanel } from '@src/features/level/KernelPanel.tsx'
-import { hasModifier } from '@src/features/level/keyboard.ts'
 import { LevelHeader } from '@src/features/level/LevelHeader.tsx'
 import { PauseMenu } from '@src/features/level/PauseMenu.tsx'
 import { TaskList } from '@src/features/level/TaskList.tsx'
@@ -25,12 +24,17 @@ import { useRuntime } from '@src/runtime/react/runtimeContext.ts'
 import { useSimulationState } from '@src/runtime/react/useSimulationState.ts'
 import { useStoreState } from '@src/runtime/react/useStoreState.ts'
 import type { Cell } from '@src/runtime/stroke.ts'
+import { animationsFinished } from '@src/ui/animationsFinished.ts'
+import { cn } from '@src/ui/cn.ts'
+import { hasModifier } from '@src/ui/keyboard.ts'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 type LevelScreenProps = {
   world: GameWorld
   canGoToNextWorld: boolean
+  isLeaving: boolean
+  onEntered: () => void
   onNextWorld: () => void
   onRestart: () => void
   onMap: () => void
@@ -39,13 +43,19 @@ type LevelScreenProps = {
 export function LevelScreen({
   world,
   canGoToNextWorld,
+  isLeaving,
+  onEntered,
   onNextWorld,
   onRestart,
   onMap,
 }: LevelScreenProps) {
   const { t } = useTranslation()
   const { error } = useRuntime()
-  const frameRef = useRef<HTMLDivElement>(null)
+  const boardFrameRef = useRef<HTMLDivElement>(null)
+  const boardAreaRef = useRef<HTMLDivElement>(null)
+  const lastPanelRef = useRef<HTMLDivElement>(null)
+  const [isFrameBooted, setIsFrameBooted] = useState(false)
+  const [arePanelsBooted, setArePanelsBooted] = useState(false)
   const [size, setSize] = useState<WorldSize | null>(null)
   const [hoveredCell, setHoveredCell] = useState<Cell | null>(null)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -62,9 +72,14 @@ export function LevelScreen({
   const inspection =
     hoveredCell && region ? inspectCell(rule, region, hoveredCell.x, hoveredCell.y) : null
   const isScreenTooSmall = useIsScreenTooSmall()
-  const isPaused = isMenuOpen || isScreenTooSmall
+  const isBooted = isFrameBooted && arePanelsBooted
+  const isPaused = isMenuOpen || isScreenTooSmall || isLeaving
   const isEndScreenOpen = clearedRun !== null && !isStaying
-  const isPlaying = game !== null && !isPaused && !isEndScreenOpen && !error
+  const canShowDialogs = !isScreenTooSmall && !isLeaving
+  const isPlaying = isBooted && game !== null && !isPaused && !isEndScreenOpen && !error
+  const bootAnimation = !isBooted && 'motion-safe:animate-boot motion-reduce:animate-fade-in'
+  const panelBootAnimation =
+    !isBooted && '*:motion-safe:animate-boot *:motion-reduce:animate-fade-in'
   const { coach, askLuma } = useLevelCoach(world, game, !isPlaying)
 
   function isLocked(target: CoachTarget): boolean {
@@ -72,11 +87,32 @@ export function LevelScreen({
   }
 
   useLayoutEffect(() => {
-    const bounds = frameRef.current?.getBoundingClientRect()
+    const bounds = boardAreaRef.current?.getBoundingClientRect()
     if (bounds && bounds.width > 0 && bounds.height > 0) {
       setSize(worldSize(world.columns, bounds.width, bounds.height))
     }
   }, [world])
+
+  useEffect(() => {
+    let isMounted = true
+
+    void animationsFinished(boardFrameRef.current).then(() => {
+      if (isMounted) setIsFrameBooted(true)
+    })
+    void animationsFinished(lastPanelRef.current?.firstElementChild).then(() => {
+      if (isMounted) setArePanelsBooted(true)
+    })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  const notifyEntered = useEffectEvent(onEntered)
+
+  useEffect(() => {
+    if (isBooted) notifyEntered()
+  }, [isBooted])
 
   useEffect(() => {
     game?.level.recordHover(hoveredCell && inspection ? { cell: hoveredCell, inspection } : null)
@@ -119,16 +155,21 @@ export function LevelScreen({
   }, [])
 
   return (
-    <main className="grid h-full grid-cols-[minmax(0,1fr)_400px] gap-4 p-4">
+    <main
+      inert={!isBooted || isLeaving}
+      className="grid h-full grid-cols-[minmax(0,1fr)_400px] gap-4 p-4"
+    >
       <div
-        className="pixel-corners-md shadow-panel-framed relative p-1.5"
+        ref={boardFrameRef}
+        className={cn('pixel-corners-md shadow-panel-framed relative p-1.5', bootAnimation)}
         {...coachTargetProps('board')}
       >
-        <div ref={frameRef} className="size-full">
+        <div ref={boardAreaRef} className="size-full">
           {error ? (
             <p className="text-coral p-4">{t('level.error', { message: errorMessage(error) })}</p>
           ) : (
-            size && (
+            size &&
+            isFrameBooted && (
               <Board
                 simulation={game?.simulation ?? null}
                 brush={brush}
@@ -144,10 +185,16 @@ export function LevelScreen({
       </div>
 
       <aside className="flex min-h-0 flex-col gap-4">
-        <div className="contents" inert={isLocked('head')}>
+        <div
+          className={cn('contents [--boot-order:1]', panelBootAnimation)}
+          inert={isLocked('head')}
+        >
           <LevelHeader world={world} level={level} onMenuOpen={() => setIsMenuOpen(true)} />
         </div>
-        <div className="contents" inert={isLocked('tasks')}>
+        <div
+          className={cn('contents [--boot-order:2]', panelBootAnimation)}
+          inert={isLocked('tasks')}
+        >
           <TaskList
             world={world}
             level={level}
@@ -155,10 +202,17 @@ export function LevelScreen({
             onAskLuma={askLuma}
           />
         </div>
-        <div className="contents" inert={isLocked('kernel')}>
+        <div
+          className={cn('contents [--boot-order:3]', panelBootAnimation)}
+          inert={isLocked('kernel')}
+        >
           <KernelPanel rule={rule} inspection={inspection} isProtected={isProtected} />
         </div>
-        <div className="contents" inert={isLocked('controls')}>
+        <div
+          ref={lastPanelRef}
+          className={cn('contents [--boot-order:4]', panelBootAnimation)}
+          inert={isLocked('controls')}
+        >
           <TimeControls
             isRunning={simulationState.isRunning}
             pressedControl={pressedControl}
@@ -171,7 +225,7 @@ export function LevelScreen({
 
       <CoachOverlay coach={coach} isSuspended={!isPlaying} />
       <PauseMenu
-        open={isMenuOpen && !isScreenTooSmall}
+        open={isMenuOpen && canShowDialogs}
         canGoToNextWorld={canGoToNextWorld && clearedRun !== null}
         onResume={() => setIsMenuOpen(false)}
         onNextWorld={onNextWorld}
@@ -179,7 +233,7 @@ export function LevelScreen({
         onMap={onMap}
       />
       <EndScreen
-        run={isEndScreenOpen && !isScreenTooSmall ? clearedRun : null}
+        run={isEndScreenOpen && canShowDialogs ? clearedRun : null}
         achievements={runAchievements}
         canGoToNextWorld={canGoToNextWorld}
         onNextWorld={onNextWorld}

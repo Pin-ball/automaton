@@ -147,7 +147,7 @@ export function CoachBubble({
               labels={[t('coach.next'), t('coach.gotIt')]}
               label={coach.isLastMessage ? t('coach.gotIt') : t('coach.next')}
             />
-            <Kbd>{t('coach.enterKey')}</Kbd>
+            <Kbd>{t('keys.enter')}</Kbd>
           </Button>
         </footer>
       </div>

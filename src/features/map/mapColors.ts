@@ -8,6 +8,7 @@ const CORAL = '#ff6b81'
 const BORDER = '#4a3f5c'
 const FAINT_BORDER = '#30283b'
 const STARLIGHT = '#d8d0e4'
+const FOREGROUND = '#f4efe8'
 
 export const SKY_BANDS = ['#040307', '#06050a', '#08060c', '#0a080f', '#0c0912', '#0f0b16']
 
@@ -33,7 +34,7 @@ export const EMPTY_PLANET_COLORS = {
   dashedOutline: FAINT_BORDER,
 }
 
-export const ACTIVE_RING_COLORS = { unlocked: YELLOW, locked: '#756cad' }
+export const ACTIVE_RING_COLORS = { unlocked: FOREGROUND, locked: '#756cad' }
 
 export const SHADOW_COLOR = '#05040f'
 
