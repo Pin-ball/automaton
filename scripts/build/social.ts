@@ -4,7 +4,7 @@ import type { HtmlTagDescriptor, Plugin } from 'vite'
 
 const NAME = 'Automaton'
 const DESCRIPTION =
-  "A few simple rules, and something that looks alive. From Conway's Game of Life to Lenia."
+  "A pixel game about cellular automata. Fly from world to world, from Conway's Game of Life to Lenia, and clear each one's tasks with Luma as a guide."
 
 const IMAGE = { path: '/assets/social.png', type: 'image/png', width: 1200, height: 630 }
 
