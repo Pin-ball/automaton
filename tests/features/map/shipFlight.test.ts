@@ -1,5 +1,5 @@
 import { shipPosition } from '@src/features/map/mapLayout.ts'
-import { flightDuration, flightFrame, riseFrame } from '@src/features/map/shipFlight.ts'
+import { flightDuration, flightFrame, loopFrame, riseFrame } from '@src/features/map/shipFlight.ts'
 import { describe, expect, it } from 'vitest'
 
 describe('ship flight', () => {
@@ -32,5 +32,17 @@ describe('ship flight', () => {
       ship: shipPosition(to),
       isRisen: true,
     })
+  })
+
+  it('loops above its dock, upside down at the top, and comes back to the dock', () => {
+    const loop = { dock: { x: 400, y: 200 }, startedAtMs: 1000 }
+    const top = loopFrame(loop, 1700)
+    const end = loopFrame(loop, 10_000)
+
+    expect(top.ship.y).toBeLessThan(loop.dock.y)
+    expect(top.isUpsideDown).toBe(true)
+    expect(end.ship.x).toBeCloseTo(loop.dock.x)
+    expect(end.ship.y).toBeCloseTo(loop.dock.y)
+    expect(end).toMatchObject({ isUpsideDown: false, isLooped: true })
   })
 })

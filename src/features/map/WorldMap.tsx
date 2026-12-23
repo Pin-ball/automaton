@@ -18,7 +18,7 @@ import { mapScene } from '@src/features/map/mapScene.ts'
 import type { WorldStop } from '@src/features/map/mapStops.ts'
 import { stopIndexOf } from '@src/features/map/mapStops.ts'
 import type { ShipFlight } from '@src/features/map/shipFlight.ts'
-import { flightFrame, riseFrame } from '@src/features/map/shipFlight.ts'
+import { flightFrame, loopFrame, riseFrame } from '@src/features/map/shipFlight.ts'
 import type { Destination } from '@src/game/destination.ts'
 import { LAB_UNLOCK_WORLD_ID } from '@src/game/progress.ts'
 import type { WorldId } from '@src/game/worlds.ts'
@@ -37,6 +37,7 @@ type WorldMapProps = {
   initialDestination: Destination | null
   isLabUnlocked: boolean
   isCovered: boolean
+  loopCount: number
   onInitialDestinationShown: (spotCenter: ScreenPoint) => void
   onWorldChosen: (worldId: WorldId) => void
   onWorldLanded: (worldId: WorldId, planetCenter: ScreenPoint) => void
@@ -100,6 +101,7 @@ export function WorldMap({
   initialDestination,
   isLabUnlocked,
   isCovered,
+  loopCount,
   onInitialDestinationShown,
   onWorldChosen,
   onWorldLanded,
@@ -113,6 +115,7 @@ export function WorldMap({
   const camera = useRef<Camera | null>(null)
   const drag = useRef<Drag | null>(null)
   const shipTrip = useRef<ShipTrip | null>(null)
+  const shipLoopStartedAtMs = useRef<number | null>(null)
   const wasDragged = useRef(false)
   const hasShownInitialDestination = useRef(false)
   const [viewport, setViewport] = useState<ScreenSize | null>(null)
@@ -235,6 +238,14 @@ export function WorldMap({
     if (!isCovered) focusReturnDestination()
   }, [isCovered])
 
+  const startShipLoop = useEffectEvent(() => {
+    if (!isMotionReduced) shipLoopStartedAtMs.current = performance.now()
+  })
+
+  useEffect(() => {
+    if (loopCount > 0) startShipLoop()
+  }, [loopCount])
+
   const followTravel = useEffectEvent((worldId: WorldId | null) => {
     if (worldId === null) endShipTrip()
     else startShipTrip(worldId)
@@ -274,6 +285,16 @@ export function WorldMap({
     return { ship, isShipBehindPlanets: phase !== 'flying' }
   }
 
+  function advanceShipLoop(ship: ScreenPoint, now: number) {
+    const startedAtMs = shipLoopStartedAtMs.current
+    if (startedAtMs === null || shipTrip.current) return { ship, isShipUpsideDown: false }
+
+    const loop = loopFrame({ dock: ship, startedAtMs }, now)
+    if (loop.isLooped) shipLoopStartedAtMs.current = null
+
+    return { ship: loop.ship, isShipUpsideDown: loop.isUpsideDown }
+  }
+
   function showInitialDestination(shownMarkers: readonly Marker[], cameraX: number) {
     if (hasShownInitialDestination.current) return
 
@@ -298,7 +319,8 @@ export function WorldMap({
     const current = camera.current
     if (!scene || !canvas || !shipCanvas || !context || !shipContext || !current) return
 
-    const shipFrame = advanceShipTrip(scene, now, current)
+    const shipTripFrame = advanceShipTrip(scene, now, current)
+    const shipFrame = { ...shipTripFrame, ...advanceShipLoop(shipTripFrame.ship, now) }
 
     if (!drag.current) {
       const gap = current.targetX - current.x

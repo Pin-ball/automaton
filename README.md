@@ -17,7 +17,16 @@ npm run dev
 
 - The map opens at `/`: click a world, then **Enter** to start it. Each world also opens at `/world/<name>`, for example `/world/first-light`.
 - In a world: click or drag to draw cells, **Space** to run or freeze, **→** to step, **Esc** for the menu.
-- Progress, stars and achievements are saved in the browser. Five quick clicks on the map title unlock every world.
+- Progress, stars and achievements are saved in the browser.
+
+## 🕹️ Cheat codes
+
+Typed on the map, with the arrow keys:
+
+| Code            | What it does                                                                    |
+| --------------- | ------------------------------------------------------------------------------- |
+| ↑ ↑ ↓ ↓ ← → ← → | Cheat menu: lock, open or clear each world, open the challenges, erase progress |
+| ↑ → ↓ ←         | The ship does a loop and Luma comments on it                                    |
 
 ## 🧰 Scripts
 

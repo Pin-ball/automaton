@@ -1,4 +1,9 @@
-import { createProgressStore, isLabUnlocked, isWorldUnlocked } from '@src/game/progress.ts'
+import {
+  createProgressStore,
+  isLabUnlocked,
+  isWorldUnlocked,
+  worldState,
+} from '@src/game/progress.ts'
 import { worlds } from '@src/game/worlds.ts'
 import { describe, expect, it } from 'vitest'
 import type { StateStorage } from 'zustand/middleware'
@@ -43,7 +48,7 @@ describe('progress', () => {
     ])
   })
 
-  it('opens the lab once the first world is cleared or the unlock cheat is on', () => {
+  it('opens the lab once the first world is cleared', () => {
     const store = createProgressStore(() => memoryStorage())
 
     expect(isLabUnlocked(store.getState())).toBe(false)
@@ -51,11 +56,40 @@ describe('progress', () => {
     store.getState().recordWorldCleared('firstLight', 100)
 
     expect(isLabUnlocked(store.getState())).toBe(true)
+  })
 
-    const cheated = createProgressStore(() => memoryStorage())
-    cheated.getState().unlockAllWorlds()
+  it('sets each world locked, open or cleared on its own, without touching its neighbours', () => {
+    const store = createProgressStore(() => memoryStorage())
+    const { setWorldState } = store.getState()
 
-    expect(isLabUnlocked(cheated.getState())).toBe(true)
+    setWorldState('softLands', { kind: 'cleared', stars: 2 })
+    setWorldState('firstLight', { kind: 'locked' })
+    setWorldState('wideEyes', { kind: 'open' })
+
+    expect(worlds.map(({ id }) => worldState(store.getState(), id))).toEqual([
+      { kind: 'locked' },
+      { kind: 'locked' },
+      { kind: 'open' },
+      { kind: 'cleared', stars: 2 },
+      { kind: 'locked' },
+    ])
+    const softLands = worlds.find(({ id }) => id === 'softLands')
+    expect(store.getState().worlds.softLands?.bestSeconds).toBe(
+      2 * (softLands?.referenceSeconds ?? 0),
+    )
+    expect(store.getState().achievements).toEqual([])
+
+    setWorldState('softLands', { kind: 'open' })
+    expect(store.getState().worlds.softLands).toBeUndefined()
+  })
+
+  it('keeps a real best time when the world is set to the state it already has', () => {
+    const store = createProgressStore(() => memoryStorage())
+    store.getState().recordWorldCleared('firstLight', 10)
+
+    store.getState().setWorldState('firstLight', { kind: 'cleared', stars: 3 })
+
+    expect(store.getState().worlds.firstLight?.bestSeconds).toBe(10)
   })
 
   it('reloads saved progress and starts over from an unknown or broken save', () => {
@@ -72,45 +106,35 @@ describe('progress', () => {
     const broken = memoryStorage({
       'automaton:progress': JSON.stringify({
         state: { worlds: { firstLight: { stars: 9 } } },
-        version: 1,
+        version: 2,
       }),
     })
     expect(createProgressStore(() => broken).getState().worlds).toEqual({})
   })
 
-  it('keeps an older save without the unlock flag or ship, ignores a broken flag or ship and resets it', () => {
-    const olderSave = memoryStorage({
-      'automaton:progress': JSON.stringify({
-        state: { worlds: { firstLight: { stars: 2, bestSeconds: 80 } }, achievements: [] },
-        version: 1,
-      }),
-    })
-    const store = createProgressStore(() => olderSave)
-
-    expect(store.getState().worlds.firstLight?.stars).toBe(2)
-    expect(store.getState().areAllWorldsUnlocked).toBe(false)
-    expect(store.getState().shipWorldId).toBeNull()
-    expect(store.getState().hasSeenLabTour).toBe(false)
-
-    const brokenFlag = memoryStorage({
+  it('fills missing or broken fields of a save with their defaults and resets it', () => {
+    const save = memoryStorage({
       'automaton:progress': JSON.stringify({
         state: {
           worlds: { firstLight: { stars: 2, bestSeconds: 80 } },
           achievements: [],
-          areAllWorldsUnlocked: 'yes',
+          areChallengesOpen: 'yes',
           shipWorldId: 'removedWorld',
         },
-        version: 1,
+        version: 2,
       }),
     })
-    expect(createProgressStore(() => brokenFlag).getState()).toMatchObject({
+    const store = createProgressStore(() => save)
+
+    expect(store.getState()).toMatchObject({
       worlds: { firstLight: { stars: 2 } },
+      openedWorldIds: ['firstLight'],
+      areChallengesOpen: false,
       shipWorldId: null,
+      hasSeenLabTour: false,
     })
 
-    store.getState().unlockAllWorlds()
-    expect(isWorldUnlocked(store.getState(), 'wideEyes')).toBe(true)
-
+    store.getState().setWorldState('wideEyes', { kind: 'open' })
     store.getState().reset()
     expect(isWorldUnlocked(store.getState(), 'wideEyes')).toBe(false)
   })

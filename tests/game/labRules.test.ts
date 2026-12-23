@@ -18,7 +18,8 @@ function progress(overrides: Partial<ProgressData> = {}): ProgressData {
   return {
     worlds: { firstLight: CLEARED },
     achievements: [],
-    areAllWorldsUnlocked: false,
+    openedWorldIds: ['firstLight', 'gliderYard'],
+    areChallengesOpen: false,
     shipWorldId: null,
     hasSeenLabTour: false,
     ...overrides,
@@ -62,7 +63,7 @@ describe('lab rules', () => {
     }
   })
 
-  it('opens a world rule once its world is cleared, keeps challenges locked, and opens all with the cheat', () => {
+  it('opens a world rule once its world is cleared, and challenge rules only once challenges are open', () => {
     const afterFirstWorld = progress()
     const afterWideEyes = progress({ worlds: { firstLight: CLEARED, wideEyes: CLEARED } })
 
@@ -76,7 +77,8 @@ describe('lab rules', () => {
       kind: 'challenge',
       challengeId: 'gunDuel',
     })
-    expect(openLabRules(progress({ areAllWorldsUnlocked: true }))).toHaveLength(LAB_RULES.length)
+    expect(labLock(labRuleOf('waffle'), progress({ areChallengesOpen: true }))).toBeNull()
+    expect(labLock(labRuleOf('bosco'), progress({ areChallengesOpen: true }))).not.toBeNull()
   })
 
   it('keeps cells in the same family, adapts them across families, and fills a board too empty for the new family', () => {

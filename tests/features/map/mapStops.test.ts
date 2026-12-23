@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 const EMPTY = {
   worlds: {},
   achievements: [],
-  areAllWorldsUnlocked: false,
+  openedWorldIds: ['firstLight'] as const,
+  areChallengesOpen: false,
   shipWorldId: null,
   hasSeenLabTour: false,
 }
@@ -17,13 +18,14 @@ describe('map stops', () => {
     expect(dockedStopIndex(stops, null)).toBe(0)
   })
 
-  it('opens the world after each cleared one and docks the ship at the furthest', () => {
+  it('opens the worlds of the save and docks the ship at the furthest', () => {
     const stops = worldStops({
       ...EMPTY,
       worlds: {
         firstLight: { stars: 3, bestSeconds: 80 },
         gliderYard: { stars: 1, bestSeconds: 200 },
       },
+      openedWorldIds: ['firstLight', 'gliderYard', 'wideEyes'],
     })
 
     expect(stops.map((stop) => stop.isUnlocked)).toEqual([true, true, true, false, false])
@@ -31,11 +33,11 @@ describe('map stops', () => {
     expect(dockedStopIndex(stops, null)).toBe(2)
   })
 
-  it('opens every world once the unlock cheat is on, with the ship at the last one', () => {
-    const stops = worldStops({ ...EMPTY, areAllWorldsUnlocked: true })
+  it('follows worlds opened out of order', () => {
+    const stops = worldStops({ ...EMPTY, openedWorldIds: ['firstLight', 'softLands'] })
 
-    expect(stops.every((stop) => stop.isUnlocked)).toBe(true)
-    expect(dockedStopIndex(stops, null)).toBe(stops.length - 1)
+    expect(stops.map((stop) => stop.isUnlocked)).toEqual([true, false, false, true, false])
+    expect(dockedStopIndex(stops, null)).toBe(3)
   })
 
   it('keeps the ship at the world it last travelled to, unless that world is locked', () => {
@@ -45,6 +47,7 @@ describe('map stops', () => {
         firstLight: { stars: 3, bestSeconds: 80 },
         gliderYard: { stars: 2, bestSeconds: 90 },
       },
+      openedWorldIds: ['firstLight', 'gliderYard', 'wideEyes'],
     })
 
     expect(dockedStopIndex(stops, 'firstLight')).toBe(0)

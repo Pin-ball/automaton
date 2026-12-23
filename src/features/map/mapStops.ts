@@ -5,7 +5,7 @@ import { worlds } from '@src/game/worlds.ts'
 
 export type WorldStop = {
   world: GameWorld
-  previousWorld: GameWorld | null
+  openingWorld: GameWorld | null
   isUnlocked: boolean
   isCleared: boolean
   stars: number
@@ -15,10 +15,12 @@ export type WorldStop = {
 export function worldStops(progress: ProgressData): WorldStop[] {
   return worlds.map((world, index) => {
     const worldProgress = progress.worlds[world.id]
+    const previousWorld = worlds[index - 1]
 
     return {
       world,
-      previousWorld: worlds[index - 1] ?? null,
+      openingWorld:
+        previousWorld && progress.worlds[previousWorld.id] === undefined ? previousWorld : null,
       isUnlocked: isWorldUnlocked(progress, world.id),
       isCleared: worldProgress !== undefined,
       stars: worldProgress?.stars ?? 0,

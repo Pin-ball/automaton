@@ -1,4 +1,5 @@
 import { AchievementsModal } from '@src/features/map/AchievementsModal.tsx'
+import { CheatModal } from '@src/features/map/CheatModal.tsx'
 import { destinationWave } from '@src/features/map/destinationWave.ts'
 import { MapGreeting } from '@src/features/map/MapGreeting.tsx'
 import { dockedStopIndex, stopIndexOf, worldStops } from '@src/features/map/mapStops.ts'
@@ -8,12 +9,12 @@ import { SettingsModal } from '@src/features/settings/SettingsModal.tsx'
 import type { Destination } from '@src/game/destination.ts'
 import { isLabUnlocked, progressStore } from '@src/game/progress.ts'
 import type { WorldId } from '@src/game/worlds.ts'
+import { useKeySequence } from '@src/hooks/useKeySequence.ts'
 import { Button } from '@src/ui/Button.tsx'
 import { PixelIcon } from '@src/ui/PixelIcon.tsx'
 import type { ScreenPoint } from '@src/ui/screen.ts'
 import { WaveLayer } from '@src/ui/WaveLayer.tsx'
-import type { MouseEvent } from 'react'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 
@@ -27,8 +28,18 @@ type MapScreenProps = {
 
 type Travel = { worldId: WorldId; planetCenter: ScreenPoint | null; isClosing: boolean }
 
-const CHEAT_CLICK_COUNT = 5
-const CHEAT_CLICK_GAP_MS = 600
+const CHEAT_KEYS = [
+  'ArrowUp',
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowLeft',
+  'ArrowRight',
+] as const
+
+const LOOP_KEYS = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'] as const
 
 export function MapScreen({
   isCovered,
@@ -43,11 +54,22 @@ export function MapScreen({
   const [wasCovered, setWasCovered] = useState(isCovered)
   const [isAchievementsOpen, setIsAchievementsOpen] = useState(false)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
-  const cheatClicks = useRef({ count: 0, lastAtMs: 0 })
+  const [isCheatsOpen, setIsCheatsOpen] = useState(false)
+  const [loopCount, setLoopCount] = useState(0)
   const progress = useStore(progressStore)
   const stops = worldStops(progress)
   const travelIndex = stopIndexOf(stops, travel?.worldId ?? null)
   const travelStop = stops[travelIndex] ?? null
+  const isMapFree =
+    !isCovered &&
+    travel === null &&
+    labWaveOrigin === null &&
+    !isAchievementsOpen &&
+    !isSettingsOpen &&
+    !isCheatsOpen
+
+  useKeySequence(CHEAT_KEYS, isMapFree, () => setIsCheatsOpen(true))
+  useKeySequence(LOOP_KEYS, isMapFree, () => setLoopCount(loopCount + 1))
 
   if (wasCovered !== isCovered) {
     setWasCovered(isCovered)
@@ -55,14 +77,6 @@ export function MapScreen({
       setTravel(null)
       setLabWaveOrigin(null)
     }
-  }
-
-  function countCheatClick(event: MouseEvent) {
-    const clicks = cheatClicks.current
-    clicks.count = event.timeStamp - clicks.lastAtMs < CHEAT_CLICK_GAP_MS ? clicks.count + 1 : 1
-    clicks.lastAtMs = event.timeStamp
-
-    if (clicks.count === CHEAT_CLICK_COUNT) progress.unlockAllWorlds()
   }
 
   return (
@@ -78,6 +92,7 @@ export function MapScreen({
           initialDestination={initialDestination}
           isLabUnlocked={isLabUnlocked(progress)}
           isCovered={isCovered}
+          loopCount={loopCount}
           onInitialDestinationShown={onInitialDestinationShown}
           onWorldChosen={(worldId) => setTravel({ worldId, planetCenter: null, isClosing: false })}
           onWorldLanded={(worldId, planetCenter) =>
@@ -87,14 +102,7 @@ export function MapScreen({
         />
         <header className="pointer-events-none absolute top-8 left-10 z-10">
           <h1 className="text-display text-yellow text-shadow-title font-bold uppercase">
-            <button
-              type="button"
-              tabIndex={-1}
-              className="pointer-events-auto cursor-default uppercase"
-              onClick={countCheatClick}
-            >
-              {t('app.title')}
-            </button>
+            {t('app.title')}
           </h1>
           <p className="text-foreground-muted mt-2 ml-1">{t('map.tagline')}</p>
         </header>
@@ -112,17 +120,18 @@ export function MapScreen({
             <PixelIcon name="sliders" />
           </Button>
         </div>
-        <MapGreeting
-          stops={stops}
-          areAllWorldsUnlocked={progress.areAllWorldsUnlocked}
-          travelWorldId={travel?.worldId ?? null}
-        />
+        <MapGreeting stops={stops} travelWorldId={travel?.worldId ?? null} loopCount={loopCount} />
         <AchievementsModal
           open={isAchievementsOpen}
           earnedIds={progress.achievements}
           onClose={() => setIsAchievementsOpen(false)}
         />
         <SettingsModal open={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
+        <CheatModal
+          open={isCheatsOpen}
+          progress={progress}
+          onClose={() => setIsCheatsOpen(false)}
+        />
       </main>
       {travel?.planetCenter && travelStop && (
         <WaveLayer

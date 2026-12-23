@@ -23,8 +23,9 @@ export function challengeOrigin(challengeId: ChallengeId): LabOrigin {
 }
 
 export function labLock({ origin }: { origin: LabOrigin }, progress: ProgressData): LabLock | null {
-  if (progress.areAllWorldsUnlocked || origin.kind === 'classic') return null
+  if (origin.kind === 'classic') return null
   if (origin.kind === 'world' && isWorldCleared(progress, origin.worldId)) return null
+  if (origin.kind === 'challenge' && progress.areChallengesOpen) return null
 
   return origin
 }

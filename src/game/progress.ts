@@ -5,13 +5,15 @@ import type { StateStorage } from 'zustand/middleware'
 import { createJSONStorage, persist } from 'zustand/middleware'
 import { createStore } from 'zustand/vanilla'
 
-const PROGRESS_VERSION = 1
+const PROGRESS_VERSION = 2
 
-const MAX_STARS = 3
+export const MAX_STARS = 3
 
 export const LAB_UNLOCK_WORLD_ID: WorldId = 'firstLight'
 
 const WORLD_IDS = worlds.map(({ id }) => id)
+
+const FIRST_WORLD_ID: WorldId = worlds[0].id
 
 const worldProgressSchema = z.object({
   stars: z.number().int().min(1).max(MAX_STARS),
@@ -21,12 +23,15 @@ const worldProgressSchema = z.object({
 const progressDataSchema = z.object({
   worlds: z.partialRecord(z.enum(WORLD_IDS), worldProgressSchema),
   achievements: z.array(z.enum(achievementIds)).readonly(),
-  areAllWorldsUnlocked: z.boolean().catch(false),
+  openedWorldIds: z.array(z.enum(WORLD_IDS)).readonly().catch([FIRST_WORLD_ID]),
+  areChallengesOpen: z.boolean().catch(false),
   shipWorldId: z.enum(WORLD_IDS).nullable().catch(null),
   hasSeenLabTour: z.boolean().catch(false),
 })
 
 export type ProgressData = z.infer<typeof progressDataSchema>
+
+export type WorldState = { kind: 'locked' } | { kind: 'open' } | { kind: 'cleared'; stars: number }
 
 export type ClearedRun = {
   seconds: number
@@ -38,7 +43,8 @@ export type ClearedRun = {
 type ProgressActions = {
   earnAchievement: (id: AchievementId) => void
   recordWorldCleared: (id: WorldId, seconds: number) => ClearedRun
-  unlockAllWorlds: () => void
+  setWorldState: (id: WorldId, state: WorldState) => void
+  setChallengesOpen: (isOpen: boolean) => void
   dockShip: (id: WorldId) => void
   finishLabTour: () => void
   reset: () => void
@@ -49,7 +55,8 @@ export type ProgressState = ProgressData & ProgressActions
 const EMPTY_PROGRESS: ProgressData = {
   worlds: {},
   achievements: [],
-  areAllWorldsUnlocked: false,
+  openedWorldIds: [FIRST_WORLD_ID],
+  areChallengesOpen: false,
   shipWorldId: null,
   hasSeenLabTour: false,
 }
@@ -64,17 +71,19 @@ export function isWorldCleared({ worlds: cleared }: ProgressData, id: WorldId): 
   return id in cleared
 }
 
-export function isWorldUnlocked(progress: ProgressData, id: WorldId): boolean {
-  if (progress.areAllWorldsUnlocked) return true
+export function isWorldUnlocked({ openedWorldIds }: ProgressData, id: WorldId): boolean {
+  return openedWorldIds.includes(id)
+}
 
-  const index = WORLD_IDS.indexOf(id)
-  const previous = WORLD_IDS[index - 1]
+export function worldState(progress: ProgressData, id: WorldId): WorldState {
+  const cleared = progress.worlds[id]
+  if (cleared) return { kind: 'cleared', stars: cleared.stars }
 
-  return index === 0 || (previous !== undefined && isWorldCleared(progress, previous))
+  return isWorldUnlocked(progress, id) ? { kind: 'open' } : { kind: 'locked' }
 }
 
 export function isLabUnlocked(progress: ProgressData): boolean {
-  return progress.areAllWorldsUnlocked || isWorldCleared(progress, LAB_UNLOCK_WORLD_ID)
+  return isWorldCleared(progress, LAB_UNLOCK_WORLD_ID)
 }
 
 function referenceSecondsOf(id: WorldId): number {
@@ -84,8 +93,47 @@ function referenceSecondsOf(id: WorldId): number {
   return definition.referenceSeconds
 }
 
-function withAchievement(achievements: readonly AchievementId[], id: AchievementId) {
-  return achievements.includes(id) ? achievements : [...achievements, id]
+function withEntry<Entry>(entries: readonly Entry[], entry: Entry): readonly Entry[] {
+  return entries.includes(entry) ? entries : [...entries, entry]
+}
+
+function worldIdsOpenedByClearing(id: WorldId): WorldId[] {
+  const next = WORLD_IDS[WORLD_IDS.indexOf(id) + 1]
+
+  return next ? [id, next] : [id]
+}
+
+function cheatSecondsFor(id: WorldId, stars: number): number {
+  return referenceSecondsOf(id) * (MAX_STARS + 1 - stars)
+}
+
+function isSameWorldState(current: WorldState, chosen: WorldState): boolean {
+  if (current.kind === 'cleared' && chosen.kind === 'cleared') return current.stars === chosen.stars
+
+  return current.kind === chosen.kind
+}
+
+function withWorldState(data: ProgressData, id: WorldId, state: WorldState): ProgressData {
+  if (isSameWorldState(worldState(data, id), state)) return data
+
+  const { [id]: _removed, ...otherWorlds } = data.worlds
+  const otherOpenedIds = data.openedWorldIds.filter((openedId) => openedId !== id)
+
+  switch (state.kind) {
+    case 'locked':
+      return { ...data, worlds: otherWorlds, openedWorldIds: otherOpenedIds }
+    case 'open':
+      return { ...data, worlds: otherWorlds, openedWorldIds: [...otherOpenedIds, id] }
+    case 'cleared':
+      return {
+        ...data,
+        worlds: {
+          ...otherWorlds,
+          [id]: { stars: state.stars, bestSeconds: cheatSecondsFor(id, state.stars) },
+        },
+        openedWorldIds: [...otherOpenedIds, id],
+      }
+  }
 }
 
 function clearedProgress(
@@ -102,15 +150,16 @@ function clearedProgress(
   const cleared = { ...data.worlds, [id]: progress }
 
   let { achievements } = data
-  if (stars === MAX_STARS) achievements = withAchievement(achievements, 'referenceTimeBeaten')
+  if (stars === MAX_STARS) achievements = withEntry(achievements, 'referenceTimeBeaten')
   if (WORLD_IDS.every((worldId) => worldId in cleared)) {
-    achievements = withAchievement(achievements, 'allWorldsCleared')
+    achievements = withEntry(achievements, 'allWorldsCleared')
   }
   if (WORLD_IDS.every((worldId) => cleared[worldId]?.stars === MAX_STARS)) {
-    achievements = withAchievement(achievements, 'allStarsEarned')
+    achievements = withEntry(achievements, 'allStarsEarned')
   }
+  const openedWorldIds = worldIdsOpenedByClearing(id).reduce(withEntry, data.openedWorldIds)
 
-  return { ...data, worlds: cleared, achievements }
+  return { ...data, worlds: cleared, achievements, openedWorldIds }
 }
 
 function safeStorage(storage: () => StateStorage): StateStorage {
@@ -141,7 +190,7 @@ export function createProgressStore(storage: () => StateStorage) {
       (set, get) => ({
         ...EMPTY_PROGRESS,
         earnAchievement: (id) =>
-          set(({ achievements }) => ({ achievements: withAchievement(achievements, id) })),
+          set(({ achievements }) => ({ achievements: withEntry(achievements, id) })),
         recordWorldCleared: (id, seconds) => {
           const previousBestSeconds = get().worlds[id]?.bestSeconds
           const stars = starsFor(seconds, referenceSecondsOf(id))
@@ -155,7 +204,8 @@ export function createProgressStore(storage: () => StateStorage) {
             bestSeconds: Math.min(seconds, previousBestSeconds ?? seconds),
           }
         },
-        unlockAllWorlds: () => set({ areAllWorldsUnlocked: true }),
+        setWorldState: (id, state) => set((data) => withWorldState(data, id, state)),
+        setChallengesOpen: (isOpen) => set({ areChallengesOpen: isOpen }),
         dockShip: (id) => set({ shipWorldId: id }),
         finishLabTour: () => set({ hasSeenLabTour: true }),
         reset: () => set(EMPTY_PROGRESS),
@@ -167,13 +217,15 @@ export function createProgressStore(storage: () => StateStorage) {
         partialize: ({
           worlds: cleared,
           achievements,
-          areAllWorldsUnlocked,
+          openedWorldIds,
+          areChallengesOpen,
           shipWorldId,
           hasSeenLabTour,
         }) => ({
           worlds: cleared,
           achievements,
-          areAllWorldsUnlocked,
+          openedWorldIds,
+          areChallengesOpen,
           shipWorldId,
           hasSeenLabTour,
         }),

@@ -26,6 +26,7 @@ type MapFrame = {
   isMotionReduced: boolean
   ship: ScreenPoint
   isShipBehindPlanets: boolean
+  isShipUpsideDown: boolean
   intro: MapIntro | null
 }
 
@@ -353,7 +354,9 @@ function drawShip(context: CanvasRenderingContext2D, frame: MapFrame) {
   const bob = frame.isMotionReduced ? 0 : Math.round(Math.sin(frame.now / 300)) * MAP_PIXEL_PX
   const top = ship.y + bob - snapToPixel(dropPx)
 
-  SHIP_ROWS.forEach((row, y) => {
+  const rows = frame.isShipUpsideDown ? SHIP_ROWS.toReversed() : SHIP_ROWS
+
+  rows.forEach((row, y) => {
     const halfWidth = Math.floor(row.length / 2)
 
     ;[...row].forEach((key, x) => {

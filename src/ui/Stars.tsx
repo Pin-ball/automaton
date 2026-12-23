@@ -1,8 +1,7 @@
+import { MAX_STARS } from '@src/game/progress.ts'
 import { cn } from '@src/ui/cn.ts'
 
 const SLOTS = ['first', 'second', 'third'] as const
-
-export const MAX_STARS = SLOTS.length
 
 type StarsProps = {
   count: number

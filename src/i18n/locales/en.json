@@ -290,7 +290,8 @@
     "locked": {
       "caption": "Locked",
       "name": "Unknown world",
-      "line": "Clear {{world}} to reach it."
+      "line": "Clear {{world}} to reach it.",
+      "closedLine": "This world is still closed."
     },
     "comingSoon": {
       "caption": "Coming soon",
@@ -310,8 +311,11 @@
       "welcome": "Hi, pilot! I'm Luma. Each of these worlds holds life in its own form. Let's start with {{world}}: click it!",
       "welcomeBack": "Welcome back, pilot! {{world}} is unlocked. {{line}}",
       "allCleared": "Every world is cleared, well done! Replay any one you like.",
-      "allUnlocked": "Every world is unlocked. Pick any one you like!",
-      "travel": "{{world}}! {{line}} Hold on."
+      "pickWorld": "Good to see you again, pilot! Pick a world on the map.",
+      "travel": "{{world}}! {{line}} Hold on.",
+      "loop1": "Whoa! Who taught you loops? My circuits are still spinning…",
+      "loop2": "Again? Gliders never go round in circles, you know.",
+      "loop3": "Fine, fine, you're the best pilot in the galaxy. Shall we fly on now?"
     },
     "start": {
       "tag": "World {{index}} of {{count}} · {{form}}",
@@ -329,6 +333,23 @@
       "name": "Lab",
       "line": "Play freely with rules and creatures.",
       "locked": "Clear {{world}} to open it."
+    },
+    "cheats": {
+      "title": "Cheats",
+      "close": "Close cheats",
+      "world": "{{index}} · {{name}}",
+      "states": {
+        "locked": "Locked",
+        "open": "Open",
+        "cleared": "Cleared"
+      },
+      "stars_one": "{{count}} star",
+      "stars_other": "{{count}} stars",
+      "challenges": "Open challenges",
+      "challengesDescription": "Opens in the Lab what challenges keep locked.",
+      "reset": "Erase progress",
+      "resetConfirm": "Yes, erase everything",
+      "cancel": "Cancel"
     }
   },
   "lab": {

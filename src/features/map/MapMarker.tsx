@@ -36,15 +36,15 @@ const GLYPH_SIZE_SHARE = 0.6
 function markerTexts(marker: Marker, t: TFunction): MarkerTexts {
   switch (marker.kind) {
     case 'world': {
-      const { world, previousWorld, isUnlocked, bestSeconds } = marker.stop
+      const { world, openingWorld, isUnlocked, bestSeconds } = marker.stop
       if (!isUnlocked) {
-        const previousName = previousWorld ? t(`worlds.${previousWorld.id}.name`) : ''
-
         return {
           kindLabel: null,
           form: t('map.locked.caption'),
           name: t('map.locked.name'),
-          line: t('map.locked.line', { world: previousName }),
+          line: openingWorld
+            ? t('map.locked.line', { world: t(`worlds.${openingWorld.id}.name`) })
+            : t('map.locked.closedLine'),
           note: null,
         }
       }

@@ -290,7 +290,8 @@
     "locked": {
       "caption": "Verrouillé",
       "name": "Monde inconnu",
-      "line": "Termine {{world}} pour y accéder."
+      "line": "Termine {{world}} pour y accéder.",
+      "closedLine": "Ce monde est encore fermé."
     },
     "comingSoon": {
       "caption": "Bientôt",
@@ -310,8 +311,11 @@
       "welcome": "Salut, pilote ! Moi, c'est Luma. Chacun de ces mondes abrite la vie sous sa propre forme. Commençons par {{world}} : clique dessus !",
       "welcomeBack": "Content de te revoir, pilote ! {{world}} est débloqué. {{line}}",
       "allCleared": "Tous les mondes sont terminés, bravo ! Rejoue celui que tu veux.",
-      "allUnlocked": "Tous les mondes sont débloqués. Choisis celui que tu veux !",
-      "travel": "{{world}} ! {{line}} Accroche-toi."
+      "pickWorld": "Content de te revoir, pilote ! Choisis un monde sur la carte.",
+      "travel": "{{world}} ! {{line}} Accroche-toi.",
+      "loop1": "Wouah ! Qui t'a appris les loopings ? Mes circuits tournent encore…",
+      "loop2": "Encore ? Les planeurs, eux, ne tournent jamais en rond, tu sais.",
+      "loop3": "D'accord, d'accord, tu es le meilleur pilote de la galaxie. On repart, maintenant ?"
     },
     "start": {
       "tag": "Monde {{index}} sur {{count}} · {{form}}",
@@ -329,6 +333,23 @@
       "name": "Lab",
       "line": "Joue librement avec les règles et les créatures.",
       "locked": "Termine {{world}} pour l'ouvrir."
+    },
+    "cheats": {
+      "title": "Triche",
+      "close": "Fermer la triche",
+      "world": "{{index}} · {{name}}",
+      "states": {
+        "locked": "Bloqué",
+        "open": "Ouvert",
+        "cleared": "Terminé"
+      },
+      "stars_one": "{{count}} étoile",
+      "stars_other": "{{count}} étoiles",
+      "challenges": "Défis ouverts",
+      "challengesDescription": "Ouvre au Lab ce que les défis gardent fermé.",
+      "reset": "Effacer la progression",
+      "resetConfirm": "Oui, tout effacer",
+      "cancel": "Annuler"
     }
   },
   "lab": {

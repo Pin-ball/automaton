@@ -12,10 +12,16 @@ type ShipRise = { planet: Spot; startedAtMs: number }
 
 type RiseFrame = { ship: ScreenPoint; isRisen: boolean }
 
+type ShipLoop = { dock: ScreenPoint; startedAtMs: number }
+
+type LoopFrame = { ship: ScreenPoint; isUpsideDown: boolean; isLooped: boolean }
+
 const FLIGHT_BASE_MS = 600
 const FLIGHT_MS_PER_PX = 0.8
 const FLIGHT_MAX_MS = 1800
 const DOCK_MS = 420
+const LOOP_MS = 1400
+const LOOP_RADIUS_PX = 28
 
 function smoothStep(share: number): number {
   return share * share * (3 - 2 * share)
@@ -59,4 +65,15 @@ export function riseFrame({ planet, startedAtMs }: ShipRise, now: number): RiseF
   const ship = between(planet, shipPosition(planet), easeOut(share))
 
   return { ship, isRisen: share === 1 }
+}
+
+export function loopFrame({ dock, startedAtMs }: ShipLoop, now: number): LoopFrame {
+  const share = Math.min(1, Math.max(0, now - startedAtMs) / LOOP_MS)
+  const angle = smoothStep(share) * 2 * Math.PI
+  const ship = {
+    x: dock.x + LOOP_RADIUS_PX * Math.sin(angle),
+    y: dock.y - LOOP_RADIUS_PX * (1 - Math.cos(angle)),
+  }
+
+  return { ship, isUpsideDown: Math.cos(angle) < 0, isLooped: share === 1 }
 }
