@@ -1,7 +1,13 @@
 import { dockedStopIndex, worldStops } from '@src/features/map/mapStops.ts'
 import { describe, expect, it } from 'vitest'
 
-const EMPTY = { worlds: {}, achievements: [], areAllWorldsUnlocked: false, shipWorldId: null }
+const EMPTY = {
+  worlds: {},
+  achievements: [],
+  areAllWorldsUnlocked: false,
+  shipWorldId: null,
+  hasSeenLabTour: false,
+}
 
 describe('map stops', () => {
   it('opens the first world only on a fresh save, with the ship docked there', () => {

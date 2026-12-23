@@ -61,6 +61,7 @@
   --animate-blink: blink 1s steps(2) 4;
   --animate-glow: glow 1.6s steps(2) infinite;
   --animate-announce: announce 3.2s steps(8) forwards;
+  --animate-toast: toast 2.4s steps(8) forwards;
   --animate-frame-blink: frame-blink 1s steps(2) 3;
   --animate-nudge: nudge 0.36s steps(6);
   --animate-fade-in: fade-in 0.2s ease-out both;
@@ -126,6 +127,19 @@
     }
     80% {
       translate: 3px 0;
+    }
+  }
+
+  @keyframes toast {
+    0% {
+      opacity: 0;
+    }
+    8%,
+    85% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
     }
   }
 
@@ -205,6 +219,43 @@
   animation:
     press 0.12s steps(1) 2,
     leave 0.18s steps(3) var(--leave-delay) both;
+}
+
+@utility pixel-slider {
+  appearance: none;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 6px;
+    background: var(--color-control);
+  }
+  &::-moz-range-track {
+    height: 6px;
+    background: var(--color-control);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 10px;
+    height: 18px;
+    margin-top: -6px;
+    border: 0;
+    border-radius: 0;
+    background: var(--color-yellow);
+    box-shadow: inset 0 -3px 0 var(--color-yellow-shade);
+  }
+  &::-moz-range-thumb {
+    width: 10px;
+    height: 18px;
+    border: 0;
+    border-radius: 0;
+    background: var(--color-yellow);
+    box-shadow: inset 0 -3px 0 var(--color-yellow-shade);
+  }
+  &:focus-visible {
+    outline-offset: 2px;
+  }
 }
 
 @utility pixel-corners-* {

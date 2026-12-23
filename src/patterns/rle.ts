@@ -1,4 +1,4 @@
-export type Grid = { width: number; height: number; state: Float32Array }
+import type { Grid } from '@src/patterns/grid.ts'
 
 const HEADER = /^x\s*=\s*(\d+)\s*,\s*y\s*=\s*(\d+)/i
 const TOKEN = /(\d*)([bo$!])/g

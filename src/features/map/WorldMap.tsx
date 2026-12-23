@@ -11,6 +11,7 @@ import {
   slotSpot,
   snapToPixel,
 } from '@src/features/map/mapLayout.ts'
+import type { Marker } from '@src/features/map/mapMarkers.ts'
 import { mapMarkers } from '@src/features/map/mapMarkers.ts'
 import type { MapScene } from '@src/features/map/mapScene.ts'
 import { mapScene } from '@src/features/map/mapScene.ts'
@@ -18,6 +19,8 @@ import type { WorldStop } from '@src/features/map/mapStops.ts'
 import { stopIndexOf } from '@src/features/map/mapStops.ts'
 import type { ShipFlight } from '@src/features/map/shipFlight.ts'
 import { flightFrame, riseFrame } from '@src/features/map/shipFlight.ts'
+import type { Destination } from '@src/game/destination.ts'
+import { LAB_UNLOCK_WORLD_ID } from '@src/game/progress.ts'
 import type { WorldId } from '@src/game/worlds.ts'
 import { useIsMotionReduced } from '@src/hooks/useIsMotionReduced.ts'
 import { cn } from '@src/ui/cn.ts'
@@ -31,11 +34,13 @@ type WorldMapProps = {
   stops: readonly WorldStop[]
   dockedIndex: number
   travelWorldId: WorldId | null
-  initialWorldId: WorldId | null
+  initialDestination: Destination | null
+  isLabUnlocked: boolean
   isCovered: boolean
-  onInitialWorldShown: (planetCenter: ScreenPoint) => void
+  onInitialDestinationShown: (spotCenter: ScreenPoint) => void
   onWorldChosen: (worldId: WorldId) => void
   onWorldLanded: (worldId: WorldId, planetCenter: ScreenPoint) => void
+  onLabChosen: (spotCenter: ScreenPoint) => void
 }
 
 type ShipTrip = {
@@ -76,7 +81,7 @@ function fitCanvas(canvas: HTMLCanvasElement, viewport: ScreenSize) {
   canvas.style.height = `${height * MAP_PIXEL_PX}px`
 }
 
-function planetCenterOn(spot: Spot, cameraX: number): ScreenPoint {
+function spotCenterOn(spot: Spot, cameraX: number): ScreenPoint {
   return { x: spot.x - snapToPixel(cameraX), y: spot.y }
 }
 
@@ -92,11 +97,13 @@ export function WorldMap({
   stops,
   dockedIndex,
   travelWorldId,
-  initialWorldId,
+  initialDestination,
+  isLabUnlocked,
   isCovered,
-  onInitialWorldShown,
+  onInitialDestinationShown,
   onWorldChosen,
   onWorldLanded,
+  onLabChosen,
 }: WorldMapProps) {
   const { t } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
@@ -107,9 +114,9 @@ export function WorldMap({
   const drag = useRef<Drag | null>(null)
   const shipTrip = useRef<ShipTrip | null>(null)
   const wasDragged = useRef(false)
-  const hasShownInitialWorld = useRef(false)
+  const hasShownInitialDestination = useRef(false)
   const [viewport, setViewport] = useState<ScreenSize | null>(null)
-  const [returnWorldId] = useState(initialWorldId)
+  const [returnDestination] = useState(initialDestination)
   const [introStart, setIntroStart] = useState<MapIntroStart | null>(null)
   const intro = useRef<MapIntro | null>(null)
   const [hoveredKey, setHoveredKey] = useState<string | null>(null)
@@ -120,13 +127,16 @@ export function WorldMap({
   const isMotionReduced = useIsMotionReduced()
   const isTravelling = travelWorldId !== null
   const activeKey = isTravelling ? null : (hoveredKey ?? focusedKey)
-  const markers = viewport ? mapMarkers(stops, viewport) : []
+  const markers = viewport ? mapMarkers(stops, viewport, isLabUnlocked) : []
   const scene = viewport ? mapScene(stops, markers, viewport, activeKey, dockedIndex) : null
   const tabStopKey = keyboardFocusedKey ?? stops[dockedIndex]?.world.id ?? null
-  const initialIndex = stopIndexOf(stops, initialWorldId)
-  const cameraStartIndex = initialIndex < 0 ? dockedIndex : initialIndex
+  const initialWorldIndex = stopIndexOf(
+    stops,
+    initialDestination === 'lab' ? LAB_UNLOCK_WORLD_ID : initialDestination,
+  )
+  const cameraStartIndex = initialWorldIndex < 0 ? dockedIndex : initialWorldIndex
 
-  if (viewport && !introStart && returnWorldId === null && !isMotionReduced) {
+  if (viewport && !introStart && returnDestination === null && !isMotionReduced) {
     setIntroStart({
       cameraX: cameraXOn(slotSpot(cameraStartIndex, viewport), viewport),
       viewportWidth: viewport.width,
@@ -217,12 +227,12 @@ export function WorldMap({
     focusMarker(previousTrip.worldId)
   }
 
-  const focusReturnWorld = useEffectEvent(() => {
-    if (returnWorldId) focusMarker(returnWorldId)
+  const focusReturnDestination = useEffectEvent(() => {
+    if (returnDestination) focusMarker(returnDestination)
   })
 
   useEffect(() => {
-    if (!isCovered) focusReturnWorld()
+    if (!isCovered) focusReturnDestination()
   }, [isCovered])
 
   const followTravel = useEffectEvent((worldId: WorldId | null) => {
@@ -258,17 +268,20 @@ export function WorldMap({
     if (phase === 'landed' && !current.hasLanded) {
       current.hasLanded = true
       setCameraTarget(cameraXOn(planet, shownScene.viewport))
-      onWorldLanded(current.worldId, planetCenterOn(planet, shownCamera.targetX))
+      onWorldLanded(current.worldId, spotCenterOn(planet, shownCamera.targetX))
     }
 
     return { ship, isShipBehindPlanets: phase !== 'flying' }
   }
 
-  function showInitialWorld(shownScene: MapScene, cameraX: number) {
-    if (hasShownInitialWorld.current || initialIndex < 0) return
+  function showInitialDestination(shownMarkers: readonly Marker[], cameraX: number) {
+    if (hasShownInitialDestination.current) return
 
-    hasShownInitialWorld.current = true
-    onInitialWorldShown(planetCenterOn(slotSpot(initialIndex, shownScene.viewport), cameraX))
+    const marker = shownMarkers.find(({ key }) => key === initialDestination)
+    if (!marker) return
+
+    hasShownInitialDestination.current = true
+    onInitialDestinationShown(spotCenterOn(marker.spot, cameraX))
   }
 
   function advanceIntro(now: number): MapIntro | null {
@@ -309,7 +322,7 @@ export function WorldMap({
     fitCanvas(shipCanvas, scene.viewport)
     drawMap(context, scene, frame)
     drawShipAboveMap(shipContext, frame)
-    showInitialWorld(scene, current.x)
+    showInitialDestination(markers, current.x)
   })
 
   useEffect(() => repeatEveryFrame(drawFrame), [])
@@ -426,6 +439,9 @@ export function WorldMap({
               }}
               onChosen={() => {
                 if (marker.kind === 'world') onWorldChosen(marker.stop.world.id)
+                else if (marker.kind === 'lab') {
+                  onLabChosen(spotCenterOn(marker.spot, camera.current?.x ?? 0))
+                }
               }}
             />
           ))}

@@ -147,7 +147,21 @@
   },
   "keys": {
     "enter": "Enter",
-    "escape": "Esc"
+    "escape": "Esc",
+    "space": "Space"
+  },
+  "menu": {
+    "title": "Menu",
+    "resume": "Resume",
+    "map": "Back to the map",
+    "language": "Language",
+    "settings": "Settings",
+    "back": "Back"
+  },
+  "board": {
+    "unsupported": "Your browser can't show the simulation. Try another, up-to-date browser.",
+    "error": "The simulation stopped. Reload the page to carry on.",
+    "contextLost": "Display hiccup, the game resumes in a moment…"
   },
   "coach": {
     "praises": {
@@ -215,9 +229,6 @@
     "tasks": "Tasks",
     "tasksDone": "{{done}}/{{total}}",
     "taskDone": "Done",
-    "contextLost": "Display hiccup, the game resumes in a moment…",
-    "error": "The simulation stopped. Reload the page to carry on.",
-    "unsupported": "Your browser can't show the simulation. Try another, up-to-date browser.",
     "countProgress": "{{value}}/{{target}}",
     "secondsProgress": "{{value}}/{{target}} s",
     "run": "Run",
@@ -248,11 +259,8 @@
       "next": "Next"
     },
     "pause": {
-      "title": "Menu",
-      "resume": "Resume",
       "next": "Next world",
-      "restart": "Restart",
-      "map": "Back to the map"
+      "restart": "Restart"
     },
     "end": {
       "title": "World cleared",
@@ -263,10 +271,10 @@
       "next": "Next world",
       "stay": "Stay here",
       "restart": "Restart",
-      "map": "Back to the map"
+      "map": "Back to the map",
+      "lab": "Open the Lab"
     },
-    "achievementUnlocked": "Achievement unlocked",
-    "spaceKey": "Space"
+    "achievementUnlocked": "Achievement unlocked"
   },
   "map": {
     "tagline": "A tour of living worlds",
@@ -274,6 +282,7 @@
     "achievements": "Achievements",
     "achievementCount": "{{earned}}/{{total}}",
     "closeAchievements": "Close the achievements",
+    "closeSettings": "Close the settings",
     "scrollLeft": "Scroll left",
     "scrollRight": "Scroll right",
     "bestTime": "Best {{time}}",
@@ -313,6 +322,290 @@
       "button": "▶ Press start",
       "startHint": "start",
       "backHint": "back to the map"
+    },
+    "lab": {
+      "label": "Station",
+      "caption": "Sandbox",
+      "name": "Lab",
+      "line": "Play freely with rules and creatures.",
+      "locked": "Clear {{world}} to open it."
+    }
+  },
+  "lab": {
+    "title": "Lab",
+    "tools": {
+      "brush": "Brush",
+      "eraser": "Eraser",
+      "stamp": "Place a creature",
+      "stampWith": "Place: {{name}}"
+    },
+    "menu": {
+      "tour": "Replay the tour"
+    },
+    "run": "Play",
+    "pause": "Pause",
+    "step": "Next generation",
+    "speed": {
+      "open_one": "Speed: {{count}} generation per second",
+      "open_other": "Speed: {{count}} generations per second",
+      "title": "Speed",
+      "unit": "generations / s",
+      "value": "{{count}}/s"
+    },
+    "hideUi": "Hide the interface",
+    "showUi": "Show the interface",
+    "readout": {
+      "generation": "generation {{count}}",
+      "cells_one": "{{count}} cell",
+      "cells_other": "{{count}} cells",
+      "light": "light {{value}}",
+      "paused": "paused"
+    },
+    "rule": {
+      "title": "Rule",
+      "position": "{{index}} / {{total}}",
+      "previous": "Previous rule",
+      "next": "Next rule",
+      "modified": "edited",
+      "modifiedLine": "<title>Edited</title> · {{name}}",
+      "original": "Original settings",
+      "reset": "Reset",
+      "origin": {
+        "world": "World {{number}} · {{name}}",
+        "classic": "Classic",
+        "challenge": "Challenge · {{name}}"
+      },
+      "filled": "Board almost empty: filled at random for {{name}}."
+    },
+    "rules": {
+      "conway": "Conway",
+      "highLife": "HighLife",
+      "seeds": "Seeds",
+      "dayAndNight": "Day and Night",
+      "maze": "Maze",
+      "coral": "Coral",
+      "amoeba": "Amoeba",
+      "diamoeba": "Diamoeba",
+      "twoByTwo": "Two by Two",
+      "longLife": "Long Life",
+      "replicator": "Replicator",
+      "anneal": "Anneal",
+      "bosco": "Bosco",
+      "majority": "Majority",
+      "waffle": "Waffle",
+      "discreteLenia": "Stepped Lenia",
+      "lenia": "Lenia",
+      "deepLenia": "Wide Lenia"
+    },
+    "sentence": {
+      "cells": "An empty cell <birth>{{birth}}</birth>; a live cell <survive>{{survive}}</survive>.",
+      "birth_one": "is born with {{counts}} neighbor",
+      "birth_other": "is born with {{counts}} neighbors",
+      "birthNever": "is never born",
+      "survive": "survives with {{counts}}",
+      "surviveNever": "never survives",
+      "range": "Each cell counts its neighbors in a <radius>{{side}} × {{side}}</radius> square. It is born with <birth>{{birthMin}} to {{birthMax}}</birth> neighbors and survives with <survive>{{surviveMin}} to {{surviveMax}}</survive>.",
+      "shades": "Each cell looks at a ring of <radius>{{radius}} cells</radius> around it. It lights up when the ring is about <mu>{{mu}}%</mu> full, and fades otherwise."
+    },
+    "editor": {
+      "neighbors": "Live neighbors",
+      "outOf": "out of {{count}}",
+      "birthRow": "Born",
+      "surviveRow": "Survives",
+      "birthCount_one": "Born with {{count}} neighbor",
+      "birthCount_other": "Born with {{count}} neighbors",
+      "surviveCount_one": "Survives with {{count}} neighbor",
+      "surviveCount_other": "Survives with {{count}} neighbors",
+      "birthLegend": "born",
+      "surviveLegend": "survives",
+      "neighborhood": "Neighborhood",
+      "side": "{{side}} × {{side}}",
+      "birthRange": "Born with",
+      "surviveRange": "Survives with",
+      "rangeValue": "{{min}} to {{max}}",
+      "atLeast": "{{label}}: at least",
+      "atMost": "{{label}}: at most",
+      "growthTitle": "How it grows",
+      "ringCaption": "ring it looks at",
+      "growthCaption": "growth",
+      "ringSize": "Ring size",
+      "ringCells_one": "{{count}} cell",
+      "ringCells_other": "{{count}} cells",
+      "idealFill": "Ideal fill",
+      "percent": "{{value}}%",
+      "tolerance": "Tolerance",
+      "reactivity": "Reactivity",
+      "exactValue": "Exact value: {{value}}",
+      "wordedValue": "{{word}} ({{value}})",
+      "shades": "Shades",
+      "levels_one": "{{count}} level",
+      "levels_other": "{{count}} levels",
+      "continuous": "smooth",
+      "words": {
+        "sigma": {
+          "veryNarrow": "very narrow",
+          "narrow": "narrow",
+          "medium": "medium",
+          "wide": "wide",
+          "veryWide": "very wide"
+        },
+        "dt": {
+          "verySlow": "very slow",
+          "slow": "slow",
+          "normal": "normal",
+          "quick": "quick",
+          "veryQuick": "very quick"
+        }
+      }
+    },
+    "edges": {
+      "title": "Edges",
+      "wrap": "Linked edges",
+      "wrapLine": "What leaves one side comes back on the other.",
+      "bounded": "Closed edges",
+      "boundedLine": "Beyond the edge, there is nothing."
+    },
+    "brushSizes": {
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large"
+    },
+    "fill": {
+      "label": "Random fill: {{amount}}",
+      "title": "Random fill",
+      "action": "Fill",
+      "amounts": {
+        "sparse": "Sparse",
+        "medium": "Medium",
+        "dense": "Dense"
+      }
+    },
+    "clear": "Clear the board",
+    "view": {
+      "title": "Display",
+      "trails": {
+        "title": "Trails",
+        "line": "Cells that die leave a trace.",
+        "shown": "Trails shown.",
+        "hidden": "Trails hidden."
+      }
+    },
+    "empty": {
+      "title": "The board is empty",
+      "line": "Paint, or fill it at random."
+    },
+    "shortcuts": {
+      "open": "Shortcuts",
+      "title": "Shortcuts",
+      "rightClick": "Right click",
+      "options": "A tool's settings (toolbar or board)",
+      "actions": {
+        "toggle": "Play or pause",
+        "step": "Next generation",
+        "brush": "Brush",
+        "eraser": "Eraser",
+        "smaller": "Smaller brush and eraser",
+        "larger": "Larger brush and eraser",
+        "trails": "Show or hide the trails",
+        "hideUi": "Hide the interface",
+        "menu": "Close, or open the menu",
+        "shortcuts": "This list",
+        "stamp": "Place a creature",
+        "rotate": "Rotate the creature"
+      }
+    },
+    "families": {
+      "cells": "Cells",
+      "range": "Wide neighborhood",
+      "shades": "Shades"
+    },
+    "library": {
+      "title": "Rules",
+      "open": "All rules",
+      "expand": "Open full size",
+      "collapse": "Back to panel",
+      "close": "Close",
+      "search": "Search a rule…",
+      "families": "Families",
+      "empty": "Nothing matches.",
+      "worldTag": "World {{number}}",
+      "challengeTag": "Challenge",
+      "worldLock": "Finish “{{world}}”",
+      "challengeLock": "Coming challenge: {{challenge}}",
+      "worldsLeft_one": "{{count}} more world",
+      "worldsLeft_other": "{{count}} more worlds",
+      "lockedWorld": "{{name}} opens once you finish “{{world}}”.",
+      "lockedChallenge": "{{name}} will come with the challenge “{{challenge}}”.",
+      "ring": "Ring",
+      "all": "All"
+    },
+    "creatures": {
+      "block": "Block",
+      "beehive": "Beehive",
+      "loaf": "Loaf",
+      "boat": "Boat",
+      "tub": "Tub",
+      "pond": "Pond",
+      "blinker": "Blinker",
+      "toad": "Toad",
+      "beacon": "Beacon",
+      "clock": "Clock",
+      "pulsar": "Pulsar",
+      "pentadecathlon": "Pentadecathlon",
+      "glider": "Glider",
+      "lightweightSpaceship": "Light ship",
+      "middleweightSpaceship": "Middle ship",
+      "heavyweightSpaceship": "Heavy ship",
+      "gosperGun": "Gosper gun",
+      "simkinGun": "Simkin gun",
+      "rPentomino": "R-pentomino",
+      "diehard": "Diehard",
+      "acorn": "Acorn",
+      "piHeptomino": "Pi",
+      "orbium": "Orbium",
+      "orbiumBicaudatus": "Double Orbium",
+      "replicator": "Replicator",
+      "bomber": "Bomber",
+      "coralSeed": "Coral seed",
+      "replicatorSeed": "Replicator seed",
+      "bosco": "Bosco",
+      "straightBug": "Straight bug",
+      "diagonalBug": "Diagonal bug",
+      "bugGun": "Bug gun"
+    },
+    "behaviors": {
+      "still": "still",
+      "cycle": "cycle of {{count}}",
+      "travelStraight": "moves straight",
+      "travelDiagonal": "moves diagonally",
+      "glide": "glides",
+      "gun": "fires every {{count}}",
+      "lives": "lives {{count}} generations",
+      "dies": "dies after {{count}}",
+      "grows": "keeps growing"
+    },
+    "categories": {
+      "still": "Still",
+      "oscillator": "Oscillators",
+      "ship": "Ships",
+      "gun": "Guns",
+      "seed": "Seeds"
+    },
+    "bestiary": {
+      "title": "Creatures · {{rule}}",
+      "search": "Search a creature…",
+      "categories": "Categories",
+      "none": "No creatures for this rule yet.",
+      "open": "Creatures",
+      "rotate": "Rotate",
+      "choose": "Pick a creature in the list."
+    },
+    "tour": {
+      "welcome": "Welcome to the Lab! No tasks and no timer here: draw, run and watch what happens.",
+      "tools": "Your tools are on the left: brush, eraser, fill, play. Right-click a tool to adjust it, or the board to adjust the one in hand.",
+      "stamp": "With Place a creature, pick one from Creatures, turn it with {{rotateKey}} and drop it with a click.",
+      "rule": "The board's rule is on the right. Switch it, tweak it, or open All rules to see them all.",
+      "play": "Your turn! If you want to hear me again, I'm in the menu."
     }
   }
 }

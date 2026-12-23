@@ -14,7 +14,13 @@ uniform vec3 uAlive;
 uniform vec3 uTrail;
 uniform vec3 uGradient[GRADIENT_STOPS];
 uniform vec3 uHighlight;
+uniform vec3 uEraseHighlight;
 uniform ivec2 uHighlightedCell;
+uniform vec3 uBrushOutline;
+uniform bool uBrushErasing;
+uniform sampler2D uStamp;
+uniform ivec4 uStampRect;
+uniform bool uTrails;
 uniform bool uNeighborCounts;
 uniform vec3 uNeighborCountAlive;
 uniform vec3 uNeighborCountBorn;
@@ -31,8 +37,9 @@ const float DIGIT_MAX_PIXEL_PX = 4.0;
 const float TRAIL_LEVELS = 5.0;
 const float TRAIL_VISIBLE = 0.04;
 const float TRAIL_STRENGTH = 0.4;
+const float STAMP_DIMMING = 0.7;
 
-const float GRADIENT_AT[GRADIENT_STOPS] = float[GRADIENT_STOPS](0.0, 0.12, 0.4, 0.75, 1.0);
+const float GRADIENT_AT[GRADIENT_STOPS] = float[GRADIENT_STOPS](GRADIENT_AT_VALUES);
 const int GLYPHS[9] = int[9](0, 11415, 29671, 29647, 23497, 31183, 31215, 29330, 31727);
 
 float valueAt(ivec2 cell, ivec2 size) {
@@ -55,6 +62,33 @@ float smoothValue(vec2 world, ivec2 size) {
   float top = mix(valueAt(base, size), valueAt(base + ivec2(1, 0), size), t.x);
   float bottom = mix(valueAt(base + ivec2(0, 1), size), valueAt(base + ivec2(1, 1), size), t.x);
   return mix(top, bottom, t.y);
+}
+
+bool isUnderBrush(ivec2 cell, ivec2 size) {
+  vec2 offset = vec2(cell) - uBrushOutline.xy;
+  if (uEdge == EDGE_WRAP) {
+    offset -= vec2(size) * round(offset / vec2(size));
+  } else if (any(lessThan(cell, ivec2(0))) || any(greaterThanEqual(cell, size))) {
+    return false;
+  }
+  return dot(offset, offset) <= uBrushOutline.z * uBrushOutline.z;
+}
+
+bool isOnBrushOutline(ivec2 cell, ivec2 size, vec2 inner, float cellSize) {
+  if (uBrushOutline.z <= 0.0 || !isUnderBrush(cell, size)) return false;
+  float width = min(HIGHLIGHT_WIDTH_PX, cellSize / 3.0);
+  return (inner.x < width && !isUnderBrush(cell + ivec2(-1, 0), size)) ||
+    (cellSize - inner.x <= width && !isUnderBrush(cell + ivec2(1, 0), size)) ||
+    (inner.y < width && !isUnderBrush(cell + ivec2(0, -1), size)) ||
+    (cellSize - inner.y <= width && !isUnderBrush(cell + ivec2(0, 1), size));
+}
+
+float stampValueAt(ivec2 cell, ivec2 size) {
+  if (uStampRect.z == 0) return -1.0;
+  ivec2 offset = cell - uStampRect.xy;
+  if (uEdge == EDGE_WRAP) offset = (offset + size) % size;
+  if (any(lessThan(offset, ivec2(0))) || any(greaterThanEqual(offset, uStampRect.zw))) return -1.0;
+  return texelFetch(uStamp, offset, 0).r;
 }
 
 int liveNeighbors(ivec2 cell, ivec2 size) {
@@ -104,7 +138,7 @@ void main() {
     float trail = texelFetch(uLayers, cell, 0).r;
     if (state >= ALIVE && inside) {
       color = uAlive;
-    } else if (trail > TRAIL_VISIBLE && inside) {
+    } else if (uTrails && trail > TRAIL_VISIBLE && inside) {
       float level = min(TRAIL_LEVELS - 1.0, floor(trail / uTrailFirst * TRAIL_LEVELS));
       color = mix(color, uTrail, (level + 1.0) / TRAIL_LEVELS * TRAIL_STRENGTH);
     }
@@ -118,6 +152,12 @@ void main() {
   if (cell == uHighlightedCell && cellSize >= GAP_FROM_PX && edge >= gap && edge - gap < HIGHLIGHT_WIDTH_PX) {
     color = uHighlight;
   }
+  float stamp = stampValueAt(cell, size);
+  if (stamp >= 0.0) {
+    color = mix(color, uDead, STAMP_DIMMING);
+    if (inside || uStateKind == STATE_CONTINUOUS) color = mix(color, uHighlight, stamp);
+  }
+  if (isOnBrushOutline(cell, size, inner, cellSize)) color = uBrushErasing ? uEraseHighlight : uHighlight;
   if (uNeighborCounts) color = withNeighborCount(color, cell, size, inner, cellSize, state);
 
   outColor = vec4(color, 1.0);

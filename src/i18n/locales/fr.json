@@ -147,7 +147,21 @@
   },
   "keys": {
     "enter": "Entrée",
-    "escape": "Échap"
+    "escape": "Échap",
+    "space": "Espace"
+  },
+  "menu": {
+    "title": "Menu",
+    "resume": "Reprendre",
+    "map": "Retour à la carte",
+    "language": "Langue",
+    "settings": "Réglages",
+    "back": "Retour"
+  },
+  "board": {
+    "unsupported": "Ton navigateur ne peut pas afficher la simulation. Essaie avec un autre navigateur, à jour.",
+    "error": "La simulation s'est arrêtée. Recharge la page pour reprendre.",
+    "contextLost": "Petit souci d'affichage, la partie reprend dans un instant…"
   },
   "coach": {
     "praises": {
@@ -215,9 +229,6 @@
     "tasks": "Tâches",
     "tasksDone": "{{done}}/{{total}}",
     "taskDone": "Fait",
-    "contextLost": "Petit souci d'affichage, la partie reprend dans un instant…",
-    "error": "La simulation s'est arrêtée. Recharge la page pour reprendre.",
-    "unsupported": "Ton navigateur ne peut pas afficher la simulation. Essaie avec un autre navigateur, à jour.",
     "countProgress": "{{value}}/{{target}}",
     "secondsProgress": "{{value}}/{{target}} s",
     "run": "Lancer",
@@ -248,11 +259,8 @@
       "next": "Ensuite"
     },
     "pause": {
-      "title": "Menu",
-      "resume": "Reprendre",
       "next": "Monde suivant",
-      "restart": "Recommencer",
-      "map": "Retour à la carte"
+      "restart": "Recommencer"
     },
     "end": {
       "title": "Monde terminé",
@@ -263,10 +271,10 @@
       "next": "Monde suivant",
       "stay": "Rester ici",
       "restart": "Recommencer",
-      "map": "Retour à la carte"
+      "map": "Retour à la carte",
+      "lab": "Ouvrir le Lab"
     },
-    "achievementUnlocked": "Succès débloqué",
-    "spaceKey": "Espace"
+    "achievementUnlocked": "Succès débloqué"
   },
   "map": {
     "tagline": "Une tournée des mondes vivants",
@@ -274,6 +282,7 @@
     "achievements": "Succès",
     "achievementCount": "{{earned}}/{{total}}",
     "closeAchievements": "Fermer les succès",
+    "closeSettings": "Fermer les réglages",
     "scrollLeft": "Défiler vers la gauche",
     "scrollRight": "Défiler vers la droite",
     "bestTime": "Record {{time}}",
@@ -313,6 +322,290 @@
       "button": "▶ Démarrer",
       "startHint": "démarrer",
       "backHint": "retour à la carte"
+    },
+    "lab": {
+      "label": "Station",
+      "caption": "Bac à sable",
+      "name": "Lab",
+      "line": "Joue librement avec les règles et les créatures.",
+      "locked": "Termine {{world}} pour l'ouvrir."
+    }
+  },
+  "lab": {
+    "title": "Lab",
+    "tools": {
+      "brush": "Pinceau",
+      "eraser": "Gomme",
+      "stamp": "Poser une créature",
+      "stampWith": "Poser : {{name}}"
+    },
+    "menu": {
+      "tour": "Revoir la visite"
+    },
+    "run": "Lancer",
+    "pause": "Pause",
+    "step": "Avancer d'une génération",
+    "speed": {
+      "open_one": "Vitesse : {{count}} génération par seconde",
+      "open_other": "Vitesse : {{count}} générations par seconde",
+      "title": "Vitesse",
+      "unit": "générations / s",
+      "value": "{{count}}/s"
+    },
+    "hideUi": "Masquer l'interface",
+    "showUi": "Afficher l'interface",
+    "readout": {
+      "generation": "génération {{count}}",
+      "cells_one": "{{count}} cellule",
+      "cells_other": "{{count}} cellules",
+      "light": "lumière {{value}}",
+      "paused": "en pause"
+    },
+    "rule": {
+      "title": "Règle",
+      "position": "{{index}} / {{total}}",
+      "previous": "Règle précédente",
+      "next": "Règle suivante",
+      "modified": "modifiée",
+      "modifiedLine": "<title>Modifiée</title> · {{name}}",
+      "original": "Réglages d'origine",
+      "reset": "Rétablir",
+      "origin": {
+        "world": "Monde {{number}} · {{name}}",
+        "classic": "Classique",
+        "challenge": "Défi · {{name}}"
+      },
+      "filled": "Plateau presque vide : rempli au hasard pour {{name}}."
+    },
+    "rules": {
+      "conway": "Conway",
+      "highLife": "HighLife",
+      "seeds": "Graines",
+      "dayAndNight": "Jour et nuit",
+      "maze": "Labyrinthe",
+      "coral": "Corail",
+      "amoeba": "Amibe",
+      "diamoeba": "Diamibe",
+      "twoByTwo": "Deux par deux",
+      "longLife": "Longue vie",
+      "replicator": "Réplicateur",
+      "anneal": "Recuit",
+      "bosco": "Bosco",
+      "majority": "Majorité",
+      "waffle": "Gaufre",
+      "discreteLenia": "Lenia en paliers",
+      "lenia": "Lenia",
+      "deepLenia": "Lenia à grand rayon"
+    },
+    "sentence": {
+      "cells": "Une case vide <birth>{{birth}}</birth> ; une case vivante <survive>{{survive}}</survive>.",
+      "birth_one": "naît avec {{counts}} voisine",
+      "birth_other": "naît avec {{counts}} voisines",
+      "birthNever": "ne naît jamais",
+      "survive": "survit avec {{counts}}",
+      "surviveNever": "ne survit jamais",
+      "range": "Chaque case compte ses voisines dans un carré de <radius>{{side}} × {{side}}</radius>. Elle naît avec <birth>{{birthMin}} à {{birthMax}}</birth> voisines et survit avec <survive>{{surviveMin}} à {{surviveMax}}</survive>.",
+      "shades": "Chaque case regarde un anneau de <radius>{{radius}} cases</radius> autour d'elle. Elle s'éclaire quand l'anneau est rempli à environ <mu>{{mu}} %</mu>, et s'éteint sinon."
+    },
+    "editor": {
+      "neighbors": "Voisines vivantes",
+      "outOf": "sur {{count}}",
+      "birthRow": "Naît",
+      "surviveRow": "Survit",
+      "birthCount_one": "Naît avec {{count}} voisine",
+      "birthCount_other": "Naît avec {{count}} voisines",
+      "surviveCount_one": "Survit avec {{count}} voisine",
+      "surviveCount_other": "Survit avec {{count}} voisines",
+      "birthLegend": "naît",
+      "surviveLegend": "survit",
+      "neighborhood": "Voisinage",
+      "side": "{{side}} × {{side}}",
+      "birthRange": "Naît avec",
+      "surviveRange": "Survit avec",
+      "rangeValue": "{{min}} à {{max}}",
+      "atLeast": "{{label}} : au moins",
+      "atMost": "{{label}} : au plus",
+      "growthTitle": "Comment elle grandit",
+      "ringCaption": "anneau regardé",
+      "growthCaption": "croissance",
+      "ringSize": "Taille de l'anneau",
+      "ringCells_one": "{{count}} case",
+      "ringCells_other": "{{count}} cases",
+      "idealFill": "Remplissage idéal",
+      "percent": "{{value}} %",
+      "tolerance": "Tolérance",
+      "reactivity": "Réactivité",
+      "exactValue": "Valeur exacte : {{value}}",
+      "wordedValue": "{{word}} ({{value}})",
+      "shades": "Teintes",
+      "levels_one": "{{count}} niveau",
+      "levels_other": "{{count}} niveaux",
+      "continuous": "continues",
+      "words": {
+        "sigma": {
+          "veryNarrow": "très étroite",
+          "narrow": "étroite",
+          "medium": "moyenne",
+          "wide": "large",
+          "veryWide": "très large"
+        },
+        "dt": {
+          "verySlow": "très lente",
+          "slow": "lente",
+          "normal": "normale",
+          "quick": "vive",
+          "veryQuick": "très vive"
+        }
+      }
+    },
+    "edges": {
+      "title": "Bords",
+      "wrap": "Bords reliés",
+      "wrapLine": "Ce qui sort d'un côté revient de l'autre.",
+      "bounded": "Bords fermés",
+      "boundedLine": "Au-delà du bord, il n'y a rien."
+    },
+    "brushSizes": {
+      "small": "Petit",
+      "medium": "Moyen",
+      "large": "Grand"
+    },
+    "fill": {
+      "label": "Remplir au hasard : {{amount}}",
+      "title": "Remplir au hasard",
+      "action": "Remplir",
+      "amounts": {
+        "sparse": "Clairsemé",
+        "medium": "Moyen",
+        "dense": "Dense"
+      }
+    },
+    "clear": "Vider le plateau",
+    "view": {
+      "title": "Affichage",
+      "trails": {
+        "title": "Traînées",
+        "line": "Les cases éteintes laissent une trace.",
+        "shown": "Traînées affichées.",
+        "hidden": "Traînées masquées."
+      }
+    },
+    "empty": {
+      "title": "Le plateau est vide",
+      "line": "Peins, ou remplis-le au hasard."
+    },
+    "shortcuts": {
+      "open": "Raccourcis",
+      "title": "Raccourcis",
+      "rightClick": "Clic droit",
+      "options": "Réglages d'un outil (barre ou plateau)",
+      "actions": {
+        "toggle": "Lancer ou mettre en pause",
+        "step": "Avancer d'une génération",
+        "brush": "Pinceau",
+        "eraser": "Gomme",
+        "smaller": "Pinceau et gomme plus petits",
+        "larger": "Pinceau et gomme plus grands",
+        "trails": "Afficher ou masquer les traînées",
+        "hideUi": "Masquer l'interface",
+        "menu": "Fermer, ou ouvrir le menu",
+        "shortcuts": "Cette liste",
+        "stamp": "Poser une créature",
+        "rotate": "Tourner la créature"
+      }
+    },
+    "families": {
+      "cells": "Cases",
+      "range": "Grand voisinage",
+      "shades": "Nuances"
+    },
+    "library": {
+      "title": "Règles",
+      "open": "Toutes les règles",
+      "expand": "Ouvrir en grand",
+      "collapse": "Réduire en panneau",
+      "close": "Fermer",
+      "search": "Chercher une règle…",
+      "families": "Familles",
+      "empty": "Rien ne correspond.",
+      "worldTag": "Monde {{number}}",
+      "challengeTag": "Défi",
+      "worldLock": "Termine « {{world}} »",
+      "challengeLock": "Défi à venir : {{challenge}}",
+      "worldsLeft_one": "encore {{count}} monde",
+      "worldsLeft_other": "encore {{count}} mondes",
+      "lockedWorld": "{{name}} s'ouvre quand tu termines « {{world}} ».",
+      "lockedChallenge": "{{name}} arrivera avec le défi « {{challenge}} ».",
+      "ring": "Anneau",
+      "all": "Tout"
+    },
+    "creatures": {
+      "block": "Bloc",
+      "beehive": "Ruche",
+      "loaf": "Pain",
+      "boat": "Bateau",
+      "tub": "Baignoire",
+      "pond": "Mare",
+      "blinker": "Clignotant",
+      "toad": "Crapaud",
+      "beacon": "Balise",
+      "clock": "Horloge",
+      "pulsar": "Pulsar",
+      "pentadecathlon": "Pentadécathlon",
+      "glider": "Planeur",
+      "lightweightSpaceship": "Petit vaisseau",
+      "middleweightSpaceship": "Vaisseau moyen",
+      "heavyweightSpaceship": "Gros vaisseau",
+      "gosperGun": "Canon de Gosper",
+      "simkinGun": "Canon de Simkin",
+      "rPentomino": "R-pentomino",
+      "diehard": "Increvable",
+      "acorn": "Gland",
+      "piHeptomino": "Pi",
+      "orbium": "Orbium",
+      "orbiumBicaudatus": "Orbium double",
+      "replicator": "Réplicateur",
+      "bomber": "Bombardier",
+      "coralSeed": "Graine de corail",
+      "replicatorSeed": "Graine de réplicateur",
+      "bosco": "Bosco",
+      "straightBug": "Bug droit",
+      "diagonalBug": "Bug diagonal",
+      "bugGun": "Canon à bugs"
+    },
+    "behaviors": {
+      "still": "immobile",
+      "cycle": "cycle de {{count}}",
+      "travelStraight": "file tout droit",
+      "travelDiagonal": "file en diagonale",
+      "glide": "glisse",
+      "gun": "un tir toutes les {{count}}",
+      "lives": "vit {{count}} générations",
+      "dies": "s'éteint après {{count}}",
+      "grows": "grandit sans fin"
+    },
+    "categories": {
+      "still": "Immobiles",
+      "oscillator": "Oscillateurs",
+      "ship": "Vaisseaux",
+      "gun": "Canons",
+      "seed": "Germes"
+    },
+    "bestiary": {
+      "title": "Bestiaire · {{rule}}",
+      "search": "Chercher une créature…",
+      "categories": "Catégories",
+      "none": "Pas encore de créatures pour cette règle.",
+      "open": "Bestiaire",
+      "rotate": "Tourner",
+      "choose": "Choisis une créature dans le bestiaire."
+    },
+    "tour": {
+      "welcome": "Bienvenue au Lab ! Ici, pas de tâche ni de chrono : dessine, lance et regarde ce qui se passe.",
+      "tools": "À gauche, tes outils : pinceau, gomme, remplissage, lecture. Fais un clic droit sur un outil pour le régler, ou sur le plateau pour régler celui en main.",
+      "stamp": "Avec « Poser une créature », choisis-en une dans le Bestiaire, tourne-la avec {{rotateKey}} et pose-la d'un clic.",
+      "rule": "À droite, la règle du plateau. Change-la, règle-la, ou ouvre « Toutes les règles » pour les voir toutes.",
+      "play": "À toi de jouer ! Si tu veux me réentendre, je suis dans le menu."
     }
   }
 }

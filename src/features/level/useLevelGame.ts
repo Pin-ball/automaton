@@ -7,7 +7,7 @@ import type { WorldSize } from '@src/game/worldSetup.ts'
 import { restoreWorld, setUpWorld } from '@src/game/worldSetup.ts'
 import type { GameWorld } from '@src/game/worlds.ts'
 import { rules } from '@src/rules/catalog.ts'
-import { useRuntime } from '@src/runtime/react/runtimeContext.ts'
+import { useReadyRuntime } from '@src/runtime/react/useReadyRuntime.ts'
 import type { Runtime } from '@src/runtime/runtime.ts'
 import type { Simulation } from '@src/runtime/simulation.ts'
 import type { Cell } from '@src/runtime/stroke.ts'
@@ -104,12 +104,9 @@ function startLevelSession(
 }
 
 export function useLevelGame(world: GameWorld, size: WorldSize | null): LevelGameState {
-  const { runtime, isContextLost } = useRuntime()
-  const [readyRuntime, setReadyRuntime] = useState<Runtime | null>(null)
+  const readyRuntime = useReadyRuntime()
   const [game, setGame] = useState<LevelGame | null>(null)
   const [clearedRun, setClearedRun] = useState<ClearedRun | null>(null)
-
-  if (runtime && !isContextLost && readyRuntime !== runtime) setReadyRuntime(runtime)
 
   useEffect(() => {
     if (!readyRuntime || !size) return

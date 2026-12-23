@@ -1,9 +1,9 @@
 import type { RuleName } from '@src/rules/catalog.ts'
 import type { Start } from '@src/rules/start.ts'
 
-export type CoachTarget = 'board' | 'kernel' | 'rule' | 'controls' | 'head' | 'tasks'
+export type LevelCoachTarget = 'board' | 'kernel' | 'rule' | 'controls' | 'head' | 'tasks'
 
-export type Task = { id: string; target: CoachTarget } & (
+export type Task = { id: string; target: LevelCoachTarget } & (
   | { kind: 'paint'; cells: number }
   | { kind: 'erase'; cells: number }
   | { kind: 'inspect'; seconds: number }
@@ -139,3 +139,7 @@ export const challenges = [
 export type Challenge = (typeof challenges)[number]
 
 export type ChallengeId = Challenge['id']
+
+export function worldNumber(worldId: WorldId): number {
+  return worlds.findIndex(({ id }) => id === worldId) + 1
+}

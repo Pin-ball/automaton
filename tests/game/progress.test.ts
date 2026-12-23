@@ -1,4 +1,4 @@
-import { createProgressStore, isWorldUnlocked } from '@src/game/progress.ts'
+import { createProgressStore, isLabUnlocked, isWorldUnlocked } from '@src/game/progress.ts'
 import { worlds } from '@src/game/worlds.ts'
 import { describe, expect, it } from 'vitest'
 import type { StateStorage } from 'zustand/middleware'
@@ -43,6 +43,21 @@ describe('progress', () => {
     ])
   })
 
+  it('opens the lab once the first world is cleared or the unlock cheat is on', () => {
+    const store = createProgressStore(() => memoryStorage())
+
+    expect(isLabUnlocked(store.getState())).toBe(false)
+
+    store.getState().recordWorldCleared('firstLight', 100)
+
+    expect(isLabUnlocked(store.getState())).toBe(true)
+
+    const cheated = createProgressStore(() => memoryStorage())
+    cheated.getState().unlockAllWorlds()
+
+    expect(isLabUnlocked(cheated.getState())).toBe(true)
+  })
+
   it('reloads saved progress and starts over from an unknown or broken save', () => {
     const storage = memoryStorage()
     createProgressStore(() => storage)
@@ -75,6 +90,7 @@ describe('progress', () => {
     expect(store.getState().worlds.firstLight?.stars).toBe(2)
     expect(store.getState().areAllWorldsUnlocked).toBe(false)
     expect(store.getState().shipWorldId).toBeNull()
+    expect(store.getState().hasSeenLabTour).toBe(false)
 
     const brokenFlag = memoryStorage({
       'automaton:progress': JSON.stringify({
@@ -107,5 +123,15 @@ describe('progress', () => {
       .dockShip('firstLight')
 
     expect(createProgressStore(() => storage).getState().shipWorldId).toBe('firstLight')
+  })
+
+  it('remembers that the lab tour was seen across reloads', () => {
+    const storage = memoryStorage()
+
+    createProgressStore(() => storage)
+      .getState()
+      .finishLabTour()
+
+    expect(createProgressStore(() => storage).getState().hasSeenLabTour).toBe(true)
   })
 })

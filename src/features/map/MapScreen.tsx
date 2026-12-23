@@ -1,12 +1,15 @@
 import { AchievementsModal } from '@src/features/map/AchievementsModal.tsx'
+import { destinationWave } from '@src/features/map/destinationWave.ts'
 import { MapGreeting } from '@src/features/map/MapGreeting.tsx'
 import { dockedStopIndex, stopIndexOf, worldStops } from '@src/features/map/mapStops.ts'
 import { StartScreen } from '@src/features/map/StartScreen.tsx'
 import { WorldMap } from '@src/features/map/WorldMap.tsx'
-import { worldWave } from '@src/features/map/worldWave.ts'
-import { progressStore } from '@src/game/progress.ts'
+import { SettingsModal } from '@src/features/settings/SettingsModal.tsx'
+import type { Destination } from '@src/game/destination.ts'
+import { isLabUnlocked, progressStore } from '@src/game/progress.ts'
 import type { WorldId } from '@src/game/worlds.ts'
 import { Button } from '@src/ui/Button.tsx'
+import { PixelIcon } from '@src/ui/PixelIcon.tsx'
 import type { ScreenPoint } from '@src/ui/screen.ts'
 import { WaveLayer } from '@src/ui/WaveLayer.tsx'
 import type { MouseEvent } from 'react'
@@ -16,9 +19,10 @@ import { useStore } from 'zustand'
 
 type MapScreenProps = {
   isCovered: boolean
-  initialWorldId: WorldId | null
-  onInitialWorldShown: (planetCenter: ScreenPoint) => void
+  initialDestination: Destination | null
+  onInitialDestinationShown: (spotCenter: ScreenPoint) => void
   onWorldStarted: (worldId: WorldId) => void
+  onLabStarted: () => void
 }
 
 type Travel = { worldId: WorldId; planetCenter: ScreenPoint | null; isClosing: boolean }
@@ -28,14 +32,17 @@ const CHEAT_CLICK_GAP_MS = 600
 
 export function MapScreen({
   isCovered,
-  initialWorldId,
-  onInitialWorldShown,
+  initialDestination,
+  onInitialDestinationShown,
   onWorldStarted,
+  onLabStarted,
 }: MapScreenProps) {
   const { t } = useTranslation()
   const [travel, setTravel] = useState<Travel | null>(null)
+  const [labWaveOrigin, setLabWaveOrigin] = useState<ScreenPoint | null>(null)
   const [wasCovered, setWasCovered] = useState(isCovered)
   const [isAchievementsOpen, setIsAchievementsOpen] = useState(false)
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const cheatClicks = useRef({ count: 0, lastAtMs: 0 })
   const progress = useStore(progressStore)
   const stops = worldStops(progress)
@@ -44,7 +51,10 @@ export function MapScreen({
 
   if (wasCovered !== isCovered) {
     setWasCovered(isCovered)
-    if (!isCovered) setTravel(null)
+    if (!isCovered) {
+      setTravel(null)
+      setLabWaveOrigin(null)
+    }
   }
 
   function countCheatClick(event: MouseEvent) {
@@ -57,18 +67,23 @@ export function MapScreen({
 
   return (
     <div inert={isCovered} className="contents">
-      <main inert={travel !== null} className="relative h-full overflow-clip">
+      <main
+        inert={travel !== null || labWaveOrigin !== null}
+        className="relative h-full overflow-clip"
+      >
         <WorldMap
           stops={stops}
           dockedIndex={dockedStopIndex(stops, progress.shipWorldId)}
           travelWorldId={travel?.worldId ?? null}
-          initialWorldId={initialWorldId}
+          initialDestination={initialDestination}
+          isLabUnlocked={isLabUnlocked(progress)}
           isCovered={isCovered}
-          onInitialWorldShown={onInitialWorldShown}
+          onInitialDestinationShown={onInitialDestinationShown}
           onWorldChosen={(worldId) => setTravel({ worldId, planetCenter: null, isClosing: false })}
           onWorldLanded={(worldId, planetCenter) =>
             setTravel({ worldId, planetCenter, isClosing: false })
           }
+          onLabChosen={setLabWaveOrigin}
         />
         <header className="pointer-events-none absolute top-8 left-10 z-10">
           <h1 className="text-display text-yellow text-shadow-title font-bold uppercase">
@@ -83,13 +98,20 @@ export function MapScreen({
           </h1>
           <p className="text-foreground-muted mt-2 ml-1">{t('map.tagline')}</p>
         </header>
-        <Button
-          variant="secondary"
-          className="absolute top-8 right-9 z-10"
-          onClick={() => setIsAchievementsOpen(true)}
-        >
-          {t('map.achievements')}
-        </Button>
+        <div className="absolute top-8 right-9 z-10 flex gap-3">
+          <Button variant="secondary" onClick={() => setIsAchievementsOpen(true)}>
+            {t('map.achievements')}
+          </Button>
+          <Button
+            variant="secondary"
+            aria-label={t('menu.settings')}
+            title={t('menu.settings')}
+            className="w-11.5 px-0"
+            onClick={() => setIsSettingsOpen(true)}
+          >
+            <PixelIcon name="sliders" />
+          </Button>
+        </div>
         <MapGreeting
           stops={stops}
           areAllWorldsUnlocked={progress.areAllWorldsUnlocked}
@@ -100,10 +122,11 @@ export function MapScreen({
           earnedIds={progress.achievements}
           onClose={() => setIsAchievementsOpen(false)}
         />
+        <SettingsModal open={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} />
       </main>
       {travel?.planetCenter && travelStop && (
         <WaveLayer
-          wave={worldWave(travel.worldId, travel.planetCenter)}
+          wave={destinationWave(travel.worldId, travel.planetCenter)}
           isShown={!travel.isClosing}
           onSettled={(isShown) => {
             if (isShown) return
@@ -121,6 +144,18 @@ export function MapScreen({
             onStarted={() => onWorldStarted(travel.worldId)}
             onBack={() => setTravel({ ...travel, isClosing: true })}
           />
+        </WaveLayer>
+      )}
+      {labWaveOrigin && (
+        <WaveLayer
+          wave={destinationWave('lab', labWaveOrigin)}
+          isShown
+          onSettled={(isShown) => {
+            if (isShown) onLabStarted()
+          }}
+          className="fixed inset-0 z-30"
+        >
+          <div className="bg-page size-full" />
         </WaveLayer>
       )}
     </div>

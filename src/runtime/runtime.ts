@@ -1,4 +1,4 @@
-import type { Engine, WorldOptions } from '@src/engine/index.ts'
+import type { Engine, Region, Rule, WorldOptions } from '@src/engine/index.ts'
 import { createEngine, EngineError, isEngineError } from '@src/engine/index.ts'
 import type { BoardOptions } from '@src/runtime/boardController.ts'
 import { BoardController } from '@src/runtime/boardController.ts'
@@ -11,6 +11,14 @@ export type RuntimeState = { error: unknown; isContextLost: boolean }
 type FrameListener = (seconds: number) => void
 
 type RestoreListener = () => void
+
+export type PreviewOptions = {
+  width: number
+  height: number
+  rule: Rule
+  state: Float32Array
+  steps: number
+}
 
 const MAX_PIXEL_RATIO = 2
 const MAX_ELAPSED_SECONDS = 0.25
@@ -49,6 +57,17 @@ export class Runtime extends Store<RuntimeState> {
     this.simulations.add(simulation)
 
     return simulation
+  }
+
+  async previewRegion({ width, height, rule, state, steps }: PreviewOptions): Promise<Region> {
+    const world = this.engine.createWorld({ width, height, rule })
+    try {
+      world.clear({ state })
+      world.step(steps)
+      return await world.readRegion()
+    } finally {
+      world.dispose()
+    }
   }
 
   removeSimulation(simulation: Simulation) {

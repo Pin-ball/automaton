@@ -48,6 +48,26 @@ export const SHIP_COLORS: Record<string, string> = {
   E: YELLOW,
 }
 
+export const LAB_COLORS = {
+  accent: '#b9a2ff',
+  hull: '#d6cddb',
+  hullShade: '#8a7f9c',
+  panel: '#3e3a8c',
+  panelLine: '#7b72d8',
+  light: YELLOW,
+}
+
+export const LOCKED_LAB_COLORS = {
+  accent: BORDER,
+  hull: BORDER,
+  hullShade: FAINT_BORDER,
+  panel: '#17121d',
+  panelLine: FAINT_BORDER,
+  light: BORDER,
+}
+
+export type LabColors = typeof LAB_COLORS
+
 export const PLANET_COLORS: Record<WorldId, PlanetColors> = {
   firstLight: { surface: '#3d3080', life: [YELLOW], accent: YELLOW },
   gliderYard: { surface: '#20407e', life: [CYAN], accent: CYAN },

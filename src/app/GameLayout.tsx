@@ -1,65 +1,72 @@
-import type { LevelLayer } from '@src/app/levelLayer.ts'
-import { loadLevelRoute } from '@src/app/loadLevelRoute.ts'
+import { loadLabRoute, loadLevelRoute } from '@src/app/loadRoutes.ts'
 import { PATHS, worldPath } from '@src/app/paths.ts'
+import type { ScreenLayer } from '@src/app/screenLayer.ts'
+import { destinationWave } from '@src/features/map/destinationWave.ts'
 import { MapScreen } from '@src/features/map/MapScreen.tsx'
-import { worldWave } from '@src/features/map/worldWave.ts'
-import type { WorldId } from '@src/game/worlds.ts'
+import type { Destination } from '@src/game/destination.ts'
 import type { ScreenPoint } from '@src/ui/screen.ts'
 import { WaveLayer } from '@src/ui/WaveLayer.tsx'
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation, useMatch, useNavigate } from 'react-router'
 
-type Leaving = { pathname: string; worldId: WorldId; planetCenter: ScreenPoint | null }
+type Leaving = { pathname: string; destination: Destination; spotCenter: ScreenPoint | null }
 
 export function GameLayout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const worldMatch = useMatch(PATHS.world)
+  const labMatch = useMatch(PATHS.lab)
+  const isScreenShown = worldMatch !== null || labMatch !== null
   const [enteringPathname, setEnteringPathname] = useState<string | null>(null)
   const [leaving, setLeaving] = useState<Leaving | null>(null)
 
-  if (enteringPathname && worldMatch && enteringPathname !== pathname) setEnteringPathname(null)
+  if (enteringPathname && isScreenShown && enteringPathname !== pathname) {
+    setEnteringPathname(null)
+  }
   if (leaving && leaving.pathname !== pathname) setLeaving(null)
 
   const isEntering = enteringPathname === pathname
   const currentLeaving = leaving?.pathname === pathname ? leaving : null
-  const isMapMounted = worldMatch === null || isEntering || currentLeaving !== null
-  const levelLayer: LevelLayer = {
+  const isMapMounted = !isScreenShown || isEntering || currentLeaving !== null
+  const screenLayer: ScreenLayer = {
     isLeaving: currentLeaving !== null,
     onEntered: () => setEnteringPathname(null),
-    leave: (worldId) => {
-      if (!currentLeaving) setLeaving({ pathname, worldId, planetCenter: null })
+    leave: (destination) => {
+      if (!currentLeaving) setLeaving({ pathname, destination, spotCenter: null })
     },
+  }
+
+  function enter(path: string) {
+    setEnteringPathname(path)
+    navigate(path)
   }
 
   useEffect(() => {
     loadLevelRoute().catch(() => undefined)
+    loadLabRoute().catch(() => undefined)
   }, [])
 
   return (
     <>
       {isMapMounted && (
         <MapScreen
-          isCovered={worldMatch !== null}
-          initialWorldId={currentLeaving?.worldId ?? null}
-          onInitialWorldShown={(planetCenter) =>
-            setLeaving((current) => current && { ...current, planetCenter })
+          isCovered={isScreenShown}
+          initialDestination={currentLeaving?.destination ?? null}
+          onInitialDestinationShown={(spotCenter) =>
+            setLeaving((current) => current && { ...current, spotCenter })
           }
-          onWorldStarted={(worldId) => {
-            const path = worldPath(worldId)
-            setEnteringPathname(path)
-            navigate(path)
-          }}
+          onWorldStarted={(worldId) => enter(worldPath(worldId))}
+          onLabStarted={() => enter(PATHS.lab)}
         />
       )}
-      {worldMatch && (
+      {isScreenShown && (
         <WaveLayer
           wave={
-            currentLeaving?.planetCenter
-              ? worldWave(currentLeaving.worldId, currentLeaving.planetCenter)
+            currentLeaving?.spotCenter
+              ? destinationWave(currentLeaving.destination, currentLeaving.spotCenter)
               : null
           }
-          isShown={!currentLeaving?.planetCenter}
+          isShown={!currentLeaving?.spotCenter}
           isInitiallyShown
           onSettled={(isShown) => {
             if (!isShown) navigate(PATHS.map)
@@ -67,7 +74,7 @@ export function GameLayout() {
           className="fixed inset-0 z-40"
         >
           <div className="bg-page size-full">
-            <Outlet context={levelLayer} />
+            <Outlet context={screenLayer} />
           </div>
         </WaveLayer>
       )}

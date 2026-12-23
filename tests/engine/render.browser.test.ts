@@ -13,6 +13,7 @@ const BACKGROUND: PixelRgb = [0, 0, 16]
 const GRID: PixelRgb = [0, 0, 32]
 const OUTSIDE: PixelRgb = [0, 255, 0]
 const HIGHLIGHT: PixelRgb = [0, 255, 255]
+const ERASE_HIGHLIGHT: PixelRgb = [255, 128, 0]
 const BORN: PixelRgb = [255, 255, 0]
 const ALIVE_DIGIT: PixelRgb = [16, 0, 0]
 const OTHER_DIGIT: PixelRgb = [255, 0, 255]
@@ -94,6 +95,36 @@ describe('binary rules', () => {
     expect(pixel(5, 5)).toEqual(BACKGROUND)
   })
 
+  it('outlines the brush across connected edges and cuts it at closed edges', () => {
+    const brushOutline = { x: 0, y: 5, radius: 1.5, isErasing: false }
+
+    createWorld({ ...presets.conway, edge: 'wrap' }).render(view({ brushOutline }))
+
+    expect(pixel(91, 55)).toEqual(HIGHLIGHT)
+    expect(pixel(1, 55)).not.toEqual(HIGHLIGHT)
+
+    createWorld({ ...presets.conway, edge: 'bounded' }).render(
+      view({ brushOutline: { ...brushOutline, isErasing: true } }),
+    )
+
+    expect(pixel(1, 55)).toEqual(ERASE_HIGHLIGHT)
+    expect(pixel(91, 55)).toEqual(BACKGROUND)
+  })
+
+  it('draws the stamp preview across connected edges and cuts it at closed edges', () => {
+    const stamp = { x: 9, y: 5, cells: { width: 2, height: 1, state: Float32Array.of(1, 1) } }
+
+    createWorld({ ...presets.conway, edge: 'wrap' }).render(view({ stamp }))
+
+    expect(pixel(95, 55)).toEqual(HIGHLIGHT)
+    expect(pixel(5, 55)).toEqual(HIGHLIGHT)
+
+    createWorld({ ...presets.conway, edge: 'bounded' }).render(view({ stamp }))
+
+    expect(pixel(95, 55)).toEqual(HIGHLIGHT)
+    expect(pixel(5, 55)).toEqual(BACKGROUND)
+  })
+
   it('writes neighbor counts, the birth count apart', () => {
     const world = createWorld()
     place(world, 3, 5, blinker)
@@ -106,7 +137,7 @@ describe('binary rules', () => {
     expect(cellColors(4, 1)).toEqual([BACKGROUND.join(','), GRID.join(',')].sort())
   })
 
-  it('fades the cells that just died with the trail color', () => {
+  it('fades the cells that just died with the trail color, unless trails are hidden', () => {
     const world = createWorld()
     place(world, 3, 5, blinker)
     world.step()
@@ -116,6 +147,10 @@ describe('binary rules', () => {
     const [red, green, blue] = pixel(35, 55)
     expect([red, green]).toEqual([0, 0])
     expect(blue).toBeCloseTo(112, -1)
+
+    world.render(view({ trails: false }))
+
+    expect(pixel(35, 55)).toEqual(BACKGROUND)
   })
 })
 

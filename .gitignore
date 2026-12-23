@@ -15,6 +15,7 @@ dist-ssr/
 # Logs
 *.log
 npm-debug.log*
+.playwright-mcp
 
 # Editor / OS
 .vscode/*

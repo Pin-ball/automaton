@@ -1,5 +1,6 @@
 import type { Marker } from '@src/features/map/mapMarkers.ts'
 import { isMarkerUnlocked } from '@src/features/map/mapMarkers.ts'
+import { LAB_UNLOCK_WORLD_ID } from '@src/game/progress.ts'
 import { formatClock } from '@src/ui/clock.ts'
 import { cn } from '@src/ui/cn.ts'
 import { Panel } from '@src/ui/Panel.tsx'
@@ -87,6 +88,16 @@ function markerTexts(marker: Marker, t: TFunction): MarkerTexts {
         note: t('map.challenge.comingSoon'),
       }
     }
+    case 'lab':
+      return {
+        kindLabel: t('map.lab.label'),
+        form: t('map.lab.caption'),
+        name: t('map.lab.name'),
+        line: marker.isUnlocked
+          ? t('map.lab.line')
+          : t('map.lab.locked', { world: t(`worlds.${LAB_UNLOCK_WORLD_ID}.name`) }),
+        note: null,
+      }
   }
 }
 
@@ -105,7 +116,7 @@ export function MapMarker({
   const { spot } = marker
   const texts = markerTexts(marker, t)
   const isUnlocked = isMarkerUnlocked(marker)
-  const isChallenge = marker.kind === 'challenge'
+  const isSatellite = marker.kind === 'challenge' || marker.kind === 'lab'
   const stars = marker.kind === 'world' && isUnlocked ? marker.stop.stars : null
   const labelRevealClassName = labelDelayMs !== null && 'motion-safe:animate-fade-in'
   const labelRevealStyle =
@@ -139,7 +150,7 @@ export function MapMarker({
           className="grid place-items-center"
           style={{ width: 2 * spot.radius, height: 2 * spot.radius }}
         >
-          {!isUnlocked && !isChallenge && (
+          {!isUnlocked && !isSatellite && (
             <span
               className={cn('text-border font-bold', labelRevealClassName)}
               style={{ fontSize: spot.radius * GLYPH_SIZE_SHARE, ...labelRevealStyle }}
@@ -163,7 +174,7 @@ export function MapMarker({
           )}
           <b
             className={cn(
-              isChallenge ? 'text-sm' : 'text-base',
+              isSatellite ? 'text-sm' : 'text-base',
               isUnlocked ? (isActive ? 'text-yellow' : 'text-foreground') : 'text-foreground-dim',
             )}
           >

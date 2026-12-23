@@ -1,5 +1,5 @@
 import type { CellInspection, Interval, Rule } from '@src/engine/index.ts'
-import { coachTargetProps } from '@src/features/level/coachTarget.ts'
+import { coachTargetProps } from '@src/features/coach/coachTarget.ts'
 import { NeighborhoodGrid } from '@src/features/level/NeighborhoodGrid.tsx'
 import type { CellVerdict } from '@src/game/cellVerdict.ts'
 import { cellVerdict } from '@src/game/cellVerdict.ts'

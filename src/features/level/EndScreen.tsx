@@ -13,20 +13,24 @@ type EndScreenProps = {
   run: ClearedRun | null
   achievements: readonly AchievementId[]
   canGoToNextWorld: boolean
+  canOpenLab: boolean
   onNextWorld: () => void
   onStay: () => void
   onRestart: () => void
   onMap: () => void
+  onOpenLab: () => void
 }
 
 export function EndScreen({
   run,
   achievements,
   canGoToNextWorld,
+  canOpenLab,
   onNextWorld,
   onStay,
   onRestart,
   onMap,
+  onOpenLab,
 }: EndScreenProps) {
   const { t } = useTranslation()
 
@@ -77,6 +81,11 @@ export function EndScreen({
             <Button variant="secondary" onClick={onRestart}>
               {t('level.end.restart')}
             </Button>
+            {canOpenLab && (
+              <Button variant="secondary" onClick={onOpenLab}>
+                {t('level.end.lab')}
+              </Button>
+            )}
             <Button variant="secondary" onClick={onMap}>
               {t('level.end.map')}
             </Button>

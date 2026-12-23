@@ -1,4 +1,4 @@
-import { coachTargetProps } from '@src/features/level/coachTarget.ts'
+import { coachTargetProps } from '@src/features/coach/coachTarget.ts'
 import type { Level } from '@src/game/level.ts'
 import { starsFor } from '@src/game/progress.ts'
 import type { GameWorld } from '@src/game/worlds.ts'
@@ -6,6 +6,7 @@ import { useStoreValue } from '@src/runtime/react/useStoreState.ts'
 import { Button } from '@src/ui/Button.tsx'
 import { formatClock } from '@src/ui/clock.ts'
 import { Panel } from '@src/ui/Panel.tsx'
+import { PixelIcon } from '@src/ui/PixelIcon.tsx'
 import { Stars } from '@src/ui/Stars.tsx'
 import { useTranslation } from 'react-i18next'
 
@@ -13,14 +14,6 @@ type LevelHeaderProps = {
   world: GameWorld
   level: Level | null
   onMenuOpen: () => void
-}
-
-function MenuIcon() {
-  return (
-    <svg viewBox="0 0 7 6" className="size-4" shapeRendering="crispEdges" aria-hidden>
-      <path fill="currentColor" d="M0 0h7v1H0zM0 2.5h7v1H0zM0 5h7v1H0z" />
-    </svg>
-  )
 }
 
 export function LevelHeader({ world, level, onMenuOpen }: LevelHeaderProps) {
@@ -37,7 +30,7 @@ export function LevelHeader({ world, level, onMenuOpen }: LevelHeaderProps) {
         title={t('level.menu')}
         onClick={onMenuOpen}
       >
-        <MenuIcon />
+        <PixelIcon name="menu" />
       </Button>
       <h1 className="text-yellow line-clamp-2 min-h-[2lh] min-w-0 flex-1 content-center text-lg leading-tight font-bold">
         {t(`worlds.${world.id}.name`)}

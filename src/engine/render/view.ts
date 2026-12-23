@@ -20,7 +20,31 @@ export const viewSchema = z.object({
   pixelRatio: coordinate.positive().default(1),
   palette: z.custom<Palette>((value) => typeof value === 'object' && value !== null),
   highlightedCell: z.object({ x: z.number().int(), y: z.number().int() }).nullable().default(null),
+  brushOutline: z
+    .object({
+      x: z.number().int(),
+      y: z.number().int(),
+      radius: coordinate.positive(),
+      isErasing: z.boolean(),
+    })
+    .nullable()
+    .default(null),
+  stamp: z
+    .object({
+      x: z.number().int(),
+      y: z.number().int(),
+      cells: z
+        .object({
+          width: z.number().int().positive(),
+          height: z.number().int().positive(),
+          state: z.custom<Float32Array>((value) => value instanceof Float32Array),
+        })
+        .refine(({ width, height, state }) => state.length === width * height),
+    })
+    .nullable()
+    .default(null),
   neighborCounts: z.boolean().default(false),
+  trails: z.boolean().default(true),
 })
 
 export type View = z.input<typeof viewSchema>
@@ -28,6 +52,8 @@ export type View = z.input<typeof viewSchema>
 type ParsedView = z.output<typeof viewSchema>
 
 export type ViewRect = View['rect']
+
+export type StampCells = NonNullable<ParsedView['stamp']>['cells']
 
 export type Camera = View['camera']
 
@@ -88,7 +114,7 @@ export function renderUniforms(
   trailFade: TrailFade,
   bufferHeight: number,
 ): Record<string, unknown> {
-  const { rect, camera, pixelRatio, highlightedCell } = view
+  const { rect, camera, pixelRatio, highlightedCell, brushOutline, stamp } = view
   const stateKind = stateKindOf(rule)
   return {
     uEdge: EDGE[rule.edge],
@@ -99,6 +125,10 @@ export function renderUniforms(
     uPixelRatio: pixelRatio,
     uCamera: [camera.x, camera.y, camera.cellSize],
     uHighlightedCell: highlightedCell ? [highlightedCell.x, highlightedCell.y] : [-1, -1],
+    uBrushOutline: brushOutline ? [brushOutline.x, brushOutline.y, brushOutline.radius] : [0, 0, 0],
+    uBrushErasing: brushOutline?.isErasing ?? false,
+    uStampRect: stamp ? [stamp.x, stamp.y, stamp.cells.width, stamp.cells.height] : [0, 0, 0, 0],
+    uTrails: view.trails,
     uNeighborCounts: view.neighborCounts && hasEightNeighbors(rule),
     ...paletteUniforms(view.palette),
   }

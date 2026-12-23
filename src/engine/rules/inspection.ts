@@ -1,3 +1,4 @@
+import { gaussianGrowth } from '@src/engine/rules/growth.ts'
 import { kernelTaps } from '@src/engine/rules/kernel.ts'
 import type { Rule } from '@src/engine/rules/rule.ts'
 import { isWithin } from '@src/engine/rules/table.ts'
@@ -29,8 +30,7 @@ function growthOf(rule: Rule, value: number, sum: number): number {
     return (isWithin(Math.round(sum), intervals) ? 1 : 0) - value
   }
 
-  const delta = sum - growth.mu
-  return 2 * Math.exp(-(delta * delta) / (2 * growth.sigma * growth.sigma)) - 1
+  return gaussianGrowth(sum, growth.mu, growth.sigma)
 }
 
 function nextValue(rule: Rule, value: number, growth: number): number {

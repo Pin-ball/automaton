@@ -8,5 +8,6 @@ export const WORLD_PALETTE: Palette = {
   trail: '#ff6b81',
   gradient: ['#09080c', '#1f1238', '#6e2a52', '#ff7a7a', '#ffe7a8'],
   highlight: '#5fd8ff',
+  eraseHighlight: '#ff6b81',
   neighborCount: { alive: '#2a1d00', born: '#ffd166', other: '#6c6a74' },
 }

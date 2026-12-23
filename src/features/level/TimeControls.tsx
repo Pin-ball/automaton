@@ -1,4 +1,4 @@
-import { coachTargetProps } from '@src/features/level/coachTarget.ts'
+import { coachTargetProps } from '@src/features/coach/coachTarget.ts'
 import { Button } from '@src/ui/Button.tsx'
 import { FixedWidthLabel } from '@src/ui/FixedWidthLabel.tsx'
 import { Kbd } from '@src/ui/Kbd.tsx'
@@ -37,7 +37,7 @@ export function TimeControls({
           labels={[t('level.run'), t('level.freeze')]}
           label={isRunning ? t('level.freeze') : t('level.run')}
         />
-        <Kbd>{t('level.spaceKey')}</Kbd>
+        <Kbd>{t('keys.space')}</Kbd>
       </Button>
       <Button
         variant="secondary"

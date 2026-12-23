@@ -31,7 +31,9 @@ export type StateKind = 'binary' | 'discrete' | 'continuous'
 
 export const STATE_KIND: Record<StateKind, number> = { binary: 0, discrete: 1, continuous: 2 }
 
-export const GRADIENT_STOPS = 5
+export const GRADIENT_AT = [0, 0.12, 0.4, 0.75, 1] as const
+
+export const GRADIENT_STOPS = GRADIENT_AT.length
 
 export const DEFINES = [
   `#define PACK_WIDTH ${PACK_WIDTH}`,
@@ -51,6 +53,8 @@ export const DEFINES = [
   `#define ADAPT_THRESHOLD ${ADAPTATION.threshold}`,
   `#define STATE_BINARY ${STATE_KIND.binary}`,
   `#define STATE_DISCRETE ${STATE_KIND.discrete}`,
+  `#define STATE_CONTINUOUS ${STATE_KIND.continuous}`,
   `#define GRADIENT_STOPS ${GRADIENT_STOPS}`,
+  `#define GRADIENT_AT_VALUES ${GRADIENT_AT.map((at) => at.toFixed(2)).join(', ')}`,
   '',
 ].join('\n')

@@ -1,6 +1,8 @@
 import type { Spot } from '@src/features/map/mapLayout.ts'
-import { challengeSpot, SLOT_COUNT, slotSpot } from '@src/features/map/mapLayout.ts'
+import { challengeSpot, labSpot, SLOT_COUNT, slotSpot } from '@src/features/map/mapLayout.ts'
 import type { WorldStop } from '@src/features/map/mapStops.ts'
+import { stopIndexOf } from '@src/features/map/mapStops.ts'
+import { LAB_UNLOCK_WORLD_ID } from '@src/game/progress.ts'
 import type { Challenge } from '@src/game/worlds.ts'
 import { challenges } from '@src/game/worlds.ts'
 import type { ScreenSize } from '@src/ui/screen.ts'
@@ -17,8 +19,29 @@ export type Marker =
       worldStop: WorldStop
       worldSpot: Spot
     }
+  | { kind: 'lab'; key: 'lab'; spot: Spot; worldSpot: Spot; isUnlocked: boolean }
 
-export function mapMarkers(stops: readonly WorldStop[], viewport: ScreenSize): Marker[] {
+function labMarker(
+  stops: readonly WorldStop[],
+  viewport: ScreenSize,
+  isLabUnlocked: boolean,
+): Marker {
+  const worldSpot = slotSpot(stopIndexOf(stops, LAB_UNLOCK_WORLD_ID), viewport)
+
+  return {
+    kind: 'lab',
+    key: 'lab',
+    spot: labSpot(worldSpot, viewport),
+    worldSpot,
+    isUnlocked: isLabUnlocked,
+  }
+}
+
+export function mapMarkers(
+  stops: readonly WorldStop[],
+  viewport: ScreenSize,
+  isLabUnlocked: boolean,
+): Marker[] {
   const worldMarkers = stops.map(
     (stop, worldIndex): Marker => ({
       kind: 'world',
@@ -57,11 +80,16 @@ export function mapMarkers(stops: readonly WorldStop[], viewport: ScreenSize): M
     ]
   })
 
-  return [...worldMarkers, ...comingSoonMarkers, ...challengeMarkers].sort(
-    (first, second) => first.spot.x - second.spot.x,
-  )
+  return [
+    ...worldMarkers,
+    ...comingSoonMarkers,
+    ...challengeMarkers,
+    labMarker(stops, viewport, isLabUnlocked),
+  ].sort((first, second) => first.spot.x - second.spot.x)
 }
 
 export function isMarkerUnlocked(marker: Marker): boolean {
+  if (marker.kind === 'lab') return marker.isUnlocked
+
   return marker.kind === 'world' && marker.stop.isUnlocked
 }

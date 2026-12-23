@@ -1,10 +1,12 @@
-import { inspectCell, isEngineError } from '@src/engine/index.ts'
+import { inspectCell } from '@src/engine/index.ts'
+import { CoachOverlay } from '@src/features/coach/CoachOverlay.tsx'
+import type { CoachTarget } from '@src/features/coach/coachTarget.ts'
+import { coachTargetProps } from '@src/features/coach/coachTarget.ts'
 import { AchievementBanner } from '@src/features/level/AchievementBanner.tsx'
-import { CoachOverlay } from '@src/features/level/CoachOverlay.tsx'
-import { coachTargetProps } from '@src/features/level/coachTarget.ts'
 import { EndScreen } from '@src/features/level/EndScreen.tsx'
 import { KernelPanel } from '@src/features/level/KernelPanel.tsx'
 import { LevelHeader } from '@src/features/level/LevelHeader.tsx'
+import type { PauseMenuView } from '@src/features/level/PauseMenu.tsx'
 import { PauseMenu } from '@src/features/level/PauseMenu.tsx'
 import { TaskList } from '@src/features/level/TaskList.tsx'
 import type { TimeControl } from '@src/features/level/TimeControls.tsx'
@@ -15,7 +17,8 @@ import { useRunAchievements } from '@src/features/level/useRunAchievements.ts'
 import { isPointingAtGun } from '@src/game/gun.ts'
 import type { WorldSize } from '@src/game/worldSetup.ts'
 import { worldSize } from '@src/game/worldSetup.ts'
-import type { CoachTarget, GameWorld } from '@src/game/worlds.ts'
+import type { GameWorld } from '@src/game/worlds.ts'
+import { BoardStatus } from '@src/layout/BoardStatus.tsx'
 import { useIsScreenTooSmall } from '@src/layout/useIsScreenTooSmall.ts'
 import { rules } from '@src/rules/catalog.ts'
 import { Board } from '@src/runtime/react/Board.tsx'
@@ -27,28 +30,30 @@ import { animationsFinished } from '@src/ui/animationsFinished.ts'
 import { cn } from '@src/ui/cn.ts'
 import { hasModifier } from '@src/ui/keyboard.ts'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 
 type LevelScreenProps = {
   world: GameWorld
   canGoToNextWorld: boolean
+  canOpenLab: boolean
   isLeaving: boolean
   onEntered: () => void
   onNextWorld: () => void
   onRestart: () => void
   onMap: () => void
+  onOpenLab: () => void
 }
 
 export function LevelScreen({
   world,
   canGoToNextWorld,
+  canOpenLab,
   isLeaving,
   onEntered,
   onNextWorld,
   onRestart,
   onMap,
+  onOpenLab,
 }: LevelScreenProps) {
-  const { t } = useTranslation()
   const { error, isContextLost } = useRuntime()
   const boardFrameRef = useRef<HTMLDivElement>(null)
   const boardAreaRef = useRef<HTMLDivElement>(null)
@@ -57,9 +62,10 @@ export function LevelScreen({
   const [arePanelsBooted, setArePanelsBooted] = useState(false)
   const [size, setSize] = useState<WorldSize | null>(null)
   const [hoveredCell, setHoveredCell] = useState<Cell | null>(null)
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [menuView, setMenuView] = useState<PauseMenuView | null>(null)
   const [isStaying, setIsStaying] = useState(false)
   const [pressedControl, setPressedControl] = useState<TimeControl | null>(null)
+  const [isWindowBlurred, setIsWindowBlurred] = useState(false)
   const runAchievements = useRunAchievements()
   const { game, clearedRun } = useLevelGame(world, size)
   const simulationState = useSimulationState(game?.simulation ?? null)
@@ -72,8 +78,13 @@ export function LevelScreen({
     hoveredCell && region ? inspectCell(rule, region, hoveredCell.x, hoveredCell.y) : null
   const isScreenTooSmall = useIsScreenTooSmall()
   const isBooted = isFrameBooted && arePanelsBooted
-  const isPaused = isMenuOpen || isScreenTooSmall || isLeaving || isContextLost
   const isEndScreenOpen = clearedRun !== null && !isStaying
+  const isPaused =
+    menuView !== null ||
+    isScreenTooSmall ||
+    isLeaving ||
+    isContextLost ||
+    (isEndScreenOpen && isWindowBlurred)
   const canShowDialogs = !isScreenTooSmall && !isLeaving
   const isPlaying = isBooted && game !== null && !isPaused && !isEndScreenOpen && !error
   const bootAnimation = !isBooted && 'motion-safe:animate-boot motion-reduce:animate-fade-in'
@@ -136,20 +147,29 @@ export function LevelScreen({
       game.step()
     } else if (event.key === 'Escape') {
       event.preventDefault()
-      setIsMenuOpen(true)
+      setMenuView('menu')
     }
+  })
+
+  const pauseOnBlur = useEffectEvent(() => {
+    setPressedControl(null)
+    setIsWindowBlurred(true)
+    if (isPlaying) setMenuView('menu')
   })
 
   useEffect(() => {
     const releaseControl = () => setPressedControl(null)
+    const resumeOnFocus = () => setIsWindowBlurred(false)
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', releaseControl)
-    window.addEventListener('blur', releaseControl)
+    window.addEventListener('blur', pauseOnBlur)
+    window.addEventListener('focus', resumeOnFocus)
 
     return () => {
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', releaseControl)
-      window.removeEventListener('blur', releaseControl)
+      window.removeEventListener('blur', pauseOnBlur)
+      window.removeEventListener('focus', resumeOnFocus)
     }
   }, [])
 
@@ -164,28 +184,17 @@ export function LevelScreen({
         {...coachTargetProps('board')}
       >
         <div ref={boardAreaRef} className="relative size-full">
-          {error ? (
-            <p className="text-coral p-4">
-              {t(isEngineError(error, 'unsupported') ? 'level.unsupported' : 'level.error')}
-            </p>
-          ) : (
-            size &&
-            isFrameBooted && (
-              <Board
-                simulation={game?.simulation ?? null}
-                brush={brush}
-                showNeighborCounts
-                onHoveredCellChange={setHoveredCell}
-                onPaint={game?.recordPaint}
-                className="size-full"
-              />
-            )
+          {!error && size && isFrameBooted && (
+            <Board
+              simulation={game?.simulation ?? null}
+              brush={brush}
+              showNeighborCounts
+              onHoveredCellChange={setHoveredCell}
+              onPaint={game?.recordPaint}
+              className="size-full"
+            />
           )}
-          {isContextLost && !error && (
-            <p className="text-foreground-dim absolute inset-0 grid place-items-center p-4 text-center">
-              {t('level.contextLost')}
-            </p>
-          )}
+          <BoardStatus error={error} isContextLost={isContextLost} />
         </div>
         <AchievementBanner achievements={runAchievements} />
       </div>
@@ -195,7 +204,7 @@ export function LevelScreen({
           className={cn('contents [--boot-order:1]', panelBootAnimation)}
           inert={isLocked('head')}
         >
-          <LevelHeader world={world} level={level} onMenuOpen={() => setIsMenuOpen(true)} />
+          <LevelHeader world={world} level={level} onMenuOpen={() => setMenuView('menu')} />
         </div>
         <div
           className={cn('contents [--boot-order:2]', panelBootAnimation)}
@@ -231,9 +240,11 @@ export function LevelScreen({
 
       <CoachOverlay coach={coach} isSuspended={!isPlaying} />
       <PauseMenu
-        open={isMenuOpen && canShowDialogs}
+        view={canShowDialogs ? menuView : null}
         canGoToNextWorld={canGoToNextWorld && clearedRun !== null}
-        onResume={() => setIsMenuOpen(false)}
+        onResume={() => setMenuView(null)}
+        onSettingsOpen={() => setMenuView('settings')}
+        onSettingsClose={() => setMenuView('menu')}
         onNextWorld={onNextWorld}
         onRestart={onRestart}
         onMap={onMap}
@@ -242,10 +253,12 @@ export function LevelScreen({
         run={isEndScreenOpen && canShowDialogs ? clearedRun : null}
         achievements={runAchievements}
         canGoToNextWorld={canGoToNextWorld}
+        canOpenLab={canOpenLab}
         onNextWorld={onNextWorld}
         onStay={() => setIsStaying(true)}
         onRestart={onRestart}
         onMap={onMap}
+        onOpenLab={onOpenLab}
       />
     </main>
   )

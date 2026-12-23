@@ -9,6 +9,8 @@ const PROGRESS_VERSION = 1
 
 const MAX_STARS = 3
 
+export const LAB_UNLOCK_WORLD_ID: WorldId = 'firstLight'
+
 const WORLD_IDS = worlds.map(({ id }) => id)
 
 const worldProgressSchema = z.object({
@@ -21,6 +23,7 @@ const progressDataSchema = z.object({
   achievements: z.array(z.enum(achievementIds)).readonly(),
   areAllWorldsUnlocked: z.boolean().catch(false),
   shipWorldId: z.enum(WORLD_IDS).nullable().catch(null),
+  hasSeenLabTour: z.boolean().catch(false),
 })
 
 export type ProgressData = z.infer<typeof progressDataSchema>
@@ -37,6 +40,7 @@ type ProgressActions = {
   recordWorldCleared: (id: WorldId, seconds: number) => ClearedRun
   unlockAllWorlds: () => void
   dockShip: (id: WorldId) => void
+  finishLabTour: () => void
   reset: () => void
 }
 
@@ -47,6 +51,7 @@ const EMPTY_PROGRESS: ProgressData = {
   achievements: [],
   areAllWorldsUnlocked: false,
   shipWorldId: null,
+  hasSeenLabTour: false,
 }
 
 export function starsFor(seconds: number, referenceSeconds: number): number {
@@ -66,6 +71,10 @@ export function isWorldUnlocked(progress: ProgressData, id: WorldId): boolean {
   const previous = WORLD_IDS[index - 1]
 
   return index === 0 || (previous !== undefined && isWorldCleared(progress, previous))
+}
+
+export function isLabUnlocked(progress: ProgressData): boolean {
+  return progress.areAllWorldsUnlocked || isWorldCleared(progress, LAB_UNLOCK_WORLD_ID)
 }
 
 function referenceSecondsOf(id: WorldId): number {
@@ -148,17 +157,25 @@ export function createProgressStore(storage: () => StateStorage) {
         },
         unlockAllWorlds: () => set({ areAllWorldsUnlocked: true }),
         dockShip: (id) => set({ shipWorldId: id }),
+        finishLabTour: () => set({ hasSeenLabTour: true }),
         reset: () => set(EMPTY_PROGRESS),
       }),
       {
         name: 'automaton:progress',
         version: PROGRESS_VERSION,
         storage: createJSONStorage(() => safeStorage(storage)),
-        partialize: ({ worlds: cleared, achievements, areAllWorldsUnlocked, shipWorldId }) => ({
+        partialize: ({
           worlds: cleared,
           achievements,
           areAllWorldsUnlocked,
           shipWorldId,
+          hasSeenLabTour,
+        }) => ({
+          worlds: cleared,
+          achievements,
+          areAllWorldsUnlocked,
+          shipWorldId,
+          hasSeenLabTour,
         }),
         migrate: () => EMPTY_PROGRESS,
         merge: (persisted, current) => {

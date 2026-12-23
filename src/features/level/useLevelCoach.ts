@@ -1,5 +1,5 @@
-import type { Coach, CoachMessage } from '@src/features/level/useCoach.ts'
-import { useCoach } from '@src/features/level/useCoach.ts'
+import type { Coach, CoachMessage } from '@src/features/coach/useCoach.ts'
+import { INTRO_DELAY_MS, useCoach } from '@src/features/coach/useCoach.ts'
 import type { LevelGame } from '@src/features/level/useLevelGame.ts'
 import type { CoachLine } from '@src/game/coach.ts'
 import { introLines, lineFocus, nextTaskLines, taskBriefLines } from '@src/game/coach.ts'
@@ -11,9 +11,8 @@ import { useTranslation } from 'react-i18next'
 
 type CoachedGame = Pick<LevelGame, 'level' | 'hold' | 'start'>
 
-type LevelCoach = { coach: Coach; askLuma: () => void }
+type LevelCoach = { coach: Coach<CoachLine>; askLuma: () => void }
 
-const INTRO_DELAY_MS = 480
 const NEXT_TASK_DELAY_MS = 700
 
 export function useLevelCoach(
@@ -23,7 +22,7 @@ export function useLevelCoach(
 ): LevelCoach {
   const { t } = useTranslation()
   const releaseGame = useRef<(() => void) | null>(null)
-  const coach = useCoach(onHandedOver, isSuspended)
+  const coach = useCoach(coachMessage, onHandedOver, isSuspended)
   const taskIndex = useStoreValue(game?.level ?? null, (state) => state.taskIndex, 0)
 
   function coachMessage(line: CoachLine): CoachMessage | null {
@@ -64,16 +63,15 @@ export function useLevelCoach(
     game?.start()
   }
 
-  function coachMessages(lines: readonly CoachLine[]): CoachMessage[] {
-    return lines.flatMap((line) => coachMessage(line) ?? [])
+  function hasMessage(lines: readonly CoachLine[]): boolean {
+    return lines.some((line) => coachMessage(line) !== null)
   }
 
   function queueLines(lines: readonly CoachLine[], delayMs: number) {
-    const messages = coachMessages(lines)
-    if (messages.length === 0) return
+    if (!hasMessage(lines)) return
 
     holdGame()
-    coach.queue(messages, delayMs)
+    coach.queue(lines, delayMs)
   }
 
   function isCleared(): boolean {
@@ -81,9 +79,9 @@ export function useLevelCoach(
   }
 
   const queueIntro = useEffectEvent(() => {
-    const messages = coachMessages(introLines(world, isCleared()))
+    const lines = introLines(world, isCleared())
 
-    coach.queue(messages, messages.length > 0 ? INTRO_DELAY_MS : 0)
+    coach.queue(lines, hasMessage(lines) ? INTRO_DELAY_MS : 0)
   })
 
   const queueNextTask = useEffectEvent((completedTaskIndex: number) => {

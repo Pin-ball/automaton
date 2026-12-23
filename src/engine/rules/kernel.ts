@@ -4,7 +4,7 @@ type Tap = { dx: number; dy: number; weight: number }
 
 const RING_CUTOFF = 1e-3
 
-function ringWeight(distance: number): number {
+export function ringWeight(distance: number): number {
   return Math.exp(4 - 1 / (distance * (1 - distance)))
 }
 

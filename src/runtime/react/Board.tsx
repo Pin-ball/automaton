@@ -1,4 +1,4 @@
-import type { PaintKind } from '@src/engine/index.ts'
+import type { PaintKind, RegionState } from '@src/engine/index.ts'
 import type { BoardController } from '@src/runtime/boardController.ts'
 import { useRuntime } from '@src/runtime/react/runtimeContext.ts'
 import type { Simulation } from '@src/runtime/simulation.ts'
@@ -8,7 +8,10 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 type BoardProps = {
   simulation: Simulation | null
   brush: Brush
+  stamp?: RegionState | null
   showNeighborCounts?: boolean
+  showBrushOutline?: boolean
+  showTrails?: boolean
   onHoveredCellChange?: (cell: Cell | null) => void
   onPaint?: (cells: readonly Cell[], kind: PaintKind) => void
   className?: string
@@ -17,7 +20,10 @@ type BoardProps = {
 export function Board({
   simulation,
   brush,
+  stamp = null,
   showNeighborCounts = false,
+  showBrushOutline = false,
+  showTrails = true,
   onHoveredCellChange,
   onPaint,
   className,
@@ -27,7 +33,16 @@ export function Board({
   const [controller, setController] = useState<BoardController | null>(null)
   const canPaint = !isContextLost
   const options = palette
-    ? { brush, palette, showNeighborCounts, onHoveredCellChange, onPaint }
+    ? {
+        brush,
+        stamp,
+        palette,
+        showNeighborCounts,
+        showBrushOutline,
+        showTrails,
+        onHoveredCellChange,
+        onPaint,
+      }
     : null
   const currentOptions = useEffectEvent(() => options)
 

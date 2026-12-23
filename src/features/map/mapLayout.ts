@@ -5,7 +5,7 @@ export type Spot = ScreenPoint & { radius: number }
 
 type StopPlacement = { offsetX: number; yShare: number; radius: number }
 
-type ChallengePlacement = { offsetX: number; offsetYShare: number; radius: number }
+type SatellitePlacement = { offsetX: number; offsetYShare: number; radius: number }
 
 export const MAP_PIXEL_PX = 2
 
@@ -23,12 +23,22 @@ const SLOT_PLACEMENTS: readonly StopPlacement[] = [
   { offsetX: 1790, yShare: 0.55, radius: 64 },
 ]
 
-const CHALLENGE_PLACEMENTS: Record<ChallengeId, ChallengePlacement> = {
+const CHALLENGE_PLACEMENTS: Record<ChallengeId, SatellitePlacement> = {
   gunDuel: { offsetX: 110, offsetYShare: 0.2, radius: 26 },
   deepShades: { offsetX: 112, offsetYShare: -0.22, radius: 24 },
 }
 
+const LAB_PLACEMENT: SatellitePlacement = { offsetX: -200, offsetYShare: 0, radius: 30 }
+
 export const SLOT_COUNT = SLOT_PLACEMENTS.length
+
+function satelliteSpot(placement: SatellitePlacement, worldSpot: Spot, viewport: ScreenSize): Spot {
+  return {
+    x: worldSpot.x + placement.offsetX,
+    y: worldSpot.y + placement.offsetYShare * viewport.height,
+    radius: placement.radius,
+  }
+}
 
 export function snapToPixel(value: number): number {
   return Math.round(value / MAP_PIXEL_PX) * MAP_PIXEL_PX
@@ -46,13 +56,11 @@ export function slotSpot(index: number, viewport: ScreenSize): Spot {
 }
 
 export function challengeSpot(id: ChallengeId, worldSpot: Spot, viewport: ScreenSize): Spot {
-  const placement = CHALLENGE_PLACEMENTS[id]
+  return satelliteSpot(CHALLENGE_PLACEMENTS[id], worldSpot, viewport)
+}
 
-  return {
-    x: worldSpot.x + placement.offsetX,
-    y: worldSpot.y + placement.offsetYShare * viewport.height,
-    radius: placement.radius,
-  }
+export function labSpot(worldSpot: Spot, viewport: ScreenSize): Spot {
+  return satelliteSpot(LAB_PLACEMENT, worldSpot, viewport)
 }
 
 export function mapWidth(viewport: ScreenSize): number {

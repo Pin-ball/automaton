@@ -5,6 +5,7 @@ import { generatePath } from 'react-router'
 export const PATHS = {
   map: '/',
   world: '/world/:worldSlug',
+  lab: '/lab',
 } as const
 
 function worldSlug(id: WorldId): string {

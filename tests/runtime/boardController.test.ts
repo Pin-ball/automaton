@@ -1,4 +1,4 @@
-import type { PaintOp } from '@src/engine/index.ts'
+import type { PaintOp, Rect, RegionState } from '@src/engine/index.ts'
 import { presets } from '@src/engine/index.ts'
 import { BoardController } from '@src/runtime/boardController.ts'
 import { Simulation } from '@src/runtime/simulation.ts'
@@ -10,9 +10,10 @@ const CELL_PX = 10
 const MOUSE = 1
 const OTHER_POINTER = 2
 
-function createBoard() {
+function createBoard(stamp: RegionState | null = null) {
   const reads: ((value: number) => void)[] = []
   const painted: PaintOp[] = []
+  const uploaded: Rect[] = []
   const hoveredCells: (Cell | null)[] = []
   const world = {
     width: 10,
@@ -38,6 +39,9 @@ function createBoard() {
     paint(ops: readonly PaintOp[]) {
       painted.push(...ops)
     },
+    upload(rect: Rect) {
+      uploaded.push(rect)
+    },
     step() {},
     dispose() {},
   }
@@ -49,6 +53,9 @@ function createBoard() {
     brush: { radius: 0.5, kind: 'set', eraseAbove: 0.5 },
     palette: PALETTE,
     showNeighborCounts: false,
+    showBrushOutline: false,
+    showTrails: true,
+    stamp,
     onHoveredCellChange: (cell) => hoveredCells.push(cell),
   })
   board.viewAt(1)
@@ -57,6 +64,7 @@ function createBoard() {
     board,
     simulation,
     painted,
+    uploaded,
     hoveredCells,
     resolveRead: (value: number) => reads.shift()?.(value),
   }
@@ -132,6 +140,17 @@ describe('BoardController', () => {
     board.movePointer(MOUSE, at(4), at(2), true)
 
     expect(paintedCells(painted)).toEqual(['2,2 set'])
+  })
+
+  it('places the stamp centred on the clicked cell instead of painting', () => {
+    const stamp = { width: 3, height: 1, state: new Float32Array([1, 1, 1]) }
+    const { board, painted, uploaded } = createBoard(stamp)
+
+    board.startStroke(MOUSE, at(5), at(5))
+    board.movePointer(MOUSE, at(7), at(5), true)
+
+    expect(uploaded).toEqual([{ x: 4, y: 5, width: 3, height: 1 }])
+    expect(painted).toEqual([])
   })
 
   it('paints nothing once disposed', async () => {

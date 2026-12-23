@@ -1,12 +1,14 @@
-import type { Camera, PaintKind, Palette, View, World } from '@src/engine/index.ts'
-import { cellAt, coverCamera, isEngineError } from '@src/engine/index.ts'
+import type { Camera, PaintKind, Palette, RegionState, View, World } from '@src/engine/index.ts'
+import { cellAt, coverCamera } from '@src/engine/index.ts'
+import { reportUnlessWorldGone } from '@src/runtime/reportUnlessWorldGone.ts'
 import type { Simulation } from '@src/runtime/simulation.ts'
-import type { Brush, Cell } from '@src/runtime/stroke.ts'
+import { stampOrigin, stampPieces } from '@src/runtime/stamp.ts'
+import type { Brush, Cell, WorldBounds } from '@src/runtime/stroke.ts'
 import { brushCells, cellsBetween, strokeKind, strokeOps } from '@src/runtime/stroke.ts'
 
 type BoardWorld = Pick<
   World,
-  'width' | 'height' | 'rule' | 'readRegion' | 'paint' | 'step' | 'dispose'
+  'width' | 'height' | 'rule' | 'readRegion' | 'paint' | 'upload' | 'step' | 'dispose'
 >
 
 type BoardElement = {
@@ -15,8 +17,11 @@ type BoardElement = {
 
 export type BoardOptions = {
   brush: Brush
+  stamp: RegionState | null
   palette: Palette
   showNeighborCounts: boolean
+  showBrushOutline: boolean
+  showTrails: boolean
   onHoveredCellChange?: (cell: Cell | null) => void
   onPaint?: (cells: readonly Cell[], kind: PaintKind) => void
 }
@@ -29,10 +34,6 @@ type Stroke = {
 }
 
 const NEIGHBOR_COUNTS_MIN_CELL_PX = 30
-
-function reportUnlessWorldGone(error: unknown) {
-  if (!isEngineError(error, 'contextLost') && !isEngineError(error, 'disposed')) reportError(error)
-}
 
 export class BoardController<TWorld extends BoardWorld = World> {
   readonly element: BoardElement
@@ -50,6 +51,8 @@ export class BoardController<TWorld extends BoardWorld = World> {
   }
 
   setOptions(options: BoardOptions) {
+    const isStampChanged = options.stamp !== this.options.stamp
+    if (options.brush.kind !== this.options.brush.kind || isStampChanged) this.stroke = null
     this.options = options
   }
 
@@ -59,22 +62,37 @@ export class BoardController<TWorld extends BoardWorld = World> {
 
     const rect = { x: bounds.left, y: bounds.top, width: bounds.width, height: bounds.height }
     const camera = coverCamera(this.simulation.world, rect, pixelRatio)
+    const { brush, palette, showBrushOutline, showNeighborCounts, showTrails } = this.options
+    const { hoveredCell } = this
+    const { stamp } = this.options
+    const brushCell = stamp ? null : hoveredCell
     this.camera = camera
 
     return {
       rect,
       camera,
       pixelRatio,
-      palette: this.options.palette,
-      highlightedCell: this.hoveredCell,
-      neighborCounts:
-        this.options.showNeighborCounts && camera.cellSize >= NEIGHBOR_COUNTS_MIN_CELL_PX,
+      palette,
+      highlightedCell: showBrushOutline ? null : brushCell,
+      brushOutline:
+        showBrushOutline && brushCell
+          ? { ...brushCell, radius: brush.radius, isErasing: brush.kind === 'erase' }
+          : null,
+      stamp: stamp && hoveredCell ? { ...stampOrigin(hoveredCell, stamp), cells: stamp } : null,
+      neighborCounts: showNeighborCounts && camera.cellSize >= NEIGHBOR_COUNTS_MIN_CELL_PX,
+      trails: showTrails,
     }
   }
 
   startStroke(pointerId: number, clientX: number, clientY: number) {
     const cell = this.cellUnder(clientX, clientY)
     if (!cell || this.stroke || this.isDisposed) return
+
+    const { stamp } = this.options
+    if (stamp) {
+      this.place(stamp, cell)
+      return
+    }
 
     const stroke: Stroke = {
       pointerId,
@@ -158,10 +176,24 @@ export class BoardController<TWorld extends BoardWorld = World> {
 
     const { world } = this.simulation
     const { radius } = this.options.brush
-    const bounds = { width: world.width, height: world.height, edge: world.rule.edge }
 
     world.paint(strokeOps(inWorld, kind, radius))
-    this.options.onPaint?.(brushCells(inWorld, radius, bounds), kind)
+    this.options.onPaint?.(brushCells(inWorld, radius, this.worldBounds()), kind)
+  }
+
+  private place(stamp: RegionState, center: Cell) {
+    const { world } = this.simulation
+    const pieces = stampPieces(stamp, stampOrigin(center, stamp), this.worldBounds())
+
+    for (const { rect, state } of pieces) {
+      world.upload(rect, { state })
+    }
+  }
+
+  private worldBounds(): WorldBounds {
+    const { world } = this.simulation
+
+    return { width: world.width, height: world.height, edge: world.rule.edge }
   }
 
   private setHoveredCell(cell: Cell | null) {

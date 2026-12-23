@@ -1,5 +1,5 @@
 import type { RouteState } from '@src/features/map/mapColors.ts'
-import { PLANET_COLORS } from '@src/features/map/mapColors.ts'
+import { LAB_COLORS, PLANET_COLORS } from '@src/features/map/mapColors.ts'
 import type { Spot } from '@src/features/map/mapLayout.ts'
 import { SLOT_COUNT, shipPosition, slotSpot } from '@src/features/map/mapLayout.ts'
 import type { Marker } from '@src/features/map/mapMarkers.ts'
@@ -38,6 +38,16 @@ export function mapScene(
     slotSpots: Array.from({ length: SLOT_COUNT }, (_, index) => slotSpot(index, viewport)),
     routes: routeStates(stops),
     branches: markers.flatMap((marker) => {
+      if (marker.kind === 'lab') {
+        return [
+          {
+            from: marker.worldSpot,
+            to: marker.spot,
+            color: marker.isUnlocked ? LAB_COLORS.accent : null,
+          },
+        ]
+      }
+
       if (marker.kind !== 'challenge') return []
 
       const color = marker.worldStop.isCleared

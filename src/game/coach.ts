@@ -1,4 +1,4 @@
-import type { CoachTarget, GameWorld } from '@src/game/worlds.ts'
+import type { GameWorld, LevelCoachTarget } from '@src/game/worlds.ts'
 import { worlds } from '@src/game/worlds.ts'
 
 const PRAISE_IDS = ['niceOne', 'great', 'gotIt', 'perfect'] as const
@@ -9,8 +9,6 @@ export type CoachLine =
   | { kind: 'intro' }
   | { kind: 'tour' }
   | { kind: 'task'; taskIndex: number; praise: PraiseId | null }
-
-const PLAYABLE_TARGETS: readonly CoachTarget[] = ['board', 'controls']
 
 function isFirstWorld(world: GameWorld): boolean {
   return world.id === worlds[0].id
@@ -40,7 +38,7 @@ export function nextTaskLines(completedTaskIndex: number, isWorldCleared: boolea
   ]
 }
 
-export function lineFocus(world: GameWorld, line: CoachLine): readonly CoachTarget[] {
+export function lineFocus(world: GameWorld, line: CoachLine): readonly LevelCoachTarget[] {
   switch (line.kind) {
     case 'intro':
       return isFirstWorld(world) ? ['board'] : ['kernel']
@@ -52,8 +50,4 @@ export function lineFocus(world: GameWorld, line: CoachLine): readonly CoachTarg
       return target === 'board' ? ['board'] : [target, 'board']
     }
   }
-}
-
-export function playableTargets(focus: readonly CoachTarget[]): CoachTarget[] {
-  return focus.filter((target) => PLAYABLE_TARGETS.includes(target))
 }

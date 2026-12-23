@@ -5,7 +5,7 @@ import { bindProgram } from '@src/engine/gl/program.ts'
 import { readAttachmentsAsync } from '@src/engine/gl/readback.ts'
 import { TargetRing } from '@src/engine/gl/targets.ts'
 import { GpuTimer } from '@src/engine/gl/timer.ts'
-import type { View } from '@src/engine/render/view.ts'
+import type { StampCells, View } from '@src/engine/render/view.ts'
 import { deviceRect, renderUniforms, viewSchema } from '@src/engine/render/view.ts'
 import type { Rule } from '@src/engine/rules/rule.ts'
 import { validateRule } from '@src/engine/rules/rule.ts'
@@ -29,6 +29,7 @@ import type { Point } from '@src/engine/world/rect.ts'
 import { checkRect } from '@src/engine/world/rect.ts'
 import { Reduction } from '@src/engine/world/reduction.ts'
 import { RuleResources } from '@src/engine/world/ruleResources.ts'
+import { StampTexture } from '@src/engine/world/stampTexture.ts'
 import { ZoneSet } from '@src/engine/world/zones.ts'
 
 function redChannel(pixels: Float32Array, count: number): Float32Array {
@@ -48,6 +49,7 @@ export class World {
   private zones: ZoneSet
   private timer: GpuTimer | null
   private reduction: Reduction | null = null
+  private stampTexture: StampTexture | null = null
   private pendingStats: Promise<Stats> | null = null
   private nextRandom: () => number
   private generationCount = 0
@@ -191,6 +193,7 @@ export class World {
     bindProgram(gl, this.context.programs.render, {
       uState: this.ring.current.state,
       uLayers: this.ring.current.layers,
+      uStamp: this.stampTextureFor(view.stamp?.cells ?? null),
       ...renderUniforms(view, this.currentRule, this.trailFade, gl.drawingBufferHeight),
     })
     this.context.drawFullscreen()
@@ -249,6 +252,7 @@ export class World {
     this.ring.dispose(this.context.gl)
     this.resources.dispose()
     this.reduction?.dispose()
+    this.stampTexture?.dispose()
     this.timer?.dispose()
   }
 
@@ -258,6 +262,12 @@ export class World {
     this.reduction ??= new Reduction(this.context, this.width, this.height)
     const sums = await this.reduction.sum(this.ring.current.state, () => this.abortReason())
     return { population: Math.round(sums[0] ?? 0), mass: sums[1] ?? 0, generation }
+  }
+
+  private stampTextureFor(cells: StampCells | null): WebGLTexture {
+    this.stampTexture ??= new StampTexture(this.context.gl)
+
+    return this.stampTexture.textureFor(cells)
   }
 
   private abortReason(): Error | null {

@@ -1,9 +1,14 @@
-import { ACTIVE_RING_COLORS, PLANET_COLORS } from '@src/features/map/mapColors.ts'
+import {
+  ACTIVE_RING_COLORS,
+  LAB_COLORS,
+  LOCKED_LAB_COLORS,
+  PLANET_COLORS,
+} from '@src/features/map/mapColors.ts'
 import type { Marker } from '@src/features/map/mapMarkers.ts'
 import { isMarkerUnlocked } from '@src/features/map/mapMarkers.ts'
 import { planetSpriteAt } from '@src/features/map/planetSprite.ts'
 import type { SpriteAt } from '@src/features/map/spritePainters.ts'
-import { paintEmptyPlanet, paintRing } from '@src/features/map/spritePainters.ts'
+import { paintEmptyPlanet, paintLabStation, paintRing } from '@src/features/map/spritePainters.ts'
 import type { WorldId } from '@src/game/worlds.ts'
 
 const CHALLENGE_SEED_OFFSET = 100
@@ -59,6 +64,15 @@ export function markerSpriteAt(marker: Marker): SpriteAt {
           radius,
         ),
       )
+    }
+    case 'lab': {
+      const { isUnlocked } = marker
+
+      return cached(sprites, `lab:${isUnlocked}:${radius}`, () => {
+        const canvas = paintLabStation(radius, isUnlocked ? LAB_COLORS : LOCKED_LAB_COLORS)
+
+        return () => canvas
+      })
     }
   }
 }

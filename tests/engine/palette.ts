@@ -8,5 +8,6 @@ export const PALETTE: Palette = {
   trail: '#0000ff',
   gradient: ['#000000', '#202020', '#404040', '#808080', '#ffffff'],
   highlight: '#00ffff',
+  eraseHighlight: '#ff8000',
   neighborCount: { alive: '#100000', born: '#ffff00', other: '#ff00ff' },
 }

@@ -1,5 +1,5 @@
 import { PACK_WIDTH } from '@src/engine/shaders/defines.ts'
-import { createTexture } from 'twgl.js'
+import { createTexture, setTextureFromArray } from 'twgl.js'
 
 export function sampling(gl: WebGL2RenderingContext) {
   return { minMag: gl.NEAREST, wrap: gl.CLAMP_TO_EDGE }
@@ -16,4 +16,27 @@ export function createPackedTexture(
   const src = new Float32Array(PACK_WIDTH * height * channels)
   src.set(values)
   return createTexture(gl, { internalFormat, width: PACK_WIDTH, height, src, ...sampling(gl) })
+}
+
+function redTextureOptions(gl: WebGL2RenderingContext, width: number, height: number) {
+  return { internalFormat: gl.R32F, format: gl.RED, type: gl.FLOAT, width, height, ...sampling(gl) }
+}
+
+export function createRedTexture(
+  gl: WebGL2RenderingContext,
+  width: number,
+  height: number,
+  values: Float32Array,
+): WebGLTexture {
+  return createTexture(gl, { ...redTextureOptions(gl, width, height), src: values })
+}
+
+export function setRedTexture(
+  gl: WebGL2RenderingContext,
+  texture: WebGLTexture,
+  width: number,
+  height: number,
+  values: Float32Array,
+) {
+  setTextureFromArray(gl, texture, values, redTextureOptions(gl, width, height))
 }

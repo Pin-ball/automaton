@@ -2,7 +2,7 @@ import type { EngineErrorCode, World } from '@src/engine/index.ts'
 import { isEngineError } from '@src/engine/index.ts'
 import { ALIVE_THRESHOLD } from '@src/engine/shaders/defines.ts'
 import { randomSequence } from '@src/engine/world/random.ts'
-import type { Grid } from '@src/patterns/rle.ts'
+import type { Grid } from '@src/patterns/grid.ts'
 
 export function unitRandom(seed: number): () => number {
   const next = randomSequence(seed)

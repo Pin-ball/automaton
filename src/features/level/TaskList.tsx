@@ -1,4 +1,4 @@
-import { coachTargetProps } from '@src/features/level/coachTarget.ts'
+import { coachTargetProps } from '@src/features/coach/coachTarget.ts'
 import type { Level } from '@src/game/level.ts'
 import { taskTarget, taskUnit } from '@src/game/level.ts'
 import type { GameWorld, Task } from '@src/game/worlds.ts'

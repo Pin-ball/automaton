@@ -20,19 +20,32 @@ export const paletteSchema = z.object({
   trail: colorSchema,
   gradient: z.array(colorSchema).length(GRADIENT_STOPS),
   highlight: colorSchema,
+  eraseHighlight: colorSchema,
   neighborCount: z.object({ alive: colorSchema, born: colorSchema, other: colorSchema }),
 })
 
 export type Palette = z.input<typeof paletteSchema>
 
+type ParsedPalette = z.output<typeof paletteSchema>
+
 type PaletteUniforms = Record<string, number[]>
 
+const parsedByPalette = new WeakMap<Palette, ParsedPalette>()
+
 const uniformsByPalette = new WeakMap<Palette, PaletteUniforms>()
+
+export function parsedPalette(palette: Palette): ParsedPalette {
+  const known = parsedByPalette.get(palette)
+  if (known) return known
+  const parsed = parseInput(paletteSchema, palette, 'palette')
+  parsedByPalette.set(palette, parsed)
+  return parsed
+}
 
 export function paletteUniforms(palette: Palette): PaletteUniforms {
   const known = uniformsByPalette.get(palette)
   if (known) return known
-  const { gradient, neighborCount, ...colors } = parseInput(paletteSchema, palette, 'palette')
+  const { gradient, neighborCount, ...colors } = parsedPalette(palette)
   const uniforms: PaletteUniforms = {
     uDead: colors.dead,
     uOutside: colors.outside,
@@ -40,6 +53,7 @@ export function paletteUniforms(palette: Palette): PaletteUniforms {
     uAlive: colors.alive,
     uTrail: colors.trail,
     uHighlight: colors.highlight,
+    uEraseHighlight: colors.eraseHighlight,
     uGradient: gradient.flat(),
     uNeighborCountAlive: neighborCount.alive,
     uNeighborCountBorn: neighborCount.born,

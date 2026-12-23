@@ -2,7 +2,7 @@ import type { Edge, PaintKind, PaintOp } from '@src/engine/index.ts'
 
 export type Cell = { x: number; y: number }
 
-type WorldBounds = { width: number; height: number; edge: Edge }
+export type WorldBounds = { width: number; height: number; edge: Edge }
 
 export type Brush = Pick<PaintOp, 'radius' | 'kind'> & { eraseAbove: number }
 
